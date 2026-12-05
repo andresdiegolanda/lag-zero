@@ -1,6 +1,8 @@
 // Sections, map of the book, flashcards and ranks, in Spanish and in English. Default values checked against the documentation of Apache Kafka 4.3.1.
 window.KQ = [];
-window.PRU = "https://prumathe.com/kafka-from-scratch/lessons/";
+// The course "Kafka from scratch" of Prumathe, at its address that opens from a corporate network. PRU is the folder of its lessons.
+window.PRUMATHE = "https://prumathe.andresdiegolanda.workers.dev/kafka-from-scratch/";
+window.PRU = window.PRUMATHE + "lessons/";
 // n: name in Spanish. en: official name of the section, in English. The fields that end in En are the English version.
 window.SECS = [
  {id:"A",n:"Desarrollo de aplicaciones",en:"Application Development",w:28,mock:17,

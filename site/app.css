@@ -49,7 +49,7 @@ main>div{display:flex;flex-direction:column;gap:18px}
 .btn{font:600 1rem var(--body);background:var(--acc);color:var(--acc-ink);border:2px solid var(--acc);border-radius:9px;padding:9px 16px;cursor:pointer}
 a.btn{display:inline-block;text-decoration:none}
 .btn:disabled{opacity:.45;cursor:not-allowed}.btn.ghost{background:transparent;color:var(--acc)}.btn.warn{background:transparent;color:var(--warn);border-color:var(--warn)}.btn.sm{padding:5px 11px;font-size:.9rem}
-.row{display:flex;gap:10px;flex-wrap:wrap;margin-top:14px}.panel.center .row{justify-content:center}
+.row{display:flex;gap:10px;flex-wrap:wrap;margin-top:14px}.row.course{align-items:center}.panel.center .row{justify-content:center}
 .rhead{display:flex;gap:14px;flex-wrap:wrap;align-items:baseline;color:var(--mute);font-size:.92rem}.rhead b{color:var(--ink)}
 .combo{color:var(--gold);font-weight:700}.lives{font-family:var(--mono);color:var(--bad)}
 .clock{font:700 1.1rem var(--mono);color:var(--ink);margin-left:auto}.clock.low{color:var(--bad)}

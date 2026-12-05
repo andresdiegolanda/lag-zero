@@ -107,7 +107,7 @@
       el("div", { class: "stat", "aria-live": "off" }, el("small", {}, t("Hoy", "Today")), el("b", { class: "tlive" }, fmt(todaySecs()))));
   }
 
-  const pru = p => PRU + p + ".html?lang=" + window.LANG;
+  const pru = p => PRU + p + "?lang=" + window.LANG;
   function refs(q, withCase) {
     const kids = [], cslug = withCase && (q.c || (window.CASE_BY_P || {})[q.p]);
     if (cslug && window.caseTitle) kids.push(el("a", { href: "#caso-" + cslug }, t("Caso: ", "Case: ") + window.caseTitle(cslug)));
@@ -276,6 +276,9 @@
     return el("div", {},
       el("section", { class: "hero" }, el("h1", {}, "Lag Zero"), el("p", {}, t("El tópico ", "The "), el("code", {}, "ccdak"),
           t(" tiene 6 particiones y " + QS.length + " registros. Cada pregunta que dominás es un offset confirmado. El examen se rinde con el lag en cero.", " topic has 6 partitions and " + QS.length + " records. Every question you master is a committed offset. You sit the exam with lag at zero.")),
+        el("div", { class: "row course" }, el("span", {}, t("Para aprender Kafka desde la base, el curso de Prumathe:", "To learn Kafka from the ground up, the Prumathe course:")),
+          el("a", { class: "btn sm", href: PRUMATHE + "?lang=" + window.LANG, target: "_blank", rel: "noopener" }, t("Kafka desde cero", "Kafka from scratch")),
+          el("a", { class: "btn ghost sm", href: PRUMATHE + "big-picture?lang=" + window.LANG, target: "_blank", rel: "noopener" }, t("Su panorama", "Its big picture"))),
         el("div", { class: "tiles" },
           el("div", { class: "tile" }, el("b", { class: lag ? "" : "zero" }, lag), el("small", {}, t("registros de lag", "records of lag"))),
           el("div", { class: "tile" }, el("b", {}, pc(ready)), el("small", {}, t("preparación, pesada por sección", "readiness, weighted by section"))),

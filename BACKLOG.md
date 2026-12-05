@@ -97,6 +97,7 @@ Stages:
 Log:
 - 2026-12-05: Created by T03.
 - 2026-12-05: T07 is done, so it is ready.
+- 2026-12-05: A note for the tests of the exam forms. An attempt shuffles the questions, and a single choice answer cannot be taken back with a click. So a test that wants one question left without an answer has to skip it while it answers, and not undo the first one afterwards: undoing works only when the first question is a multiple response one, which made the test by hand fail some of the time.
 
 ### T05 · Check the exam facts against the outline of Confluent
 - Type: Check

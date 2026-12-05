@@ -4,6 +4,7 @@ Each entry says what changed, where, and links to the document that holds the re
 
 ## 2026-12-05
 
+- The home links to the course "Kafka from scratch" of Prumathe and to its big picture, and every link to Prumathe uses its `workers.dev` address, which opens from the corporate network of the owner. The content checks fail if a file of the site names `prumathe.com` ([docs/site-contract.md](docs/site-contract.md)).
 - The first build passed and the code of `main` runs at the address, behind Access ([docs/deployment.md](docs/deployment.md), T09).
 - The Worker is connected to this repository: a push to `main` runs the one command and deploys, and other branches do not build ([docs/deployment.md](docs/deployment.md), T09).
 - The Worker `lag-zero` exists in Cloudflare, behind Access for all its traffic, and `wrangler.jsonc` has the audience tag of its application. The check of the configuration asks for it. The repository is not connected to the Worker yet ([docs/deployment.md](docs/deployment.md), T09).

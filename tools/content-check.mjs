@@ -94,6 +94,10 @@ else {
   if (ES.inv.length !== box.INVESTIGATION.length || ES.inv.some((x, i) => x.evidence.length !== box.INVESTIGATION[i].evidence.length || x.decisions.length !== box.INVESTIGATION[i].decisions.length)) bad("the incidents: the two languages differ");
   count("files of the laboratory kit", (box.LAB_FILES || []).length, COUNTS.kitFiles);
 }
+// The links to Prumathe start at one address, the one that opens from a corporate network.
+if (box.PRUMATHE !== "https://prumathe.andresdiegolanda.workers.dev/kafka-from-scratch/" || box.PRU !== box.PRUMATHE + "lessons/") bad("site/data/meta.js: PRUMATHE is not the workers.dev address of the course, or PRU is not its lessons folder");
+const walk = dir => fs.readdirSync(dir, { withFileTypes: true }).flatMap(e => e.isDirectory() ? walk(path.join(dir, e.name)) : [path.join(dir, e.name)]);
+for (const file of walk(SITE).filter(f => /\.(html|js|css)$/.test(f))) if (fs.readFileSync(file, "utf8").includes("prumathe.com")) bad(path.relative(ROOT, file).split(path.sep).join("/") + ": it names prumathe.com, which does not open from a corporate network. The address is PRUMATHE, in site/data/meta.js");
 if (!fs.existsSync(path.join(SITE, "downloads/ccdak-labs.zip"))) bad("site/downloads/ccdak-labs.zip is missing");
 count("interactive models", (fs.readFileSync(path.join(SITE, "labs.js"), "utf8").match(/LABS\.push\(/g) || []).length, COUNTS.models);
 
