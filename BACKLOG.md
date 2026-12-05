@@ -140,6 +140,7 @@ Log:
 - 2026-12-05: The Worker exists, with the starter code of Cloudflare, behind Access for all its traffic, with the policy `Lag Zero readers` and sessions of six hours. A request with no session gets the sign-in page. The audience is in `wrangler.jsonc` and the check asks for it ([docs/deployment.md](docs/deployment.md)). The sign-in page also offers the sign-in with a Cloudflare account, beside the code by email.
 - 2026-12-05: The repository is not connected. GitHub asks the owner for his passkey before Cloudflare can be given this repository. Waiting for him.
 - 2026-12-05: The owner gave Cloudflare this repository. The Worker is connected to it: `main` builds and deploys, other branches do not, and the build runs the one command first. Waiting for his sign-in.
+- 2026-12-05: The first build passed: the one command ran in the build of Cloudflare, and the code of `main` is deployed. A request with no session still gets the sign-in page.
 
 ## Blocked
 

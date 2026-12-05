@@ -50,11 +50,12 @@ flowchart LR
 - A request with no session to `/`, to `/app.js` and to `/downloads/ccdak-labs.zip` is answered with a 302 to the sign-in page of the team, so Access is in front of every path [PROVEN: `curl` from the machine of the owner, 2026-12-05].
 - The sign-in page names the application and offers the code by email [PROVEN: the page, opened without signing in, 2026-12-05].
 - The settings of the build are the ones of the table [PROVEN: the Builds settings of the Worker in the dashboard, 2026-12-05].
+- A push to `main` builds and deploys. The first build, for the commit `538e633`, ran the one command with Node.js 24.22.1, ended with "All good: 4 steps passed" and deployed with Wrangler 4.171.0, which uploaded the 20 files of `site/` [PROVEN: the log of the build `09a121d8` in the dashboard, 2026-12-05].
+- After that deploy, a request with no session to `/`, `/app.js`, `/data/meta.js` and the laboratory kit still gets the 302 to the sign-in page [PROVEN: `curl` from the machine of the owner, 2026-12-05].
 
 ## What is left of T09
 
-- **The first build.** The build image brings Node.js 24 and Python 3.14 by default [PROVEN: https://developers.cloudflare.com/workers/ci-cd/builds/build-image/, 2026-12-05]. That the one command passes there is not proven until the first build [ASSUMED: T09].
-- **The sign-in.** The owner signs in with a code, and an address that is not on the policy gets none.
+- **The sign-in.** The owner signs in with a code and sees the course, and an address that is not on the policy gets no code. Until then, no request with a real token of Access has reached the Worker.
 
 ## How a reader is added
 
