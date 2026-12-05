@@ -18,5 +18,7 @@ jobs:
     timeout-minutes: 10
     steps:
       - uses: actions/checkout@v7
+      - name: Bring the package the tests need
+        run: npm ci --omit=dev
       - name: Run the one command
         run: python3 tools/verify.py

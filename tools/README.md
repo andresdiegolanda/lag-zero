@@ -133,9 +133,15 @@ It runs its steps in the order of [record 0005](../docs/adr/0005-one-command-che
 |---|---|---|
 | The checker of the repository | `tools/check.py` | Python 3 |
 | The content checks | `tools/content-check.mjs` | Node.js |
+| The tests of the Worker | `node --test` over `tests/worker/` | Node.js, and the packages: `npm ci --omit=dev` |
+| The check of the deployment configuration | `tools/deploy-check.mjs` | Node.js |
 
-The tests of the Worker, the check of the deployment configuration and the browser tests join it with T07 and T08.
+A run of the tests with no test in it counts as a failure. The browser tests join the one command with T08.
 
 ## `content-check.mjs`, the content checks
 
 It loads the data files that `site/index.html` loads, in a sandbox, and prints one line for each problem. What it checks is listed in [docs/site-contract.md](../docs/site-contract.md), under "What is checked". It does not open the pages.
+
+## `deploy-check.mjs`, the check of the deployment configuration
+
+It reads `wrangler.jsonc` and `package.json`, and prints one line for each problem. It deploys nothing and it does not go to the network. What it checks is listed in [docs/worker-contract.md](../docs/worker-contract.md), under "What is checked". Until T09 it accepts an empty `ACCESS_AUD`, and its line says so.

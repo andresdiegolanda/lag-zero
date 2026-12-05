@@ -3,7 +3,7 @@
 Everything pending in Lag Zero lives here, with its owner (the rule "Everything pending has an owner"). This file is what rules.
 
 - Updated: 2026-12-05
-- Note: The site is in the repository, in `site/`, and the one command is `python tools/verify.py`: the checker of the repository and the content checks. Nothing is deployed yet. The next card is the first under "Ready": the Worker that closes the site, with its tests (T07). T05 is ready for the owner.
+- Note: The site is in `site/` and the Worker that closes it is in `worker/`, with its tests. The one command is `python tools/verify.py`, with four steps. Nothing is deployed yet, and `ACCESS_AUD` is empty until T09. The next card is the first under "Ready": the browser tests in the one command (T08). T05 is ready for the owner.
 - Repository: https://github.com/andresdiegolanda/lag-zero
 
 ## How it works
@@ -81,23 +81,22 @@ Log:
 
 ## Ready
 
-### T07 · Close the site behind the Worker
-- Type: Component
+### T08 · Run the browser tests in the one command
+- Type: Tool
 - Owner: development
-- Depends on: T06
+- Depends on: T07
 - Detail: [docs/plan-first-version.md](docs/plan-first-version.md)
 
-Slice 2. `worker/`, `wrangler.jsonc` and `package.json`. The tests of the Worker and the check of the deployment configuration join the one command.
+Slice 3. The browser tests open every page in both languages and answer both exam forms. The workflow of GitHub gets Node.js and a browser.
 
 Stages:
-- [ ] Contract
-- [ ] Code
-- [ ] Tests
-- [ ] How it was made page
+- [ ] Written
+- [ ] Tried
+- [ ] Documented
 
 Log:
 - 2026-12-05: Created by T03.
-- 2026-12-05: T06 is done, so it is ready.
+- 2026-12-05: T07 is done, so it is ready.
 
 ### T05 · Check the exam facts against the outline of Confluent
 - Type: Check
@@ -118,22 +117,6 @@ Log:
 
 ## Blocked
 
-### T08 · Run the browser tests in the one command
-- Type: Tool
-- Owner: development
-- Depends on: T07
-- Detail: [docs/plan-first-version.md](docs/plan-first-version.md)
-
-Slice 3. The browser tests open every page in both languages and answer both exam forms. The workflow of GitHub gets Node.js and a browser.
-
-Stages:
-- [ ] Written
-- [ ] Tried
-- [ ] Documented
-
-Log:
-- 2026-12-05: Created by T03.
-
 ### T09 · Deploy the Worker and sign in with a PIN
 - Type: Management
 - Owner: development
@@ -145,12 +128,13 @@ Slice 4. It is done in the Cloudflare account of the owner, and the owner receiv
 List:
 - [ ] The Worker `lag-zero` created and connected to this repository, with the builds of other branches off
 - [ ] The Access application over the address, with the one-time PIN and the policy of record 0002
-- [ ] The audience tag written in `wrangler.jsonc`, and the one command passing
+- [ ] The audience tag written in `wrangler.jsonc`, the check of the configuration no longer accepting an empty one, and the one command passing
 - [ ] The owner signed in with a PIN
 - [ ] An address that is not on the policy got no entry
 
 Log:
 - 2026-12-05: Created by T03.
+- 2026-12-05: T07 left `ACCESS_AUD` empty, and the check of the configuration accepting it. This card closes both ([docs/how-t07-was-made.md](docs/how-t07-was-made.md)).
 
 ### T10 · Open the site from the corporate network and from a phone
 - Type: Check
@@ -289,3 +273,22 @@ Stages:
 Log:
 - 2026-12-05: Created by T03.
 - 2026-12-05: Size: medium. Commit and push are authorized. The site is in `site/`, the one command is `tools/verify.py` and it ends with "All good". The names in Spanish inside the code are left for T12. Done.
+
+### T07 · Close the site behind the Worker
+- Type: Component
+- Owner: development
+- Depends on: T06
+- Detail: [docs/plan-first-version.md](docs/plan-first-version.md)
+
+Slice 2. `worker/`, `wrangler.jsonc` and `package.json`. The tests of the Worker and the check of the deployment configuration join the one command.
+
+Stages:
+- [x] Contract: [docs/worker-contract.md](docs/worker-contract.md)
+- [x] Code
+- [x] Tests: `tests/worker/worker.test.mjs` and `tools/deploy-check.mjs`, in the one command
+- [x] How it was made page: [docs/how-t07-was-made.md](docs/how-t07-was-made.md)
+
+Log:
+- 2026-12-05: Created by T03.
+- 2026-12-05: T06 is done, so it is ready.
+- 2026-12-05: Size: medium. Commit and push are authorized. The Worker, its configuration and its 18 tests are in, and the one command has four steps. `ACCESS_AUD` is empty until T09, and the Worker serves nothing while it is. Nothing is deployed. Done.

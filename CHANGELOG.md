@@ -4,6 +4,8 @@ Each entry says what changed, where, and links to the document that holds the re
 
 ## 2026-12-05
 
+- The Worker that closes the site is in `worker/`, with `wrangler.jsonc`, the two packages and its contract. It serves a file only to a request with a valid token of Access, and nothing at all until T09 writes the audience ([docs/worker-contract.md](docs/worker-contract.md), [docs/how-t07-was-made.md](docs/how-t07-was-made.md), T07).
+- The one command has four steps: the tests of the Worker and the check of the deployment configuration join it. The workflow of GitHub brings the package the tests need ([tools/README.md](tools/README.md), T07).
 - The site is in the repository, in `site/`, with its contract and the page of how it was moved ([docs/site-contract.md](docs/site-contract.md), [docs/how-t06-was-made.md](docs/how-t06-was-made.md), T06).
 - The one command is `python tools/verify.py`: the checker of the repository and the content checks. The workflow of GitHub and the pages that name the one command follow it ([tools/README.md](tools/README.md), T06).
 - T12 is added: the names in Spanish inside the code of the site.

@@ -165,5 +165,6 @@ What a change carries depends on its size. What applies from this list:
 
 - The repository: https://github.com/andresdiegolanda/lag-zero. The main branch is `main`.
 - Git and Python 3 are needed to work on the documents, and nothing else: the checker uses only what Python brings. On some systems the command is `python3`. What the system of the project needs is added here when it exists, with how to prove that it works.
-- Node.js is needed for the content checks, and for the Worker from T07 on. `node --version` proves that it is there. The checks pass with Node.js 22 [PROVEN: `python tools/verify.py` with Node.js 22.23.5 on the machine of the session, 2026-12-05].
+- Node.js and npm are needed for the content checks and for the tests of the Worker. `node --version` proves that Node.js is there. After cloning, `npm ci --omit=dev` in the root brings the one package the tests need, and the one command says so when it is missing. The one command passes with Node.js 22 [PROVEN: `python tools/verify.py` with Node.js 22.23.5 on the machine of the session, 2026-12-05].
+- Wrangler, the program that deploys, is not needed to work or to push: Cloudflare runs it after a push to `main`, from T09 on. `npm ci` brings it for a local run.
 - The project was started on 2026-12-04 with Project Boot 1.4.0, the method these rules come from.

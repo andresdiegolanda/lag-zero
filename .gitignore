@@ -7,3 +7,9 @@ tmp/
 
 # Python cache
 __pycache__/
+
+# What npm and Wrangler bring or build: never versioned
+node_modules/
+.wrangler/
+.dev.vars
+.dev.vars.*

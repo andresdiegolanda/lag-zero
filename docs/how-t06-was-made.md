@@ -23,4 +23,4 @@ The site existed as a working copy before this repository. T06 moved it into `si
 
 - The names in Spanish inside the code (T12).
 - A run from a new clone on a second machine. It is due before the version, not before this card.
-- Whether the runner of GitHub has Node.js was not checked beforehand. The first push after this card shows it [ASSUMED: T08].
+- Whether the runner of GitHub has Node.js was not checked beforehand. The first push after this card showed that it has: the run for the commit `4dff170` passed [PROVEN: the runs of the workflow `check` on GitHub, 2026-12-05].

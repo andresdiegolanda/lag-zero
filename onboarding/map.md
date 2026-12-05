@@ -12,7 +12,11 @@ What is in each folder of the repository.
 | `docs/adr/` | The decision records and their index |
 | `docs/` | Design, contracts, measurements and "how it was made" pages, as they are written |
 | `site/` | The course itself: static pages and their content. Its contract is `docs/site-contract.md` |
-| `tools/` | `verify.py`, the one command that is run before every push; `check.py`, the checker of the repository; `content-check.mjs`, the content checks; and `README.md`, which says what each one checks |
+| `worker/` | The Worker that serves `site/` only to a request that Access let through. Its contract is `docs/worker-contract.md` |
+| `tests/` | The tests that the one command runs. `tests/worker/` holds the tests of the Worker |
+| `wrangler.jsonc` | The deployment configuration of the Worker, with its three values |
+| `package.json`, `package-lock.json` | The two packages of the project and their exact versions |
+| `tools/` | `verify.py`, the one command that is run before every push; `check.py`, the checker of the repository; `content-check.mjs`, the content checks; `deploy-check.mjs`, the check of the deployment configuration; and `README.md`, which says what each one checks |
 | `reviews/` | The reports of the review of every week, and their index, with what the owner decided on each finding |
 | `.github/workflows/` | The workflow that makes GitHub run the one command after every push |
 | `obsolete/` | What is no longer used, with its index |
