@@ -4,6 +4,7 @@ Each entry says what changed, where, and links to the document that holds the re
 
 ## 2026-12-05
 
+- The Worker is connected to this repository: a push to `main` runs the one command and deploys, and other branches do not build ([docs/deployment.md](docs/deployment.md), T09).
 - The Worker `lag-zero` exists in Cloudflare, behind Access for all its traffic, and `wrangler.jsonc` has the audience tag of its application. The check of the configuration asks for it. The repository is not connected to the Worker yet ([docs/deployment.md](docs/deployment.md), T09).
 - The order of the plan changes: the deployment comes before the browser tests, by decision of the owner ([docs/plan-first-version.md](docs/plan-first-version.md), T09).
 - The working environment says how npm reaches the registry on the machine of the owner, where it does not trust the certificate by default ([onboarding/how-we-work.md](onboarding/how-we-work.md), T07).

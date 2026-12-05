@@ -3,7 +3,7 @@
 Everything pending in Lag Zero lives here, with its owner (the rule "Everything pending has an owner"). This file is what rules.
 
 - Updated: 2026-12-05
-- Note: The Worker `lag-zero` exists in Cloudflare, behind Access, and it does not run the code of this repository yet: the repository is not connected, and that waits for the owner on GitHub (T09, under "Waiting"). The one command is `python tools/verify.py`, with four steps. The next card for development is the first under "Ready": the browser tests in the one command (T08). T05 is ready for the owner.
+- Note: The Worker `lag-zero` is in Cloudflare, behind Access, connected to this repository: a push to `main` runs the one command and deploys. T09 waits for the owner, who signs in with a code (under "Waiting"). The one command is `python tools/verify.py`, with four steps. The next card for development is the first under "Ready": the browser tests in the one command (T08). T05 is ready for the owner.
 - Repository: https://github.com/andresdiegolanda/lag-zero
 
 ## How it works
@@ -119,7 +119,7 @@ Log:
 - Type: Management
 - Owner: development
 - Depends on: T07
-- Waiting for: Andrés Landa, who confirms with his passkey on GitHub so that Cloudflare can read this repository, and then signs in with a code
+- Waiting for: Andrés Landa, who signs in at the address with a code, and tries an address that is not on the policy
 - Since: 2026-12-05
 - Detail: [docs/plan-first-version.md](docs/plan-first-version.md)
 
@@ -127,7 +127,7 @@ Slice 4. It is done in the Cloudflare account of the owner, and the owner receiv
 
 List:
 - [x] The Worker `lag-zero` created in Cloudflare
-- [ ] The Worker connected to this repository, with the builds of other branches off
+- [x] The Worker connected to this repository, with the builds of other branches off
 - [x] The Access application over the address, with the one-time PIN and the policy of record 0002
 - [x] The audience tag written in `wrangler.jsonc`, the check of the configuration no longer accepting an empty one, and the one command passing
 - [ ] The owner signed in with a PIN
@@ -139,6 +139,7 @@ Log:
 - 2026-12-05: The owner moved this card ahead of T08, so it depends on T07 ([docs/plan-first-version.md](docs/plan-first-version.md)). Commit and push are authorized.
 - 2026-12-05: The Worker exists, with the starter code of Cloudflare, behind Access for all its traffic, with the policy `Lag Zero readers` and sessions of six hours. A request with no session gets the sign-in page. The audience is in `wrangler.jsonc` and the check asks for it ([docs/deployment.md](docs/deployment.md)). The sign-in page also offers the sign-in with a Cloudflare account, beside the code by email.
 - 2026-12-05: The repository is not connected. GitHub asks the owner for his passkey before Cloudflare can be given this repository. Waiting for him.
+- 2026-12-05: The owner gave Cloudflare this repository. The Worker is connected to it: `main` builds and deploys, other branches do not, and the build runs the one command first. Waiting for his sign-in.
 
 ## Blocked
 

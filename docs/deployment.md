@@ -8,8 +8,20 @@ What exists outside the repository, in the Cloudflare account of the owner, so t
 |---|---|
 | Name | `lag-zero`, the same as in `wrangler.jsonc` |
 | Address | `https://lag-zero.andresdiegolanda.workers.dev` |
-| Code that runs today | The "Hello World" starter of Cloudflare, put there when the Worker was created on 2026-12-05. The code of this repository takes its place with the first build |
-| Builds | Not connected to this repository yet. It is the open item of T09 |
+| Code that runs | The code of `main`, after each push. Until the first build it is the "Hello World" starter of Cloudflare, put there when the Worker was created on 2026-12-05 |
+| Builds | Connected to this repository since 2026-12-05. A push to `main` builds and deploys |
+
+## The build
+
+| What | Value |
+|---|---|
+| Repository | `andresdiegolanda/lag-zero`, through the GitHub application of Cloudflare, which was given this repository by the owner |
+| Production branch | `main` |
+| Builds of other branches | Off |
+| Build command | `npm ci && python3 tools/verify.py`: the one command runs before every deploy, and a failure stops it |
+| Deploy command | `npx wrangler deploy` |
+| Root directory | `/` |
+| Token | The build token that the other Workers of the account use |
 
 ## Access
 
@@ -37,11 +49,11 @@ flowchart LR
 - The Access tab of the Worker shows the scope, the policy and the audience tag of the table [PROVEN: the Cloudflare dashboard of the owner, 2026-12-05].
 - A request with no session to `/`, to `/app.js` and to `/downloads/ccdak-labs.zip` is answered with a 302 to the sign-in page of the team, so Access is in front of every path [PROVEN: `curl` from the machine of the owner, 2026-12-05].
 - The sign-in page names the application and offers the code by email [PROVEN: the page, opened without signing in, 2026-12-05].
+- The settings of the build are the ones of the table [PROVEN: the Builds settings of the Worker in the dashboard, 2026-12-05].
 
 ## What is left of T09
 
-- **The repository.** The GitHub application of Cloudflare reads only the repositories it was given, and `lag-zero` is not among them. GitHub asks the owner to confirm with his passkey before that list can be changed.
-- **The build.** Once connected: the production branch is `main`, the builds of other branches are off, the build command is `npm ci && python3 tools/verify.py` and the deploy command is `npx wrangler deploy`. The build image brings Node.js 24 and Python 3.14 by default [PROVEN: https://developers.cloudflare.com/workers/ci-cd/builds/build-image/, 2026-12-05]. That the one command passes there is not proven until the first build [ASSUMED: T09].
+- **The first build.** The build image brings Node.js 24 and Python 3.14 by default [PROVEN: https://developers.cloudflare.com/workers/ci-cd/builds/build-image/, 2026-12-05]. That the one command passes there is not proven until the first build [ASSUMED: T09].
 - **The sign-in.** The owner signs in with a code, and an address that is not on the policy gets none.
 
 ## How a reader is added
