@@ -2,8 +2,8 @@
 
 Everything pending in Lag Zero lives here, with its owner (the rule "Everything pending has an owner"). This file is what rules.
 
-- Updated: 2026-12-04
-- Note: The repository holds its structure, its checker, the page of the project and five decision records with the status "proposed". T01 and T02 wait for the owner: the page of the project to be confirmed, and each record to be accepted or rejected. T05 is ready for the owner. No code of the system is written before T01, T02 and T03 are done.
+- Updated: 2026-12-05
+- Note: The page of the project is confirmed and the records 0001 to 0005 are accepted. The next card is the first under "Ready": the plan of the first version (T03). T05 is ready for the owner. No code of the system is written before T03 is done.
 - Repository: https://github.com/andresdiegolanda/lag-zero
 
 ## How it works
@@ -79,67 +79,8 @@ Log:
 
 ## In progress
 
+
 ## Ready
-
-### T05 · Check the exam facts against the outline of Confluent
-- Type: Check
-- Owner: Andrés Landa
-
-The outline of the exam is a PDF that a program is not allowed to read, so the owner reads it: https://assets.confluent.io/m/26d0f06b432e68e9/original/20250414-DS-Certified_Developer_Apache_Kafka.pdf. What `onboarding/project.md` assumes is corrected with what it says.
-
-List:
-- [ ] The six sections and the weight of each one
-- [ ] The language of the exam
-- [ ] What the outline leaves out
-- [ ] Whether a pass mark is published
-
-Log:
-- 2026-12-04: Created by T01, which assumes these facts.
-
-## Waiting
-
-### T01 · Write what the project is
-- Type: Document
-- Owner: development
-- Waiting for: Andrés Landa, to confirm `onboarding/project.md`, above all the part "How we know it works"
-- Since: 2026-12-04
-- Detail: [onboarding/project.md](onboarding/project.md)
-
-With the owner: what it is, who it is for, what goes into the first version, what stays out and how we know it works. The last part matters most: it says what is measured, against what, and what result is enough.
-
-Stages:
-- [x] Draft
-- [x] Grades and sources
-- [x] Diagrams: none needed
-- [x] Reread and checked
-
-List:
-- [ ] Confirmed by the owner
-
-Log:
-- 2026-12-04: Created with the repository.
-- 2026-12-04: Size: medium. Commit and push are not authorized yet. The page is written from the goals the owner gave, and waits for the owner to confirm it. Nothing is committed.
-
-### T02 · Write the first decisions
-- Type: Decision
-- Owner: development
-- Waiting for: Andrés Landa, to accept or to reject the records 0001 to 0005, one at a time
-- Since: 2026-12-04
-- Detail: [docs/adr/README.md](docs/adr/README.md)
-
-Each one a record with the status "proposed", shown to the owner one at a time: the stack, the pieces the project takes, how it is verified, and what stays out of the repository. Nothing about a product or a version is written from memory.
-
-Stages:
-- [x] Context and alternatives
-- [x] Sources checked
-- [x] Written
-- [ ] Accepted
-
-Log:
-- 2026-12-04: Created with the repository.
-- 2026-12-04: Size: large. Commit and push are not authorized yet. Five records are written with the status "proposed": the stack, the login, the content, where the state lives and how the project is verified. Nothing is committed.
-
-## Blocked
 
 ### T03 · Write the plan of the first version
 - Type: Document
@@ -156,6 +97,29 @@ Stages:
 
 Log:
 - 2026-12-04: Created with the repository.
+- 2026-12-05: T01 and T02 are done, so it is ready.
+
+### T05 · Check the exam facts against the outline of Confluent
+- Type: Check
+- Owner: Andrés Landa
+
+The outline of the exam is a PDF that a program is not allowed to read, so the owner reads it: https://assets.confluent.io/m/26d0f06b432e68e9/original/20250414-DS-Certified_Developer_Apache_Kafka.pdf. What `onboarding/project.md` assumes is corrected with what it says.
+
+List:
+- [ ] The six sections and the weight of each one
+- [ ] The language of the exam
+- [ ] What the outline leaves out
+- [ ] Whether a pass mark is published
+
+Log:
+- 2026-12-04: Created by T01, which assumes these facts.
+
+
+## Waiting
+
+
+## Blocked
+
 
 ## Done
 
@@ -169,3 +133,42 @@ List:
 
 Log:
 - 2026-12-04: Done.
+
+### T01 · Write what the project is
+- Type: Document
+- Owner: development
+- Detail: [onboarding/project.md](onboarding/project.md)
+
+With the owner: what it is, who it is for, what goes into the first version, what stays out and how we know it works. The last part matters most: it says what is measured, against what, and what result is enough.
+
+Stages:
+- [x] Draft
+- [x] Grades and sources
+- [x] Diagrams: none needed
+- [x] Reread and checked
+
+List:
+- [x] Confirmed by the owner
+
+Log:
+- 2026-12-04: Created with the repository.
+- 2026-12-04: Size: medium. Commit and push are not authorized yet. The page is written from the goals the owner gave, and waits for the owner to confirm it. Nothing is committed.
+- 2026-12-05: The owner confirmed the page, with 85% on both exam forms as the threshold. Commit and push are authorized. Done.
+
+### T02 · Write the first decisions
+- Type: Decision
+- Owner: development
+- Detail: [docs/adr/README.md](docs/adr/README.md)
+
+Each one a record with the status "proposed", shown to the owner one at a time: the stack, the pieces the project takes, how it is verified, and what stays out of the repository. Nothing about a product or a version is written from memory.
+
+Stages:
+- [x] Context and alternatives
+- [x] Sources checked
+- [x] Written
+- [x] Accepted
+
+Log:
+- 2026-12-04: Created with the repository.
+- 2026-12-04: Size: large. Commit and push are not authorized yet. Five records are written with the status "proposed": the stack, the login, the content, where the state lives and how the project is verified. Nothing is committed.
+- 2026-12-05: The owner accepted the records 0001 to 0005. Commit and push are authorized. Done.

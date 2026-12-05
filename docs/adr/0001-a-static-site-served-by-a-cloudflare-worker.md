@@ -1,6 +1,6 @@
 # 0001. A static site served by a Cloudflare Worker
 
-- Status: proposed
+- Status: accepted
 - Date: 2026-12-04
 
 ## Context

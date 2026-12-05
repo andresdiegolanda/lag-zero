@@ -2,6 +2,10 @@
 
 Each entry says what changed, where, and links to the document that holds the reason. The newest go first.
 
+## 2026-12-05
+
+- The records 0001 to 0005 are accepted, and the page of the project is confirmed ([docs/adr/README.md](docs/adr/README.md), T01, T02).
+
 ## 2026-12-04
 
 - The page of the project is written: what Lag Zero is, who it is for, the first version and how it is known to work ([onboarding/project.md](onboarding/project.md), T01). It waits for the owner to confirm it.

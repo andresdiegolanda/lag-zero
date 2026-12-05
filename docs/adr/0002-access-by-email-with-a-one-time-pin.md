@@ -1,6 +1,6 @@
 # 0002. Access by email with a one-time PIN
 
-- Status: proposed
+- Status: accepted
 - Date: 2026-12-04
 
 ## Context

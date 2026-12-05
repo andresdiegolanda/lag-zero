@@ -1,6 +1,6 @@
 # 0004. Progress and time stay in the browser
 
-- Status: proposed
+- Status: accepted
 - Date: 2026-12-04
 
 ## Context

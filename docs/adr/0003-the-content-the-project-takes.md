@@ -1,6 +1,6 @@
 # 0003. The content the project takes, and what it leaves out
 
-- Status: proposed
+- Status: accepted
 - Date: 2026-12-04
 
 ## Context

@@ -6,8 +6,8 @@ Every significant decision of the project is a record in this folder (the rule "
 
 | Number | Decision | Status | Date |
 |---|---|---|---|
-| 0001 | [A static site served by a Cloudflare Worker](0001-a-static-site-served-by-a-cloudflare-worker.md) | proposed | 2026-12-04 |
-| 0002 | [Access by email with a one-time PIN](0002-access-by-email-with-a-one-time-pin.md) | proposed | 2026-12-04 |
-| 0003 | [The content the project takes, and what it leaves out](0003-the-content-the-project-takes.md) | proposed | 2026-12-04 |
-| 0004 | [Progress and time stay in the browser](0004-progress-and-time-stay-in-the-browser.md) | proposed | 2026-12-04 |
-| 0005 | [One command checks the content, the Worker and the pages](0005-one-command-checks-the-content-the-worker-and-the-pages.md) | proposed | 2026-12-04 |
+| 0001 | [A static site served by a Cloudflare Worker](0001-a-static-site-served-by-a-cloudflare-worker.md) | accepted | 2026-12-04 |
+| 0002 | [Access by email with a one-time PIN](0002-access-by-email-with-a-one-time-pin.md) | accepted | 2026-12-04 |
+| 0003 | [The content the project takes, and what it leaves out](0003-the-content-the-project-takes.md) | accepted | 2026-12-04 |
+| 0004 | [Progress and time stay in the browser](0004-progress-and-time-stay-in-the-browser.md) | accepted | 2026-12-04 |
+| 0005 | [One command checks the content, the Worker and the pages](0005-one-command-checks-the-content-the-worker-and-the-pages.md) | accepted | 2026-12-04 |
