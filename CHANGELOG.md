@@ -4,6 +4,7 @@ Each entry says what changed, where, and links to the document that holds the re
 
 ## 2026-12-05
 
+- Two sentences of record 0005 are corrected in place, and the decision stays as it was: the one command is a new program, `tools/verify.py`, and not `tools/check.py`, and Python alone runs only the first step ([docs/adr/0005](docs/adr/0005-one-command-checks-the-content-the-worker-and-the-pages.md)). The owner approved the correction.
 - The plan of the first version is written, in five slices that are the cards T06 to T10. T11 is added for the Kafka version ([docs/plan-first-version.md](docs/plan-first-version.md), T03).
 - The records 0001 to 0005 are accepted, and the page of the project is confirmed ([docs/adr/README.md](docs/adr/README.md), T01, T02).
 

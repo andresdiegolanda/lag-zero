@@ -9,9 +9,9 @@ The method asks for one Python program that runs every check, and GitHub runs it
 
 ## Decision
 
-`python tools/check.py` stays the one command. When the system exists it runs, in this order:
+One Python program, `tools/verify.py`, is the one command once the system exists, as the method asks. It runs, in this order:
 
-1. The checker of the repository.
+1. The checker of the repository, `tools/check.py`.
 2. The content checks: every question, case, form, note and exercise has its two languages, no question is repeated, and every answer points to an option that exists.
 3. The tests of the Worker, with `node --test`: a request with a valid token, one with none, one signed by another key and one for another audience.
 4. The check of the deployment configuration: the assets pass through the Worker, and the three Access values have the right shape.
@@ -33,7 +33,7 @@ Where Node.js or a browser is missing, the command fails and says what is missin
 
 ## Costs
 
-- Node.js and a browser become requirements to run every check. Python alone runs the first two steps.
+- Node.js and a browser become requirements to run every check. Python alone runs the first step: the content is in JavaScript files, and reading them needs Node.js.
 - The command takes longer than the checker of the repository alone.
 
 ## What would reverse it
