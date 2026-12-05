@@ -13,7 +13,7 @@
   "vars": {
     "APP_ORIGIN": "https://lag-zero.andresdiegolanda.workers.dev",
     "ACCESS_TEAM_URL": "https://young-wood-9dd6.cloudflareaccess.com",
-    "ACCESS_AUD": ""
+    "ACCESS_AUD": "654ff97d64061473b1f3559421e390fd4d46657ef97f472bb2857efc7ff0028b"
   },
   "observability": {
     "enabled": false

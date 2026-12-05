@@ -10,7 +10,7 @@ What is in each folder of the repository.
 | `BACKLOG.md` | Everything pending, in cards with their owner. Its note is the state of the project |
 | `CHANGELOG.md` | What changed, with the link to the reason |
 | `docs/adr/` | The decision records and their index |
-| `docs/` | Design, contracts, measurements and "how it was made" pages, as they are written |
+| `docs/` | Design, contracts, measurements and "how it was made" pages, as they are written. `docs/deployment.md` says what is set in Cloudflare |
 | `site/` | The course itself: static pages and their content. Its contract is `docs/site-contract.md` |
 | `worker/` | The Worker that serves `site/` only to a request that Access let through. Its contract is `docs/worker-contract.md` |
 | `tests/` | The tests that the one command runs. `tests/worker/` holds the tests of the Worker |

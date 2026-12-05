@@ -144,4 +144,4 @@ It loads the data files that `site/index.html` loads, in a sandbox, and prints o
 
 ## `deploy-check.mjs`, the check of the deployment configuration
 
-It reads `wrangler.jsonc` and `package.json`, and prints one line for each problem. It deploys nothing and it does not go to the network. What it checks is listed in [docs/worker-contract.md](../docs/worker-contract.md), under "What is checked". Until T09 it accepts an empty `ACCESS_AUD`, and its line says so.
+It reads `wrangler.jsonc` and `package.json`, and prints one line for each problem. It deploys nothing and it does not go to the network. What it checks is listed in [docs/worker-contract.md](../docs/worker-contract.md), under "What is checked".

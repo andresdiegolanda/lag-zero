@@ -7,9 +7,9 @@ The decisions it rests on are the records 0001 to 0005 in `docs/adr/`. This page
 ```mermaid
 flowchart LR
     S1[1. The site<br/>from a clone] --> S2[2. The Worker<br/>and its tests]
-    S2 --> S3[3. Browser tests<br/>in the one command]
-    S3 --> S4[4. Deployed,<br/>with a PIN]
+    S2 --> S4[4. Deployed,<br/>with a PIN]
     S4 --> S5[5. Opened where<br/>it is needed]
+    S2 --> S3[3. Browser tests<br/>in the one command]
 ```
 
 ## The slices
@@ -26,7 +26,7 @@ flowchart LR
 
 - Slice 1 comes first because every other one needs the pages.
 - Slice 2 comes before any deployment: record 0002 wants the site closed from its first request.
-- Slice 3 comes before slice 4. A push to `main` deploys once the Worker is connected (record 0001), and record 0005 wants every check before that push.
+- Slice 4 comes before slice 3. The plan had them the other way round, and the owner changed the order on 2026-12-05: the site is needed from the corporate network, and the Worker gives no file without a valid token. The cost is known: a push to `main` deploys once the Worker is connected (record 0001), and until slice 3 is done the one command does not open the pages. On 2026-12-05 the browser tests were run by hand against `site/`, and they passed ([how-t06-was-made.md](how-t06-was-made.md)).
 - Slice 5 is the owner's, because it needs the corporate network.
 
 ## After the first version

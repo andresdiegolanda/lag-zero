@@ -27,9 +27,7 @@ for (const key of ["route", "routes", "env"]) if (key in config) bad("wrangler.j
 const origin = /^https:\/\/lag-zero\.[a-z0-9-]+\.workers\.dev$/;
 if (!origin.test(vars.APP_ORIGIN || "")) bad("wrangler.jsonc: APP_ORIGIN is not the workers.dev address of lag-zero");
 if (!/^https:\/\/[a-z0-9-]+\.cloudflareaccess\.com$/.test(vars.ACCESS_TEAM_URL || "")) bad("wrangler.jsonc: ACCESS_TEAM_URL is not the address of an Access team");
-// Until the Access application exists (T09) the audience is empty, and the Worker serves nothing without it.
-const waiting = vars.ACCESS_AUD === "";
-if (!waiting && !/^[a-f0-9]{64}$/.test(vars.ACCESS_AUD || "")) bad("wrangler.jsonc: ACCESS_AUD is not the audience of an Access application (64 hexadecimal digits)");
+if (!/^[a-f0-9]{64}$/.test(vars.ACCESS_AUD || "")) bad("wrangler.jsonc: ACCESS_AUD is not the audience of an Access application (64 hexadecimal digits)");
 const extra = Object.keys(vars).filter(k => !["APP_ORIGIN", "ACCESS_TEAM_URL", "ACCESS_AUD"].includes(k));
 if (extra.length) bad("wrangler.jsonc: vars has " + extra.join(", ") + ". It holds the three values of record 0002 and nothing else: a secret never goes there");
 
@@ -41,4 +39,4 @@ if (!there("package-lock.json")) bad("package-lock.json is missing, so two insta
 
 for (const p of problems) console.log(p);
 if (problems.length) { console.log(problems.length + (problems.length === 1 ? " problem." : " problems.")); process.exit(1); }
-console.log("Deployment configuration whole: every file passes through the Worker, on one address" + (waiting ? ". ACCESS_AUD is empty until T09, and the Worker serves nothing without it." : ", with the audience of its Access application."));
+console.log("Deployment configuration whole: every file passes through the Worker, on one address, with the audience of its Access application.");

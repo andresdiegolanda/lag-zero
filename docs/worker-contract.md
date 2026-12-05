@@ -63,7 +63,7 @@ They are in `wrangler.jsonc`, under `vars`, and none is a secret.
 |---|---|
 | `APP_ORIGIN` | The one address the Worker answers on: `https://lag-zero.andresdiegolanda.workers.dev` |
 | `ACCESS_TEAM_URL` | The address of the Access team of the owner |
-| `ACCESS_AUD` | The audience of the Access application. It is empty until T09 creates the application, and the Worker answers 503 to everything while it is empty |
+| `ACCESS_AUD` | The audience tag of the Access application of the Worker ([deployment.md](deployment.md)). Without it the Worker answers 503 to everything |
 
 ## What is checked
 
@@ -74,6 +74,6 @@ The tests, with `node --test`, call the Worker with tokens made in the test, and
 - No file goes out, even with a valid token, when a value is missing, when the origin is another one, or when the method is not a read.
 - The keys are asked from the address of the team, and from nowhere else.
 
-`tools/deploy-check.mjs` fails when `run_worker_first` is not `true`, when the assets are not `./site`, when `preview_urls` is not `false`, when a route or an environment is added, when one of the three values does not have its shape, when `vars` holds anything else, or when a package or the lock file is missing. Until T09 it accepts an empty `ACCESS_AUD`, and says so in its line.
+`tools/deploy-check.mjs` fails when `run_worker_first` is not `true`, when the assets are not `./site`, when `preview_urls` is not `false`, when a route or an environment is added, when one of the three values does not have its shape, when `vars` holds anything else, or when a package or the lock file is missing.
 
 What no program checks here: a request with a real token of Access, and the policy of Access. Both are T09.
