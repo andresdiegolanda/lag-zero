@@ -4,4 +4,7 @@ Each entry says what changed, where, and links to the document that holds the re
 
 ## 2026-12-04
 
+- The page of the project is written: what Lag Zero is, who it is for, the first version and how it is known to work ([onboarding/project.md](onboarding/project.md), T01). It waits for the owner to confirm it.
+- Five decision records are proposed: the static site on a Cloudflare Worker, the login with a one-time PIN, the content the project takes, the state in the browser and the one command ([docs/adr/README.md](docs/adr/README.md), T02).
+- A card asks the owner to check the exam facts against the outline of Confluent (T05).
 - The repository starts with the method: the rules in `README.md`, the `onboarding/` folder, the [backlog](BACKLOG.md) and the checker in `tools/check.py` (T04).
