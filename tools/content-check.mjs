@@ -1,0 +1,102 @@
+// The content checks of Lag Zero (record 0005, step 2). Run by tools/verify.py.
+// It loads the data files that site/index.html loads, in a sandbox, and prints one line for each problem.
+// The counts are the ones written in onboarding/project.md.
+import fs from "node:fs";
+import path from "node:path";
+import vm from "node:vm";
+import { fileURLToPath } from "node:url";
+
+const ROOT = path.join(path.dirname(fileURLToPath(import.meta.url)), "..");
+const SITE = path.join(ROOT, "site");
+const COUNTS = { questions: 146, bySection: { A: 41, F: 30, C: 23, O: 19, S: 20, T: 13 }, flashcards: 47, cases: 17, formRows: 60, exercises: 13, notes: 10, glossary: 45, checks: 51, kitFiles: 13, models: 9 };
+const problems = [];
+const bad = text => problems.push(text);
+const SPANISH = /[áéíóúñ¿¡]/i;
+
+const html = fs.readFileSync(path.join(SITE, "index.html"), "utf8");
+const loaded = [...html.matchAll(/<script src="([^"]+)"/g)].map(m => m[1]);
+for (const name of fs.readdirSync(path.join(SITE, "data"))) if (!loaded.includes("data/" + name)) bad("site/data/" + name + ": no script tag in site/index.html loads it");
+const box = {}; box.window = box; vm.createContext(box);
+for (const src of loaded.filter(s => s.startsWith("data/"))) {
+  const file = path.join(SITE, src);
+  if (!fs.existsSync(file)) { bad("site/index.html: it loads " + src + ", which does not exist"); continue; }
+  vm.runInContext(fs.readFileSync(file, "utf8"), box, { filename: src });
+}
+const count = (what, got, want) => { if (got !== want) bad(what + ": " + got + ", and onboarding/project.md says " + want); };
+
+// The bank of questions.
+const Q = box.KQ || [], per = {};
+Q.forEach((q, i) => {
+  const at = "question " + (i + 1) + " (" + String(q.q).slice(0, 40) + ")";
+  per[q.s] = (per[q.s] || 0) + 1;
+  for (const k of ["s", "t", "q", "o", "e", "x"]) if (!q[k] || !q[k].length) bad(at + ": no " + k);
+  if (q.x && SPANISH.test(q.x)) bad(at + ": its English explanation has Spanish letters");
+  if (new Set(q.o).size !== q.o.length) bad(at + ": an option is repeated");
+  if (q.t !== "o") {
+    if (!q.a || !q.a.length || q.a.some(a => a < 0 || a >= q.o.length)) bad(at + ": an answer points to no option");
+    if (q.t === "s" && q.a && q.a.length !== 1) bad(at + ": single choice with more than one answer");
+    if (q.t === "m" && q.a && q.a.length < 2) bad(at + ": multiple response with one answer");
+  }
+});
+if (new Set(Q.map(q => q.q)).size !== Q.length) bad("the bank: a question is repeated");
+count("questions", Q.length, COUNTS.questions);
+for (const s of box.SECS || []) {
+  count("questions of section " + s.id, per[s.id] || 0, COUNTS.bySection[s.id]);
+  for (const k of ["n", "en", "obj", "objEn", "libro", "libroEn", "hueco", "huecoEn"]) if (!s[k] || !s[k].length) bad("section " + s.id + ": no " + k);
+  if (s.obj.length !== s.objEn.length || s.libro.length !== s.libroEn.length) bad("section " + s.id + ": its two languages have lists of different length");
+  if ((per[s.id] || 0) < s.mock) bad("section " + s.id + ": fewer questions than the mock exam takes");
+}
+count("questions of a mock exam", (box.SECS || []).reduce((a, s) => a + s.mock, 0), COUNTS.formRows);
+
+// The flashcards.
+const cards = box.CARDS || [];
+count("flashcards", cards.length, COUNTS.flashcards);
+cards.forEach(c => { if (!c[4]) bad("flashcard " + c[0] + ": no note in English"); if (SPANISH.test((c[4] || "") + (c[5] || "") + (c[6] || ""))) bad("flashcard " + c[0] + ": its English has Spanish letters"); });
+if (new Set(cards.map(c => c[0])).size !== cards.length) bad("the flashcards: a key is repeated");
+
+// The casebook and its Spanish text.
+const C = box.CCDAK_COURSE, ES = box.CASE_ES, W = box.WORKBOOK, R = box.RECALL;
+if (!C || !ES || !W || !R) bad("the casebook: a data file did not load");
+else {
+  count("cases", C.lessons.length, COUNTS.cases);
+  for (const l of C.lessons) {
+    const e = ES.cases[l.slug];
+    if (!e) { bad("case " + l.slug + ": no Spanish text"); continue; }
+    for (const k of ["title", "hook", "challenge", "finding"]) if (!e[k]) bad("case " + l.slug + ": no " + k + " in Spanish");
+    if (e.scenes.length !== l.scenes.length || e.choices.length !== l.choices.length) bad("case " + l.slug + ": its two languages differ in scenes or in choices");
+    if (l.foundation && !R.quiz[l.foundation]) bad("case " + l.slug + ": no check questions for " + l.foundation);
+    if (!W.kits[W.activities[l.slug]]) bad("case " + l.slug + ": no laboratory exercise");
+    for (const r of l.refs) if (!C.sources[r]) bad("case " + l.slug + ": the reference " + r + " is not in the sources");
+  }
+  const slugs = new Set(C.lessons.map(l => l.slug));
+  for (const [form, raw, es] of [["A", box.EXAM_A, ES.examA], ["B", box.EXAM_B, ES.examB]]) {
+    const rows = String(raw || "").trim().split("\n");
+    count("questions of form " + form, rows.length, COUNTS.formRows);
+    count("Spanish explanations of form " + form, (es || []).length, COUNTS.formRows);
+    rows.forEach((row, i) => {
+      const f = row.split("|");
+      if (f.length !== 7 || f.some(x => !x)) bad("form " + form + ", row " + (i + 1) + ": it does not have its seven fields");
+      if (!slugs.has(f[0])) bad("form " + form + ", row " + (i + 1) + ": the case " + f[0] + " does not exist");
+      if (f[1] && f[1].startsWith("MATCH ") && f[1].slice(f[1].lastIndexOf(":") + 1).split("/").length !== 4) bad("form " + form + ", row " + (i + 1) + ": a matching question without its four labels");
+    });
+  }
+  let checks = W.extraQuiz.length;
+  for (const k in R.quiz) { checks += R.quiz[k].length; if (!ES.recall[k] || ES.recall[k].length !== R.quiz[k].length) bad("check questions of " + k + ": the Spanish explanations do not match"); }
+  if (ES.extraQuiz.length !== W.extraQuiz.length) bad("the extra check questions: the Spanish explanations do not match");
+  count("check questions", checks, COUNTS.checks);
+  count("glossary terms", R.glossary.length, COUNTS.glossary); count("glossary terms in Spanish", ES.glossary.length, COUNTS.glossary);
+  count("field notes", box.FIELD_NOTES.length, COUNTS.notes);
+  for (const n of box.FIELD_NOTES) if (!ES.notes[n[0]] || ES.notes[n[0]].length !== 3) bad("field note " + n[0] + ": no Spanish text");
+  count("laboratory exercises", Object.keys(W.kits).length, COUNTS.exercises);
+  for (const k in W.kits) if (!ES.kits[k] || ES.kits[k].length !== 2) bad("laboratory exercise " + k + ": no Spanish text");
+  if (ES.objectives.length !== W.objectives.length) bad("the objectives: the two languages differ in length");
+  if (ES.udemy.length !== W.udemy.length) bad("the course notes: the two languages differ in length");
+  if (ES.inv.length !== box.INVESTIGATION.length || ES.inv.some((x, i) => x.evidence.length !== box.INVESTIGATION[i].evidence.length || x.decisions.length !== box.INVESTIGATION[i].decisions.length)) bad("the incidents: the two languages differ");
+  count("files of the laboratory kit", (box.LAB_FILES || []).length, COUNTS.kitFiles);
+}
+if (!fs.existsSync(path.join(SITE, "downloads/ccdak-labs.zip"))) bad("site/downloads/ccdak-labs.zip is missing");
+count("interactive models", (fs.readFileSync(path.join(SITE, "labs.js"), "utf8").match(/LABS\.push\(/g) || []).length, COUNTS.models);
+
+for (const p of problems) console.log(p);
+if (problems.length) { console.log(problems.length + (problems.length === 1 ? " problem." : " problems.")); process.exit(1); }
+console.log("Content whole: " + Q.length + " questions, " + C.lessons.length + " cases, two forms of " + COUNTS.formRows + ", " + cards.length + " flashcards, " + Object.keys(W.kits).length + " exercises, each with its two languages.");

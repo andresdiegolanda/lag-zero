@@ -119,4 +119,23 @@ flowchart TD
 
 When it fails, what each line names is fixed and it is run again. A push does not go out with it failing.
 
-When the project has a system, one Python program runs the checker, the tests and a start from nothing, and it takes the place of the checker in this list.
+Lag Zero has a system, so one Python program runs the checker and the checks of the system: `tools/verify.py`. It takes the place of the checker in this list.
+
+## `verify.py`, the one command
+
+```sh
+python tools/verify.py
+```
+
+It runs its steps in the order of [record 0005](../docs/adr/0005-one-command-checks-the-content-the-worker-and-the-pages.md) and stops at the first one that fails. It says which step failed, prints what that step printed and ends with code 1. When every step passes, its last line starts with "All good". A step that needs a program that is missing fails, and says which program.
+
+| Step | Program | What it needs |
+|---|---|---|
+| The checker of the repository | `tools/check.py` | Python 3 |
+| The content checks | `tools/content-check.mjs` | Node.js |
+
+The tests of the Worker, the check of the deployment configuration and the browser tests join it with T07 and T08.
+
+## `content-check.mjs`, the content checks
+
+It loads the data files that `site/index.html` loads, in a sandbox, and prints one line for each problem. What it checks is listed in [docs/site-contract.md](../docs/site-contract.md), under "What is checked". It does not open the pages.

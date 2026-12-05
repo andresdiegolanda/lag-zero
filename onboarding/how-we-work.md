@@ -117,12 +117,12 @@ The same ritual for everything makes small things expensive: that is why the siz
 After every write the file is read again and the change is checked. Before anything is handed over, the one command is run:
 
 ```sh
-python tools/check.py
+python tools/verify.py
 ```
 
-It has to end with "All good". It is the checker: if something fails, it says where and ends with code 1. What it checks, what it leaves alone and what it does not check are in [tools/README.md](../tools/README.md).
+It has to end with "All good". It runs the checker of the repository and then the checks of the system, in the order of [record 0005](../docs/adr/0005-one-command-checks-the-content-the-worker-and-the-pages.md). If a step fails, it says which one and where, and ends with code 1. What each step checks is in [tools/README.md](../tools/README.md).
 
-When the project has a system, one Python program runs the checker, the tests and a start from nothing, and that program becomes the one command. It is never a shell script: with Windows line endings a shell script can end well without having checked anything. For the same reason every text file has LF on every machine, which `.gitattributes` sets.
+The one command is one Python program, `tools/verify.py`. It is never a shell script: with Windows line endings a shell script can end well without having checked anything. For the same reason every text file has LF on every machine, which `.gitattributes` sets.
 
 GitHub runs the same command again after every push to `main`, with the workflow in `.github/workflows/check.yml`. It is the same control on a clean machine, and not another one. It writes nothing to the repository: the result is the mark beside the commit, and when it fails GitHub tells the owner.
 
@@ -165,4 +165,5 @@ What a change carries depends on its size. What applies from this list:
 
 - The repository: https://github.com/andresdiegolanda/lag-zero. The main branch is `main`.
 - Git and Python 3 are needed to work on the documents, and nothing else: the checker uses only what Python brings. On some systems the command is `python3`. What the system of the project needs is added here when it exists, with how to prove that it works.
+- Node.js is needed for the content checks, and for the Worker from T07 on. `node --version` proves that it is there. The checks pass with Node.js 22 [PROVEN: `python tools/verify.py` with Node.js 22.23.5 on the machine of the session, 2026-12-05].
 - The project was started on 2026-12-04 with Project Boot 1.4.0, the method these rules come from.

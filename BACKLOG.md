@@ -3,7 +3,7 @@
 Everything pending in Lag Zero lives here, with its owner (the rule "Everything pending has an owner"). This file is what rules.
 
 - Updated: 2026-12-05
-- Note: The first three cards are done: the page of the project, five accepted records and the plan of the first version in five slices ([docs/plan-first-version.md](docs/plan-first-version.md)). The next card is the first under "Ready": the site in the repository, with its content checks (T06). T05 is ready for the owner.
+- Note: The site is in the repository, in `site/`, and the one command is `python tools/verify.py`: the checker of the repository and the content checks. Nothing is deployed yet. The next card is the first under "Ready": the Worker that closes the site, with its tests (T07). T05 is ready for the owner.
 - Repository: https://github.com/andresdiegolanda/lag-zero
 
 ## How it works
@@ -79,46 +79,7 @@ Log:
 
 ## In progress
 
-
 ## Ready
-
-### T06 · Move the site into the repository, with its content checks
-- Type: Component
-- Owner: development
-- Depends on: T03
-- Detail: [docs/plan-first-version.md](docs/plan-first-version.md)
-
-Slice 1. The pages, the content and the laboratory kit go into `site/`. The one command counts the content against `onboarding/project.md` and fails when a language is missing.
-
-Stages:
-- [ ] Contract
-- [ ] Code
-- [ ] Tests
-- [ ] How it was made page
-
-Log:
-- 2026-12-05: Created by T03.
-
-### T05 · Check the exam facts against the outline of Confluent
-- Type: Check
-- Owner: Andrés Landa
-
-The outline of the exam is a PDF that a program is not allowed to read, so the owner reads it: https://assets.confluent.io/m/26d0f06b432e68e9/original/20250414-DS-Certified_Developer_Apache_Kafka.pdf. What `onboarding/project.md` assumes is corrected with what it says.
-
-List:
-- [ ] The six sections and the weight of each one
-- [ ] The language of the exam
-- [ ] What the outline leaves out
-- [ ] Whether a pass mark is published
-
-Log:
-- 2026-12-04: Created by T01, which assumes these facts.
-
-
-## Waiting
-
-
-## Blocked
 
 ### T07 · Close the site behind the Worker
 - Type: Component
@@ -136,6 +97,26 @@ Stages:
 
 Log:
 - 2026-12-05: Created by T03.
+- 2026-12-05: T06 is done, so it is ready.
+
+### T05 · Check the exam facts against the outline of Confluent
+- Type: Check
+- Owner: Andrés Landa
+
+The outline of the exam is a PDF that a program is not allowed to read, so the owner reads it: https://assets.confluent.io/m/26d0f06b432e68e9/original/20250414-DS-Certified_Developer_Apache_Kafka.pdf. What `onboarding/project.md` assumes is corrected with what it says.
+
+List:
+- [ ] The six sections and the weight of each one
+- [ ] The language of the exam
+- [ ] What the outline leaves out
+- [ ] Whether a pass mark is published
+
+Log:
+- 2026-12-04: Created by T01, which assumes these facts.
+
+## Waiting
+
+## Blocked
 
 ### T08 · Run the browser tests in the one command
 - Type: Tool
@@ -203,6 +184,22 @@ Stages:
 Log:
 - 2026-12-05: Created by T03.
 
+### T12 · Rename the Spanish names of the site code to English
+- Type: Component
+- Owner: development
+- Depends on: T10
+- Detail: [docs/how-t06-was-made.md](docs/how-t06-was-made.md)
+
+The comments of the site are in English. The names inside the code, the keys of the data and the routes are in Spanish, and `onboarding/how-we-work.md` asks for English everywhere. Renaming them touches every file of `site/`, so it waits for the first version and for the browser tests of T08.
+
+Stages:
+- [ ] Contract
+- [ ] Code
+- [ ] Tests
+- [ ] How it was made page
+
+Log:
+- 2026-12-05: Created by T06.
 
 ## Done
 
@@ -274,3 +271,21 @@ Log:
 - 2026-12-04: Created with the repository.
 - 2026-12-05: T01 and T02 are done, so it is ready.
 - 2026-12-05: Size: medium. Commit and push are authorized. The plan is written in five slices, and each one is a card: T06 to T10. T11 is the card that record 0003 asks for. Done.
+
+### T06 · Move the site into the repository, with its content checks
+- Type: Component
+- Owner: development
+- Depends on: T03
+- Detail: [docs/plan-first-version.md](docs/plan-first-version.md)
+
+Slice 1. The pages, the content and the laboratory kit go into `site/`. The one command counts the content against `onboarding/project.md` and fails when a language is missing.
+
+Stages:
+- [x] Contract: [docs/site-contract.md](docs/site-contract.md)
+- [x] Code
+- [x] Tests: `tools/content-check.mjs`, in the one command
+- [x] How it was made page: [docs/how-t06-was-made.md](docs/how-t06-was-made.md)
+
+Log:
+- 2026-12-05: Created by T03.
+- 2026-12-05: Size: medium. Commit and push are authorized. The site is in `site/`, the one command is `tools/verify.py` and it ends with "All good". The names in Spanish inside the code are left for T12. Done.

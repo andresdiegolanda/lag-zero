@@ -11,7 +11,8 @@ What is in each folder of the repository.
 | `CHANGELOG.md` | What changed, with the link to the reason |
 | `docs/adr/` | The decision records and their index |
 | `docs/` | Design, contracts, measurements and "how it was made" pages, as they are written |
-| `tools/` | `check.py`, the checker that is run before every push, and `README.md`, which says what it checks |
+| `site/` | The course itself: static pages and their content. Its contract is `docs/site-contract.md` |
+| `tools/` | `verify.py`, the one command that is run before every push; `check.py`, the checker of the repository; `content-check.mjs`, the content checks; and `README.md`, which says what each one checks |
 | `reviews/` | The reports of the review of every week, and their index, with what the owner decided on each finding |
 | `.github/workflows/` | The workflow that makes GitHub run the one command after every push |
 | `obsolete/` | What is no longer used, with its index |
