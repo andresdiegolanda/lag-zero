@@ -25,7 +25,8 @@ The audience is a value of the Access application, and the application does not 
 
 ## What was checked
 
-- `python tools/verify.py` ends with "All good: 4 steps passed", with 18 tests of the Worker [PROVEN: run with Python 3 and Node.js 22.23.5 on the machine of the session, 2026-12-05].
+- `python tools/verify.py` ends with "All good: 4 steps passed", with 18 tests of the Worker [PROVEN: run with Python 3 and Node.js 22.23.5 on the machine of the session, and with Python 3.14.0 and Node.js 24.11.0 on the machine of the owner, 2026-12-05].
+- From a new clone, the one command fails and says that the packages are missing. After `npm ci --omit=dev` it passes [PROVEN: a new clone on the machine of the session, 2026-12-05].
 - The tests fail when the Worker is broken. The Worker was broken in eleven ways, one at a time. Eight make a test fail: no check of the audience, of the issuer, of the type, of the empty subject, of the token, of the origin, of the method or of the configuration. The other three are covered twice, so one break alone changes nothing: the email is asked for as a required claim and again in the payload, and the algorithm is fixed in the Worker and again in the key the team publishes [PROVEN: run on the machine of the session, 2026-12-05].
 - Wrangler builds the Worker with this configuration: `npx wrangler deploy --dry-run` reads the assets and lists the binding of the assets and the three values [PROVEN: wrangler 4.171.0 on the machine of the session, 2026-12-05].
 - In the local runtime, with `npx wrangler dev`, no file goes out directly. With the configuration of the repository, `/` and `/app.js` get 503. With an audience given on the command line, `/`, `/app.js` and `/downloads/ccdak-labs.zip` get 403 with no token, `/` gets 403 with an invented token, and another origin gets 404 [PROVEN: wrangler 4.171.0 with workerd 1.20261201.1 on the machine of the session, 2026-12-05].
