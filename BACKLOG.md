@@ -3,7 +3,7 @@
 Everything pending in Lag Zero lives here, with its owner (the rule "Everything pending has an owner"). This file is what rules.
 
 - Updated: 2026-12-05
-- Note: The page of the project is confirmed and the records 0001 to 0005 are accepted. The next card is the first under "Ready": the plan of the first version (T03). T05 is ready for the owner. No code of the system is written before T03 is done.
+- Note: The first three cards are done: the page of the project, five accepted records and the plan of the first version in five slices ([docs/plan-first-version.md](docs/plan-first-version.md)). The next card is the first under "Ready": the site in the repository, with its content checks (T06). T05 is ready for the owner.
 - Repository: https://github.com/andresdiegolanda/lag-zero
 
 ## How it works
@@ -82,22 +82,22 @@ Log:
 
 ## Ready
 
-### T03 · Write the plan of the first version
-- Type: Document
+### T06 · Move the site into the repository, with its content checks
+- Type: Component
 - Owner: development
-- Depends on: T01, T02
+- Depends on: T03
+- Detail: [docs/plan-first-version.md](docs/plan-first-version.md)
 
-The first version cut into slices that work from end to end, with what is shown at the end of each one and how it is checked. Each slice becomes a card.
+Slice 1. The pages, the content and the laboratory kit go into `site/`. The one command counts the content against `onboarding/project.md` and fails when a language is missing.
 
 Stages:
-- [ ] Draft
-- [ ] Grades and sources
-- [ ] Diagrams
-- [ ] Reread and checked
+- [ ] Contract
+- [ ] Code
+- [ ] Tests
+- [ ] How it was made page
 
 Log:
-- 2026-12-04: Created with the repository.
-- 2026-12-05: T01 and T02 are done, so it is ready.
+- 2026-12-05: Created by T03.
 
 ### T05 · Check the exam facts against the outline of Confluent
 - Type: Check
@@ -119,6 +119,89 @@ Log:
 
 
 ## Blocked
+
+### T07 · Close the site behind the Worker
+- Type: Component
+- Owner: development
+- Depends on: T06
+- Detail: [docs/plan-first-version.md](docs/plan-first-version.md)
+
+Slice 2. `worker/`, `wrangler.jsonc` and `package.json`. The tests of the Worker and the check of the deployment configuration join the one command.
+
+Stages:
+- [ ] Contract
+- [ ] Code
+- [ ] Tests
+- [ ] How it was made page
+
+Log:
+- 2026-12-05: Created by T03.
+
+### T08 · Run the browser tests in the one command
+- Type: Tool
+- Owner: development
+- Depends on: T07
+- Detail: [docs/plan-first-version.md](docs/plan-first-version.md)
+
+Slice 3. The browser tests open every page in both languages and answer both exam forms. The workflow of GitHub gets Node.js and a browser.
+
+Stages:
+- [ ] Written
+- [ ] Tried
+- [ ] Documented
+
+Log:
+- 2026-12-05: Created by T03.
+
+### T09 · Deploy the Worker and sign in with a PIN
+- Type: Management
+- Owner: development
+- Depends on: T08
+- Detail: [docs/plan-first-version.md](docs/plan-first-version.md)
+
+Slice 4. It is done in the Cloudflare account of the owner, and the owner receives the PIN.
+
+List:
+- [ ] The Worker `lag-zero` created and connected to this repository, with the builds of other branches off
+- [ ] The Access application over the address, with the one-time PIN and the policy of record 0002
+- [ ] The audience tag written in `wrangler.jsonc`, and the one command passing
+- [ ] The owner signed in with a PIN
+- [ ] An address that is not on the policy got no entry
+
+Log:
+- 2026-12-05: Created by T03.
+
+### T10 · Open the site from the corporate network and from a phone
+- Type: Check
+- Owner: Andrés Landa
+- Depends on: T09
+- Detail: [docs/plan-first-version.md](docs/plan-first-version.md)
+
+Slice 5. It is the second measure of `onboarding/project.md`.
+
+List:
+- [ ] Opened from the corporate network, and signed in
+- [ ] Opened from a phone, and signed in
+
+Log:
+- 2026-12-05: Created by T03.
+
+### T11 · Bring the casebook and the bank to one Kafka version
+- Type: Document
+- Owner: development
+- Depends on: T10
+- Detail: [docs/plan-first-version.md](docs/plan-first-version.md)
+
+Record 0003 leaves two baselines side by side: Kafka 4.1 for the casebook and the laboratory, and 4.3.1 for the bank and the flashcards. Every case is read against the documentation of one version, and what differs is corrected.
+
+Stages:
+- [ ] Draft
+- [ ] Grades and sources
+- [ ] Diagrams
+- [ ] Reread and checked
+
+Log:
+- 2026-12-05: Created by T03.
 
 
 ## Done
@@ -172,3 +255,22 @@ Log:
 - 2026-12-04: Created with the repository.
 - 2026-12-04: Size: large. Commit and push are not authorized yet. Five records are written with the status "proposed": the stack, the login, the content, where the state lives and how the project is verified. Nothing is committed.
 - 2026-12-05: The owner accepted the records 0001 to 0005. Commit and push are authorized. Done.
+
+### T03 · Write the plan of the first version
+- Type: Document
+- Owner: development
+- Depends on: T01, T02
+- Detail: [docs/plan-first-version.md](docs/plan-first-version.md)
+
+The first version cut into slices that work from end to end, with what is shown at the end of each one and how it is checked. Each slice becomes a card.
+
+Stages:
+- [x] Draft
+- [x] Grades and sources: the page rests on the records 0001 to 0005 and adds no claim of its own
+- [x] Diagrams
+- [x] Reread and checked
+
+Log:
+- 2026-12-04: Created with the repository.
+- 2026-12-05: T01 and T02 are done, so it is ready.
+- 2026-12-05: Size: medium. Commit and push are authorized. The plan is written in five slices, and each one is a card: T06 to T10. T11 is the card that record 0003 asks for. Done.

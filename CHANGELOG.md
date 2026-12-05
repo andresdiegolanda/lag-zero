@@ -4,6 +4,7 @@ Each entry says what changed, where, and links to the document that holds the re
 
 ## 2026-12-05
 
+- The plan of the first version is written, in five slices that are the cards T06 to T10. T11 is added for the Kafka version ([docs/plan-first-version.md](docs/plan-first-version.md), T03).
 - The records 0001 to 0005 are accepted, and the page of the project is confirmed ([docs/adr/README.md](docs/adr/README.md), T01, T02).
 
 ## 2026-12-04
