@@ -133,3 +133,24 @@ details>summary{cursor:pointer;font-weight:600}
 .mrow small{grid-column:1/-1;color:var(--mute)}.mrow.right{border-color:var(--ok);background:var(--okbg)}.mrow.wrong{border-color:var(--bad);background:var(--badbg)}
 .gloss dt{font-weight:600;margin-top:10px}.gloss dd{margin:0;color:var(--mute)}
 @media (max-width:720px){.mrow{grid-template-columns:1fr}.ccard{grid-template-columns:24px 1fr}.cstate{grid-column:2}.trow{grid-template-columns:1fr auto}.trow span{grid-area:1/1}.trow b{grid-area:1/2}.trow .tm{grid-area:2/1/3/3}.tchart{grid-template-columns:40px 1fr}.lang{order:2;margin-left:auto}.stats{order:3;flex-basis:100%;margin-left:0}.brand small{display:none}.prow{grid-template-columns:1fr auto;}.prow .cells,.prow .obj{grid-column:1/-1;order:3}.pact{grid-column:1/-1;order:4}.srow{grid-template-columns:1fr 70px}.srow .bar{grid-column:1/-1;order:3}.timeline{grid-template-columns:1fr}.stat.wide{min-width:130px}}
+/* What a button does, over it. */
+.hinted{position:relative;display:inline-flex}
+.tipbox{position:absolute;right:0;bottom:calc(100% + 8px);z-index:6;width:max-content;max-width:min(270px,70vw);padding:9px 12px;border-radius:9px;background:var(--ink);color:var(--panel);font:500 .86rem/1.4 var(--body);text-align:left;visibility:hidden;opacity:0;transition:opacity .15s;pointer-events:none}
+@media (hover:hover){.hinted:hover .tipbox{visibility:visible;opacity:1}}
+.hinted:has(:focus-visible) .tipbox{visibility:visible;opacity:1}
+.touch{display:none}@media (hover:none){.touch{display:block}.tipbox{display:none}}
+/* The animations that explain an answer (anim.js). */
+.anim{margin-top:14px;border:1px solid var(--line);border-radius:12px;padding:12px 14px 14px;background:var(--bg)}
+.anim svg{display:block;width:100%;max-width:700px;margin:0 auto;height:auto;overflow:hidden}
+@media (max-width:640px){.apic{overflow-x:auto}.anim svg{min-width:540px}}
+.asay{margin:10px 0 0;font-size:1rem;min-height:3em;max-width:none}.anim .row{align-items:center;margin-top:8px}.acount{font:600 .84rem var(--mono);color:var(--mute)}
+.ap{transition:transform .55s ease,opacity .3s ease;opacity:1;color:var(--ink)}.ap.new,.ap.gone{opacity:0}
+.ap rect{fill:var(--panel);stroke:var(--mute);stroke-width:1.5;transition:fill .3s,stroke .3s}
+.ap path{stroke:currentColor;stroke-width:2;fill:none}.anim marker path{fill:context-stroke;stroke:none}
+.ap text{fill:currentColor;font:500 13px var(--body)}.ap .nm{font-weight:700}.ap .sb{font-size:11.5px;opacity:.85}.ap .rc{font:600 12px var(--mono)}
+.a-lane rect{fill:none;stroke-dasharray:4 4}.a-arrow{color:var(--mute)}.a-text{color:var(--mute)}
+.ap.big text{font-weight:700;font-size:16px}.ap.sm text{font-size:11.5px}
+.a-text.hot,.a-arrow.hot{color:var(--acc)}.a-text.ok,.a-arrow.ok{color:var(--ok)}.a-text.bad,.a-arrow.bad{color:var(--bad)}.a-text.gold,.a-arrow.gold{color:var(--warn)}
+.ap.hot rect{stroke:var(--acc)}.ap.ok rect{stroke:var(--ok)}.ap.bad rect{stroke:var(--bad)}.ap.gold rect{stroke:var(--warn)}
+.a-box.hot rect,.a-rec.hot rect{fill:color-mix(in srgb,var(--acc) 14%,var(--panel))}.a-box.ok rect,.a-rec.ok rect{fill:var(--okbg)}.a-box.bad rect,.a-rec.bad rect{fill:var(--badbg)}.a-box.gold rect,.a-rec.gold rect{fill:var(--warnbg)}
+.ap.dim{opacity:.5}.ap.off{opacity:.45}.ap.off rect{stroke-dasharray:4 4;stroke:var(--bad)}

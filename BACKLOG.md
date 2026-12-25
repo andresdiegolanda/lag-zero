@@ -2,7 +2,7 @@
 
 Everything pending in Lag Zero lives here, with its owner (the rule "Everything pending has an owner"). This file is what rules.
 
-- Updated: 2026-12-05
+- Updated: 2026-12-25
 - Note: The Worker `lag-zero` is in Cloudflare, behind Access, connected to this repository: a push to `main` runs the one command and deploys. T09 waits for the owner, who signs in with a code (under "Waiting"). The one command is `python tools/verify.py`, with four steps. The next card for development is the first under "Ready": the browser tests in the one command (T08). T05 is ready for the owner.
 - Repository: https://github.com/andresdiegolanda/lag-zero
 
@@ -113,8 +113,39 @@ List:
 
 Log:
 - 2026-12-04: Created by T01, which assumes these facts.
+- 2026-12-25: The certification page of Confluent says that all its exams are in English (https://www.confluent.io/certification/). The questions of the site stay in English only.
 
 ## Waiting
+
+### T14 · Give everything a visual explanation
+- Type: Component
+- Owner: development
+- Waiting for: Andrés Landa, who looks at the pilot: the questions of Fundamentals and its flashcards
+- Since: 2026-12-25
+- Detail: [docs/how-t14-was-made.md](docs/how-t14-was-made.md)
+
+The goal: everything the site asks or explains can be seen, not only read. It starts with the questions: a button "Tip" in each question of Train, before the answer is confirmed. It opens a short animation of the mechanism the question is about, and it does not say which option is right: it shows how the thing works, and the reader draws the conclusion. The animation uses other data than the question, names no option, and stops before the consequence that is asked. After the answer is confirmed, it can be seen again to its end.
+
+Where it goes, and when it shows:
+
+- Train, Review and the daily challenge: a tip before the answer, and the whole animation after it.
+- Flashcards, 47 default values: a tip that shows what the setting controls, without its value, and the whole animation, with the value, when the card is turned.
+- Boss and sudden death: no tip, because they measure what is known. The whole animation goes with the explanation, after each answer.
+- Mock exams, forms A and B included: nothing during the exam. The whole animation goes in the correction at the end.
+- Cases, field guide and book map: each idea that has an animation links to it.
+
+There are 146 questions in the bank, and many share a mechanism, so an animation belongs to a mechanism and each question names its own. A pilot comes first, with the section Fundamentals and its flashcards, and the owner sees it before the rest. Whether the animations are drawn here, start from the page Models, which already draws some mechanisms, or come from the scenes of the Prumathe Kafka course, and whether a tip lowers the XP of the question, are decided with the pilot.
+
+Stages:
+- [x] Contract
+- [ ] Code
+- [ ] Tests
+- [ ] How it was made page
+
+Log:
+- 2026-12-25: Created.
+- 2026-12-25: The owner extended it from the questions of Train to the whole site, flashcards included.
+- 2026-12-25: The pilot is made: 41 animations for the 30 questions and the 15 flashcards of Fundamentals. A tip gives half of the XP. The owner authorized commit and push.
 
 ### T09 · Deploy the Worker and sign in with a PIN
 - Type: Management
@@ -195,6 +226,25 @@ Log:
 - 2026-12-05: Created by T06.
 
 ## Done
+
+### T13 · Say what Train and Boss do when the mouse is over them
+- Type: Component
+- Owner: development
+
+The buttons Train and Boss, on the home and on the page of the sections, do not say how they differ. A short text over each one says it, in both languages like the rest of the interface, and also with the keyboard and on a phone, where there is no mouse. What it says comes from `site/app.js`:
+
+- Train: to learn. 8 questions of the section, first the ones you missed and then the new ones, with no limit of mistakes.
+- Boss: to prove it. 10 questions of the section at random, with 3 lives. You win with 8, and the first win gives 100 XP.
+
+Stages:
+- [x] Contract: none needed
+- [x] Code
+- [x] Tests: by hand in the browser, until T08
+- [x] How it was made page: none needed
+
+Log:
+- 2026-12-25: Created. It is a small change, for a later session.
+- 2026-12-25: Done. The text is over each button with the mouse and with the keyboard, and in a line above the list on a phone.
 
 ### T04 · Bootstrap the repository
 - Type: Management

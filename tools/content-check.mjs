@@ -9,6 +9,8 @@ import { fileURLToPath } from "node:url";
 const ROOT = path.join(path.dirname(fileURLToPath(import.meta.url)), "..");
 const SITE = path.join(ROOT, "site");
 const COUNTS = { questions: 146, bySection: { A: 41, F: 30, C: 23, O: 19, S: 20, T: 13 }, flashcards: 47, cases: 17, formRows: 60, exercises: 13, notes: 10, glossary: 45, checks: 51, kitFiles: 13, models: 9 };
+// The sections whose questions and flashcards have their animations (T14).
+const ANIMATED = ["F"];
 const problems = [];
 const bad = text => problems.push(text);
 const SPANISH = /[áéíóúñ¿¡]/i;
@@ -17,7 +19,8 @@ const html = fs.readFileSync(path.join(SITE, "index.html"), "utf8");
 const loaded = [...html.matchAll(/<script src="([^"]+)"/g)].map(m => m[1]);
 for (const name of fs.readdirSync(path.join(SITE, "data"))) if (!loaded.includes("data/" + name)) bad("site/data/" + name + ": no script tag in site/index.html loads it");
 const box = {}; box.window = box; vm.createContext(box);
-for (const src of loaded.filter(s => s.startsWith("data/"))) {
+// anim.js gives the pieces that the animations of data/v-*.js are made of.
+for (const src of loaded.filter(s => s.startsWith("data/") || s === "anim.js")) {
   const file = path.join(SITE, src);
   if (!fs.existsSync(file)) { bad("site/index.html: it loads " + src + ", which does not exist"); continue; }
   vm.runInContext(fs.readFileSync(file, "utf8"), box, { filename: src });
@@ -39,6 +42,27 @@ Q.forEach((q, i) => {
   }
 });
 if (new Set(Q.map(q => q.q)).size !== Q.length) bad("the bank: a question is repeated");
+// The lessons of "Kafka from scratch" that a question may link to: one that was merged into another gives a page not found.
+const LESSONS = "before-you-start start event-log record partitions keys-order producer producer-java consumer-groups offsets consumer-loop rebalances replication durability errors-retries retention compaction delivery idempotence transactions schemas connect connect-deploy cdc-outbox streams streams-state time-windows streams-internals security operations admin-console admin-cli testing deploy-clients capstone spring-java".split(" ");
+Q.forEach((q, i) => { if (q.p && !LESSONS.includes(q.p)) bad("question " + (i + 1) + ": the lesson " + q.p + " is not in the course"); });
+
+// The animations. The sections that have them have one for each question.
+const ANIM = box.ANIM || {}, used = new Set([...Q.map(q => q.v).filter(Boolean), ...Object.values(box.CARD_ANIM || {})]);
+for (const s of ANIMATED) Q.filter(q => q.s === s).forEach(q => { if (!q.v) bad("question of section " + s + " (" + q.q.slice(0, 40) + "): no animation"); });
+for (const s of ANIMATED) (box.CARDS || []).filter(c => c[3] === s).forEach(c => { if (!(box.CARD_ANIM || {})[c[0]]) bad("flashcard " + c[0] + ": no animation"); });
+for (const c of Object.keys(box.CARD_ANIM || {})) if (!(box.CARDS || []).some(x => x[0] === c)) bad("CARD_ANIM: there is no flashcard " + c);
+for (const v of used) if (!ANIM[v]) bad("the animation " + v + " does not exist");
+for (const [id, [cut, ...steps]] of Object.entries(ANIM)) {
+  if (!used.has(id)) bad("animation " + id + ": nothing uses it");
+  if (!(cut >= 2 && cut < steps.length)) bad("animation " + id + ": its tip has " + cut + " of " + steps.length + " steps; it needs two or more, and something left for the answer");
+  steps.forEach(([es, en, ch], i) => {
+    if (!es || !en || !ch) bad("animation " + id + ", step " + (i + 1) + ": it lacks a language or its pieces");
+    if (SPANISH.test(en || "")) bad("animation " + id + ", step " + (i + 1) + ": its English has Spanish letters");
+    for (const [k, p] of Object.entries(ch || {})) if (p) for (const v of [p.name, p.sub]) if (Array.isArray(v) && (v.length !== 2 || SPANISH.test(v[1]))) bad("animation " + id + ", step " + (i + 1) + ", piece " + k + ": it needs its two languages");
+  });
+}
+// A tip never says the right option as it is written.
+Q.filter(q => q.v && ANIM[q.v] && q.a && q.t === "s").forEach(q => { const [cut, ...steps] = ANIM[q.v]; const said = steps.slice(0, cut).map(s => s[1]).join(" ").toLowerCase(), right = q.o[q.a[0]].toLowerCase(); if (right.length > 6 && said.includes(right)) bad("animation " + q.v + ": its tip says the answer"); });
 count("questions", Q.length, COUNTS.questions);
 for (const s of box.SECS || []) {
   count("questions of section " + s.id, per[s.id] || 0, COUNTS.bySection[s.id]);

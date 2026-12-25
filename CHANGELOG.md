@@ -2,6 +2,13 @@
 
 Each entry says what changed, where, and links to the document that holds the reason. The newest go first.
 
+## 2026-12-25
+
+- The 30 questions of Fundamentals and its 15 flashcards have an animation that explains the answer, and a tip that shows its first steps and gives half of the XP. It is the pilot of T14 ([docs/how-t14-was-made.md](docs/how-t14-was-made.md)).
+- The buttons Train and Boss say what they do, over them with the mouse and with the keyboard, and in a line above the list on a phone (`site/app.js`, T13).
+- Five questions linked to two lessons that the Prumathe course no longer has. They link to the lessons that took their place, and the content checks fail on a lesson that does not exist (`tools/content-check.mjs`).
+- The language of the exam is checked in the page of Confluent: English only (T05).
+
 ## 2026-12-05
 
 - The home links to the course "Kafka from scratch" of Prumathe and to its big picture, and every link to Prumathe uses its `workers.dev` address, which opens from the corporate network of the owner. The content checks fail if a file of the site names `prumathe.com` ([docs/site-contract.md](docs/site-contract.md)).

@@ -35,10 +35,11 @@
   }
   const rank = () => { let r = RANKS[0], nx = null; for (const x of RANKS) { if (S.xp >= x[0]) r = x; else { nx = x; break; } } return { name: t(r[1], r[2]), from: r[0], next: nx }; };
   function touch() { const d = day(); if (S.last === d) return; const y = new Date(); y.setDate(y.getDate() - 1); S.streak = S.last === day(y) ? S.streak + 1 : 1; S.last = d; }
-  function grade(q, ok, combo) {
+  // tip: the reader asked for a tip, and the question gives half.
+  function grade(q, ok, combo, tip) {
     const r = S.q[q.id] || (S.q[q.id] = { b: 0, n: 0, k: 0 });
     r.n++; if (ok) { r.k++; r.b = r.b >= 2 ? 3 : 2; } else r.b = 1; r.t = Date.now();
-    let g = 0; if (ok) { g = 10 + Math.min(10, 2 * Math.max(0, combo - 1)); S.xp += g; }
+    let g = 0; if (ok) { g = 10 + Math.min(10, 2 * Math.max(0, combo - 1)); if (tip) g = Math.round(g / 2); S.xp += g; }
     touch(); return g;
   }
   function pickQs(sid, n) {
@@ -106,6 +107,16 @@
       el("div", { class: "stat" }, el("small", {}, "Lag"), el("b", { class: totalLag() ? "" : "zero" }, totalLag())),
       el("div", { class: "stat", "aria-live": "off" }, el("small", {}, t("Hoy", "Today")), el("b", { class: "tlive" }, fmt(todaySecs()))));
   }
+
+  // What a button does, over it: with the mouse, with the keyboard, and to a screen reader. A phone has neither
+  // mouse nor keyboard: there the same words are written above the list (what).
+  const WHAT = {
+    train: () => t("Para aprender: 8 preguntas, primero las que fallaste. Sin límite de errores.", "To learn: 8 questions, first the ones you missed. No limit of mistakes."),
+    boss: () => t("Para comprobar que ya sabés: 10 al azar, con 3 vidas. Se gana con 8.", "To prove you know it: 10 at random, with 3 lives. You win with 8."),
+  };
+  let hintN = 0;
+  function hinted(kind, btn) { const id = "h" + (++hintN); btn.setAttribute("aria-describedby", id); return el("span", { class: "hinted" }, btn, el("span", { class: "tipbox", role: "tooltip", id }, WHAT[kind]())); }
+  const whatList = () => el("p", { class: "fine touch" }, el("b", {}, t("Entrenar", "Train") + ". "), WHAT.train(), el("br", {}), el("b", {}, t("Jefe", "Boss") + ". "), WHAT.boss());
 
   const pru = p => PRU + p + "?lang=" + window.LANG;
   function refs(q, withCase) {
@@ -186,22 +197,27 @@
       if (i >= total || done) return end();
       const q = cfg.qs[i]; let res = null; secNow = q.s; qAcc = 0;
       const btn = el("button", { class: "btn", onclick: () => act() }), fb = el("div", { class: "fb", "aria-live": "polite" });
+      let anim = null; const show = el("div", {});
+      const tipBtn = cfg.tips && animHas(q.v) ? el("button", { class: "btn ghost", onclick: () => { anim = animPlayer(q.v); show.replaceChildren(anim.node); fill(); anim.node.scrollIntoView({ block: "nearest" }); } }) : null;
       const w = qWidget(q, () => { btn.disabled = !w.ready(); });
       // fill sets the texts that change with the language or with the answer, without rebuilding the screen.
       const fill = () => {
         w.repaint();
         btn.textContent = !res ? t("Confirmar", "Confirm") : done || i === total - 1 ? t("Ver resultado", "See the result") : t("Siguiente", "Next");
         btn.disabled = res ? false : !w.ready();
+        if (tipBtn) { tipBtn.textContent = t("Pista (mitad de XP)", "Tip (half the XP)"); tipBtn.hidden = !!(res || anim); }
+        if (anim) anim.repaint();
         if (res) { const ph = res.ok ? OKS[res.k % OKS.length] : KOS[res.k % KOS.length]; fb.replaceChildren(el("div", { class: "verdict " + (res.ok ? "ok" : "bad") }, el("b", {}, t(ph[0], ph[1]) + (res.ok ? "  +" + res.g + " XP" : "")), el("span", {}, expl(q))), refs(q) || ""); }
       };
       const act = () => {
         if (!res) {
           if (!w.ready()) return;
           const ok = w.check(); w.lock(); combo = ok ? combo + 1 : 0;
-          const g = grade(q, ok, combo); gained += g; if (ok) okN++; else if (cfg.lives) lives--;
+          const g = grade(q, ok, combo, !!anim); gained += g; if (ok) okN++; else if (cfg.lives) lives--;
           if ((cfg.sudden && !ok) || (cfg.lives && lives <= 0)) done = true;
           res = { ok, g, k: Math.floor(Math.random() * 20) };
           P = P || tz(); const pq = P.q[q.s] || (P.q[q.s] = { n: 0, t: 0 }); pq.n++; pq.t += qAcc; // pace: active time until the answer is confirmed
+          if (anim) anim.open(); else if (animHas(q.v)) { anim = animPlayer(q.v, { full: true }); show.replaceChildren(anim.node); }
           save(); fill(); btn.focus();
         } else { i++; step(); }
       };
@@ -212,17 +228,17 @@
             cfg.lives ? el("span", { class: "lives" }, t("Vidas ", "Lives ") + "●".repeat(lives) + "○".repeat(cfg.lives - lives)) : null, combo > 1 ? el("span", { class: "combo" }, t("Racha ×", "Streak ×") + combo) : null),
           el("div", { class: "bar" }, el("i", { style: "width:" + (100 * i / total) + "%" })),
           el("span", { class: "tag" }, sname(SEC[q.s])), el("h2", { class: "q" }, q.q), w.node,
-          el("div", { class: "row" }, btn, el("button", { class: "btn ghost", onclick: () => { cur = null; go("inicio"); } }, t("Salir", "Quit"))), fb));
+          el("div", { class: "row" }, btn, tipBtn, el("button", { class: "btn ghost", onclick: () => { cur = null; go("inicio"); } }, t("Salir", "Quit"))), fb, show));
       };
       cur = { w, act }; redraw = draw; draw(); window.scrollTo(0, 0);
     };
     step();
   }
-  const train = sid => runRound({ act: "ronda", title: () => t("Ronda: ", "Round: ") + sname(SEC[sid]), qs: pickQs(sid, 8), again: () => train(sid) });
+  const train = sid => runRound({ act: "ronda", title: () => t("Ronda: ", "Round: ") + sname(SEC[sid]), qs: pickQs(sid, 8), tips: true, again: () => train(sid) });
   const boss = sid => runRound({ act: "jefe", title: () => t("Jefe: ", "Boss: ") + sname(SEC[sid]), qs: sh(inSec(sid)).slice(0, 10), lives: 3, kind: "jefe", sid, again: () => boss(sid) });
   const sudden = () => runRound({ act: "subita", title: () => t("Muerte súbita", "Sudden death"), qs: sh(QS), sudden: true, kind: "subita", again: sudden });
-  const review = () => runRound({ act: "repaso", title: () => t("Repaso", "Review"), qs: sh(QS.filter(q => box(q.id) === 1)).concat(sh(QS.filter(q => box(q.id) === 2))).slice(0, 10), again: review });
-  const daily = () => { let s = 0; for (const c of day()) s = (s * 31 + c.charCodeAt(0)) % 9973; const qs = []; for (let k = 0; k < 5; k++) qs.push(QS[(s + k * 37) % QS.length]); runRound({ act: "diario", title: () => t("Desafío del día", "Daily challenge"), qs, kind: "diario", again: daily }); };
+  const review = () => runRound({ act: "repaso", tips: true, title: () => t("Repaso", "Review"), qs: sh(QS.filter(q => box(q.id) === 1)).concat(sh(QS.filter(q => box(q.id) === 2))).slice(0, 10), again: review });
+  const daily = () => { let s = 0; for (const c of day()) s = (s * 31 + c.charCodeAt(0)) % 9973; const qs = []; for (let k = 0; k < 5; k++) qs.push(QS[(s + k * 37) % QS.length]); runRound({ act: "diario", tips: true, title: () => t("Desafío del día", "Daily challenge"), qs, kind: "diario", again: daily }); };
 
   // Mock exam: 60 questions with the weight of each section, 90 minutes, no feedback until it is submitted.
   function mock(form) {
@@ -261,7 +277,7 @@
         answered ? el("p", {}, t("Usaste " + fmt(used) + " de los 90 minutos: " + Math.round(used / answered) + " s por pregunta respondida.", "You used " + fmt(used) + " of the 90 minutes: " + Math.round(used / answered) + " s per answered question.")) : null,
         el("div", { class: "bysec" }, SECS.map(s => { const b = by[s.id] || [0, 0], p = b[1] ? Math.round(100 * b[0] / b[1]) : 0; return el("div", { class: "srow" }, el("span", {}, sname(s)), el("div", { class: "bar" }, el("i", { class: p < 70 ? "lowb" : "", style: "width:" + p + "%" })), el("b", {}, b[0] + sep() + b[1])); })),
         el("h3", {}, wrong.length ? t("Las " + wrong.length + " que fallaste", "The " + wrong.length + " you missed") : t("Ninguna fallada", "None missed")),
-        wrong.map(q => el("details", { class: "wr" }, el("summary", {}, q.q), el("p", {}, el("b", {}, t("Respuesta: ", "Answer: ")), q.t === "x" ? q.lab.map((lb, n) => lb + " = " + q.o[n]).join(" · ") : q.t === "o" ? q.o.join(" → ") : q.a.map(x => q.o[x]).join(" · ")), el("p", {}, expl(q)), refs(q, true) || "")),
+        wrong.map(q => el("details", { class: "wr", ontoggle: e => { const d = e.currentTarget; if (d.open && animHas(q.v) && !d.querySelector(".anim")) d.append(animPlayer(q.v, { full: true }).node); } }, el("summary", {}, q.q), el("p", {}, el("b", {}, t("Respuesta: ", "Answer: ")), q.t === "x" ? q.lab.map((lb, n) => lb + " = " + q.o[n]).join(" · ") : q.t === "o" ? q.o.join(" → ") : q.a.map(x => q.o[x]).join(" · ")), el("p", {}, expl(q)), refs(q, true) || "")),
         el("div", { class: "row" }, F ? el("button", { class: "btn", onclick: () => go("casos") }, t("Volver a los casos", "Back to the cases")) : el("button", { class: "btn", onclick: () => go("repaso") }, t("Repasar las falladas", "Review the missed ones")), el("button", { class: "btn ghost", onclick: () => go("simulacro") }, t("Sala de examen", "Exam room")))));
       redraw(); window.scrollTo(0, 0);
     };
@@ -286,11 +302,12 @@
           el("div", { class: "tile" }, el("b", {}, S.best), el("small", {}, t("récord en muerte súbita", "sudden death record"))))),
       el("section", { class: "panel" }, el("h2", {}, t("El tópico, partición por partición", "The topic, partition by partition")),
         el("p", { class: "fine" }, t("Gris: sin ver. Rojo: fallada. Verde claro: acertada una vez. Verde: dominada, dos aciertos seguidos.", "Grey: not seen. Red: missed. Light green: right once. Green: mastered, two right answers in a row.")),
+        whatList(),
         SECS.map(s => el("div", { class: "prow" },
           el("div", { class: "pname" }, el("b", {}, sname(s)), el("small", {}, pc(s.w) + t(" del examen", " of the exam") + (S.boss[s.id] ? t(" · jefe vencido", " · boss defeated") : ""))),
           el("div", { class: "cells" }, inSec(s.id).map(q => el("span", { class: "rec b" + box(q.id), title: q.id }))),
           el("div", { class: "plag" }, el("b", { class: lagOf(s.id) ? "" : "zero" }, lagOf(s.id)), el("small", {}, "lag")),
-          el("div", { class: "pact" }, el("button", { class: "btn sm", onclick: () => train(s.id) }, t("Entrenar", "Train")), el("button", { class: "btn ghost sm", onclick: () => boss(s.id) }, t("Jefe", "Boss")))))),
+          el("div", { class: "pact" }, hinted("train", el("button", { class: "btn sm", onclick: () => train(s.id) }, t("Entrenar", "Train"))), hinted("boss", el("button", { class: "btn ghost sm", onclick: () => boss(s.id) }, t("Jefe", "Boss"))))))),
       el("section", { class: "modes" },
         window.CASEBOOK ? mode(t("Libro de casos", "Casebook"), t("17 casos de un teatro, de la boletería al banco. Llevás " + Object.values(S.cs || {}).filter(x => x.d).length + " cerrados.", "17 cases from one theatre, from the box office to the bank. You have closed " + Object.values(S.cs || {}).filter(x => x.d).length + "."), t("Abrir los casos", "Open the cases"), () => go("casos")) : null,
         mode(t("Desafío del día", "Daily challenge"), S.daily === day() ? t("Hecho por hoy. Mañana hay otro.", "Done for today. There is another one tomorrow.") : t("Cinco preguntas, 50 XP de regalo y la racha sigue viva.", "Five questions, 50 bonus XP and the streak stays alive."), t("Jugar", "Play"), daily),
@@ -312,7 +329,7 @@
     SECS.map(s => el("div", { class: "prow" }, el("div", { class: "pname" }, el("b", {}, sname(s)), el("small", {}, t(s.en + " · " + s.w + " %", s.w + "% of the exam"))),
       el("ul", { class: "obj" }, t(s.obj, s.objEn).map(o => el("li", {}, o))),
       el("div", { class: "plag" }, el("b", { class: lagOf(s.id) ? "" : "zero" }, lagOf(s.id)), el("small", {}, t("de ", "of ") + inSec(s.id).length)),
-      el("div", { class: "pact" }, el("button", { class: "btn sm", onclick: () => train(s.id) }, t("Ronda de 8", "Round of 8")), el("button", { class: "btn ghost sm", onclick: () => boss(s.id) }, S.boss[s.id] ? t("Jefe (vencido)", "Boss (defeated)") : t("Jefe", "Boss")))))));
+      el("div", { class: "pact" }, hinted("train", el("button", { class: "btn sm", onclick: () => train(s.id) }, t("Ronda de 8", "Round of 8"))), hinted("boss", el("button", { class: "btn ghost sm", onclick: () => boss(s.id) }, S.boss[s.id] ? t("Jefe (vencido)", "Boss (defeated)") : t("Jefe", "Boss"))))))));
   V.simulacro = () => {
     const last = f => { const m = S.mocks.filter(x => (x.f || "") === f).pop(); return m ? t("Último: ", "Last: ") + pc(m.p) : t("Sin rendir", "Not taken"); };
     const card = (h, d, f) => el("div", { class: "mode" }, el("h3", {}, h), el("p", {}, d), el("p", { class: "fine" }, last(f)), el("button", { class: "btn", onclick: () => mock(f) }, t("Empezar", "Start")));
@@ -332,16 +349,23 @@
   V.modelos = () => el("div", {}, el("section", { class: "panel" }, el("h2", {}, t("Modelos para tocar", "Hands-on models")), el("p", {}, t("Primero contestá la pregunta de cada modelo, mentalmente. Después mové las perillas y comprobalo.", "First answer the question of each model in your head. Then move the controls and check it."))),
     LABS.map(l => { const b = el("div", { class: "lab" }); const s = el("section", { class: "panel", id: "m-" + l.id }, el("span", { class: "tag" }, sname(SEC[l.sec])), el("h3", {}, l.title()), el("p", { class: "reto" }, l.reto()), b); l.render(b); return s; }));
   V.fichas = () => {
-    let f = "", idx = 0, shown = false; const wrap = el("div", {});
+    let f = "", idx = 0, shown = false, anim = null, tipped = false, of = ""; const wrap = el("div", {});
     const draw = () => {
       const pool = CARDS.filter(c => !f || c[3] === f).sort((a, b) => (S.cards[a[0]] || 0) - (S.cards[b[0]] || 0)), c = pool[idx % pool.length], known = pool.filter(x => S.cards[x[0]] > 0).length;
-      const mark = v => { S.cards[c[0]] = v; if (v > 0) S.xp += 2; save(); idx = v > 0 ? idx : idx + 1; shown = false; draw(); };
+      // The animation of this card: a tip before it is turned, the whole of it after.
+      const v = (window.CARD_ANIM || {})[c[0]];
+      if (of !== c[0]) { of = c[0]; anim = null; tipped = false; }
+      if (animHas(v) && shown) { if (!anim) anim = animPlayer(v, { full: true }); else anim.open(); } else if (!shown && !tipped) anim = null;
+      if (anim) anim.repaint();
+      const mark = v => { S.cards[c[0]] = v; if (v > 0) S.xp += tipped ? 1 : 2; save(); of = ""; idx = v > 0 ? idx : idx + 1; shown = false; draw(); };
       wrap.replaceChildren(el("section", { class: "panel" }, el("h2", {}, t("Fichas de valores por defecto", "Default value flashcards")),
         el("p", { class: "fine" }, t("Verificados contra la documentación de Kafka 4.3.1. Sabés " + known + " de " + pool.length + ".", "Checked against the Kafka 4.3.1 documentation. You know " + known + " of " + pool.length + ".")),
         el("div", { class: "chips" }, [["", t("Todas", "All")], ...SECS.filter(s => CARDS.some(x => x[3] === s.id)).map(s => [s.id, sname(s)])].map(o => el("button", { class: "chip" + (f === o[0] ? " on" : ""), onclick: () => { f = o[0]; idx = 0; shown = false; draw(); } }, o[1]))),
         el("button", { class: "card" + (shown ? " shown" : ""), onclick: () => { shown = !shown; draw(); }, "aria-label": t("Dar vuelta la ficha", "Flip the card") }, el("code", {}, t(c[0], c[6] || c[0])),
           shown ? el("b", {}, t(c[1], c[5] || c[1])) : el("span", {}, t("¿Cuál es el valor por defecto? Tocá para ver.", "What is the default value? Tap to see.")), shown ? el("small", {}, t(c[2], c[4])) : null),
-        el("div", { class: "row" }, el("button", { class: "btn", disabled: !shown, onclick: () => mark(1) }, t("La sabía", "I knew it")), el("button", { class: "btn ghost", disabled: !shown, onclick: () => mark(-1) }, t("No la sabía", "I did not know it")))));
+        el("div", { class: "row" }, el("button", { class: "btn", disabled: !shown, onclick: () => mark(1) }, t("La sabía", "I knew it")), el("button", { class: "btn ghost", disabled: !shown, onclick: () => mark(-1) }, t("No la sabía", "I did not know it")),
+          animHas(v) && !shown && !anim ? el("button", { class: "btn ghost", onclick: () => { tipped = true; anim = animPlayer(v); draw(); } }, t("Pista (mitad de XP)", "Tip (half the XP)")) : null),
+        anim ? anim.node : null));
     };
     redraw = draw; draw(); return wrap;
   };
