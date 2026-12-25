@@ -4,6 +4,7 @@ Each entry says what changed, where, and links to the document that holds the re
 
 ## 2026-12-25
 
+- Every question of the bank, every flashcard, both exam forms, the cases and the vocabulary have an animation, and the map of the book links to them: 207 animations in all. The content checks fail when one is missing ([docs/how-t14-was-made.md](docs/how-t14-was-made.md), T14).
 - The 30 questions of Fundamentals and its 15 flashcards have an animation that explains the answer, and a tip that shows its first steps and gives half of the XP. It is the pilot of T14 ([docs/how-t14-was-made.md](docs/how-t14-was-made.md)).
 - The buttons Train and Boss say what they do, over them with the mouse and with the keyboard, and in a line above the list on a phone (`site/app.js`, T13).
 - Five questions linked to two lessons that the Prumathe course no longer has. They link to the lessons that took their place, and the content checks fail on a lesson that does not exist (`tools/content-check.mjs`).

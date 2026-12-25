@@ -117,36 +117,6 @@ Log:
 
 ## Waiting
 
-### T14 · Give everything a visual explanation
-- Type: Component
-- Owner: development
-- Waiting for: Andrés Landa, who looks at the pilot: the questions of Fundamentals and its flashcards
-- Since: 2026-12-25
-- Detail: [docs/how-t14-was-made.md](docs/how-t14-was-made.md)
-
-The goal: everything the site asks or explains can be seen, not only read. It starts with the questions: a button "Tip" in each question of Train, before the answer is confirmed. It opens a short animation of the mechanism the question is about, and it does not say which option is right: it shows how the thing works, and the reader draws the conclusion. The animation uses other data than the question, names no option, and stops before the consequence that is asked. After the answer is confirmed, it can be seen again to its end.
-
-Where it goes, and when it shows:
-
-- Train, Review and the daily challenge: a tip before the answer, and the whole animation after it.
-- Flashcards, 47 default values: a tip that shows what the setting controls, without its value, and the whole animation, with the value, when the card is turned.
-- Boss and sudden death: no tip, because they measure what is known. The whole animation goes with the explanation, after each answer.
-- Mock exams, forms A and B included: nothing during the exam. The whole animation goes in the correction at the end.
-- Cases, field guide and book map: each idea that has an animation links to it.
-
-There are 146 questions in the bank, and many share a mechanism, so an animation belongs to a mechanism and each question names its own. A pilot comes first, with the section Fundamentals and its flashcards, and the owner sees it before the rest. Whether the animations are drawn here, start from the page Models, which already draws some mechanisms, or come from the scenes of the Prumathe Kafka course, and whether a tip lowers the XP of the question, are decided with the pilot.
-
-Stages:
-- [x] Contract
-- [ ] Code
-- [ ] Tests
-- [ ] How it was made page
-
-Log:
-- 2026-12-25: Created.
-- 2026-12-25: The owner extended it from the questions of Train to the whole site, flashcards included.
-- 2026-12-25: The pilot is made: 41 animations for the 30 questions and the 15 flashcards of Fundamentals. A tip gives half of the XP. The owner authorized commit and push.
-
 ### T09 · Deploy the Worker and sign in with a PIN
 - Type: Management
 - Owner: development
@@ -226,6 +196,35 @@ Log:
 - 2026-12-05: Created by T06.
 
 ## Done
+
+### T14 · Give everything a visual explanation
+- Type: Component
+- Owner: development
+- Detail: [docs/how-t14-was-made.md](docs/how-t14-was-made.md)
+
+The goal: everything the site asks or explains can be seen, not only read. It starts with the questions: a button "Tip" in each question of Train, before the answer is confirmed. It opens a short animation of the mechanism the question is about, and it does not say which option is right: it shows how the thing works, and the reader draws the conclusion. The animation uses other data than the question, names no option, and stops before the consequence that is asked. After the answer is confirmed, it can be seen again to its end.
+
+Where it goes, and when it shows:
+
+- Train, Review and the daily challenge: a tip before the answer, and the whole animation after it.
+- Flashcards, 47 default values: a tip that shows what the setting controls, without its value, and the whole animation, with the value, when the card is turned.
+- Boss and sudden death: no tip, because they measure what is known. The whole animation goes with the explanation, after each answer.
+- Mock exams, forms A and B included: nothing during the exam. The whole animation goes in the correction at the end.
+- Cases, field guide and book map: each idea that has an animation links to it.
+
+There are 146 questions in the bank, and many share a mechanism, so an animation belongs to a mechanism and each question names its own. A pilot comes first, with the section Fundamentals and its flashcards, and the owner sees it before the rest. Whether the animations are drawn here, start from the page Models, which already draws some mechanisms, or come from the scenes of the Prumathe Kafka course, and whether a tip lowers the XP of the question, are decided with the pilot.
+
+Stages:
+- [x] Contract: [docs/site-contract.md](docs/site-contract.md)
+- [x] Code
+- [x] Tests: by hand in the browser, until T08
+- [x] How it was made page
+
+Log:
+- 2026-12-25: Created.
+- 2026-12-25: The owner extended it from the questions of Train to the whole site, flashcards included.
+- 2026-12-25: The pilot is made: 41 animations for the 30 questions and the 15 flashcards of Fundamentals. A tip gives half of the XP. The owner authorized commit and push.
+- 2026-12-25: The owner saw the pilot and asked for the rest. The other five sections, the 32 flashcards left, the two exam forms, the cases, the vocabulary and the map of the book have their animations: 207 in all. Done.
 
 ### T13 · Say what Train and Boss do when the mouse is over them
 - Type: Component

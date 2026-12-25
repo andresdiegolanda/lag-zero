@@ -27,6 +27,30 @@
     // A row of records, named p0, p1, ...
     row: (p, x, y, names, cls = "", w = 36) => Object.fromEntries(names.map((n, i) => [p + i, window.AK.R(x + i * (w + 5), y, n, cls, w)])),
   };
+  // Whole drawings, made of those pieces. A name is a text, [spanish, english], or either of them with its cls
+  // and its second line: [spanish, english, cls, sub]. In a tray it can also be "spanish|english|cls".
+  const AK = window.AK, read = v => { if (!Array.isArray(v)) { const [es, en, cls] = String(v).split("|"); return { name: en ? [es, en] : es, cls: cls || "", sub: "" }; } return { name: [v[0], v[1]], cls: v[2] || "", sub: v[3] || "" }; };
+  Object.assign(AK, {
+    // Boxes in a row, joined by arrows: b0, a0, b1, ...
+    chain: (list, { y = 80, h = 54 } = {}) => {
+      const w = [0, 180, 180, 160, 126, 104][list.length], gap = list.length > 1 ? (600 - list.length * w) / (list.length - 1) : 0, out = {};
+      list.forEach((v, i) => { const p = read(v), x = 20 + i * (w + gap); out["b" + i] = AK.B(x, y, w, h, p.name, p.cls, p.sub); if (i) out["a" + (i - 1)] = AK.A(x - gap + 5, y + h / 2, x - 6, y + h / 2); });
+      return out;
+    },
+    // A log with its records: l + p for the log, p0, p1, ... for the records.
+    tray: (p, y, list, { w = 48, x = 60, W: wide = 520 } = {}) => {
+      const out = { ["l" + p]: AK.L(x, y, wide, 46) };
+      list.forEach((v, i) => { const q = read(v); out[p + i] = AK.R(x + 10 + i * (w + 5), y + 10, q.name, q.cls, w); });
+      return out;
+    },
+    // Candidates side by side: m0, m1, ... hi is the right one, once it can be told.
+    opts: (list, hi = -1, y = 85, h = 46) => { const w = (600 - (list.length - 1) * 12) / list.length; return Object.fromEntries(list.map((v, i) => { const p = read(v); return ["m" + i, AK.B(20 + i * (w + 12), y, w, h, p.name, hi < 0 ? p.cls : i === hi ? "ok" : "dim", p.sub)]; })); },
+    // The line below, for a question or a conclusion, and the line above.
+    Q: (name, cls = "hot", y = 190) => ({ q: AK.X(320, y, name, "big " + cls) }),
+    H: (name, cls = "", y = 32) => ({ h: AK.X(320, y, name, "big " + cls) }),
+    // A flashcard: what the setting controls, a reason with the candidates in view, and the value.
+    card: (pic, list, hi, a, b, c) => [2, [...a, pic], [...b, AK.opts(list, -1, 130)], [...c, AK.opts(list, hi, 130)]],
+  });
   const inside = p => {
     if (p.k === "arrow") return [svg("path", { d: `M${p.x1} ${p.y1}L${p.x2} ${p.y2}`, "marker-end": "url(#a-tip)" })];
     if (p.k === "text") return [label(0, 0, p.name, "", p.anchor)];

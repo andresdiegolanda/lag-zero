@@ -375,6 +375,7 @@
     SECS.map(s => el("div", { class: "bk-sec" }, el("h3", {}, sname(s) + " · " + pc(s.w)),
       el("div", { class: "cols" }, el("div", {}, el("h4", {}, t("Qué entra", "What is covered")), el("ul", {}, t(s.obj, s.objEn).map(o => el("li", {}, o)))), el("div", {}, el("h4", {}, t("Qué leer en el libro", "What to read in the book")), el("ul", {}, t(s.libro, s.libroEn).map(o => el("li", {}, o))))),
       el("p", { class: "gap" }, el("b", {}, t("Ojo: ", "Watch out: ")), t(s.hueco, s.huecoEn)),
+      el("p", { class: "refs" }, t("Verlo en movimiento, en los casos: ", "See it move, in the cases: "), window.casesOf(s.id).map((c, i) => [i ? " · " : "", el("a", { href: "#caso-" + c }, window.caseTitle(c))])),
       el("p", { class: "refs" }, [...new Set(inSec(s.id).map(q => q.p).filter(Boolean))].map(p => el("a", { href: pru(p), target: "_blank", rel: "noopener" }, "Prumathe: " + p)))))));
 
   // Time view: totals, columns for the last 14 days, bars by activity and pace by section.

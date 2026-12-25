@@ -10,7 +10,7 @@ const ROOT = path.join(path.dirname(fileURLToPath(import.meta.url)), "..");
 const SITE = path.join(ROOT, "site");
 const COUNTS = { questions: 146, bySection: { A: 41, F: 30, C: 23, O: 19, S: 20, T: 13 }, flashcards: 47, cases: 17, formRows: 60, exercises: 13, notes: 10, glossary: 45, checks: 51, kitFiles: 13, models: 9 };
 // The sections whose questions and flashcards have their animations (T14).
-const ANIMATED = ["F"];
+const ANIMATED = ["F", "A", "C", "O", "S", "T"];
 const problems = [];
 const bad = text => problems.push(text);
 const SPANISH = /[áéíóúñ¿¡]/i;
@@ -46,8 +46,12 @@ if (new Set(Q.map(q => q.q)).size !== Q.length) bad("the bank: a question is rep
 const LESSONS = "before-you-start start event-log record partitions keys-order producer producer-java consumer-groups offsets consumer-loop rebalances replication durability errors-retries retention compaction delivery idempotence transactions schemas connect connect-deploy cdc-outbox streams streams-state time-windows streams-internals security operations admin-console admin-cli testing deploy-clients capstone spring-java".split(" ");
 Q.forEach((q, i) => { if (q.p && !LESSONS.includes(q.p)) bad("question " + (i + 1) + ": the lesson " + q.p + " is not in the course"); });
 
-// The animations. The sections that have them have one for each question.
-const ANIM = box.ANIM || {}, used = new Set([...Q.map(q => q.v).filter(Boolean), ...Object.values(box.CARD_ANIM || {})]);
+// The animations: one for each question, flashcard, question of a form and term of the vocabulary, and one or more for each case.
+const ANIM = box.ANIM || {}, FA = box.FORM_ANIM || {}, KA = box.CASE_ANIM || {}, GA = box.GLOSS_ANIM || [];
+const used = new Set([...Q.map(q => q.v).filter(Boolean), ...Object.values(box.CARD_ANIM || {}), ...Object.values(FA).flat(), ...Object.values(KA).flat(), ...GA]);
+for (const f of ["A", "B"]) count("animations of form " + f, (FA[f] || []).length, COUNTS.formRows);
+count("animations of the vocabulary", GA.length, COUNTS.glossary);
+for (const l of (box.CCDAK_COURSE || { lessons: [] }).lessons) if (!(KA[l.slug] || []).length) bad("case " + l.slug + ": no animation");
 for (const s of ANIMATED) Q.filter(q => q.s === s).forEach(q => { if (!q.v) bad("question of section " + s + " (" + q.q.slice(0, 40) + "): no animation"); });
 for (const s of ANIMATED) (box.CARDS || []).filter(c => c[3] === s).forEach(c => { if (!(box.CARD_ANIM || {})[c[0]]) bad("flashcard " + c[0] + ": no animation"); });
 for (const c of Object.keys(box.CARD_ANIM || {})) if (!(box.CARDS || []).some(x => x[0] === c)) bad("CARD_ANIM: there is no flashcard " + c);

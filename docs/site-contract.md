@@ -12,7 +12,7 @@ A set of static files. `site/index.html` opens from a clone, with no server and 
 | `app.css` | The styles, with a light and a dark palette |
 | `labs.js` | The language switch, the helper that builds the page and the nine interactive models |
 | `anim.js` | The pieces that the animations are made of, and their player |
-| `data/v-*.js` | The animations of a section, and the flashcards that use them |
+| `data/v-*.js` | The animations of the sections, and the flashcards that use them. `v-forms.js` says which animation each question of the exam forms, each case and each term of the vocabulary shows |
 | `casebook.js` | The views of the casebook, and the two exam forms built from their rows |
 | `app.js` | The engine: state, routes, rounds, the exam room, the flashcards, the map of the book and the time view |
 | `data/meta.js`, `data/q-*.js` | The sections, the flashcards, the ranks and the bank of questions |
@@ -39,7 +39,7 @@ A set of static files. `site/index.html` opens from a clone, with no server and 
 - a question is repeated, or an answer points to an option that does not exist;
 - a row of an exam form lacks one of its seven fields, or names a case that does not exist;
 - a question links to a lesson that the Prumathe course does not have;
-- a question or a flashcard of a section with animations lacks its own, an animation lacks a language, has a tip of fewer than two steps or nothing left for the answer, or its tip has the text of the right option;
+- a question, a flashcard, a question of an exam form, a case or a term of the vocabulary lacks its animation, an animation is used by nothing, lacks a language, has a tip of fewer than two steps or nothing left for the answer, or its tip has the text of the right option;
 - a data file is not loaded by `index.html`, or `index.html` loads one that does not exist;
 - the laboratory kit is missing;
 - the address of Prumathe is not the one above, or a file of the site names `prumathe.com`.

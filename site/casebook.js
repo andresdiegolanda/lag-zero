@@ -8,6 +8,7 @@
   const L = C.lessons, DOM = ["F", "A", "S", "C", "T", "O"]; // order of C.domains, with the section identifiers of Lag Zero
   const bySlug = Object.fromEntries(L.map(l => [l.slug, l]));
   const es = l => t(ES.cases[l.slug], l);
+  window.casesOf = sid => L.filter(l => DOM[l.domain] === sid).map(l => l.slug);
   window.caseTitle = slug => bySlug[slug] ? es(bySlug[slug]).title : slug;
   window.CASE_BY_P = Object.fromEntries(L.filter(l => l.foundation).map(l => [l.foundation, l.slug]));
 
@@ -16,7 +17,7 @@
   function form(raw, esx, id) {
     return raw.trim().split("\n").map((line, i) => {
       const f = line.split("|"), p = f[1], l = bySlug[f[0]];
-      const q = { id: "F" + id + (i + 1), s: DOM[l.domain], c: f[0], p: l.foundation || "", q: p, o: f.slice(2, 6), e: esx[i], x: f[6] };
+      const q = { id: "F" + id + (i + 1), s: DOM[l.domain], c: f[0], p: l.foundation || "", q: p, o: f.slice(2, 6), e: esx[i], x: f[6], v: window.FORM_ANIM[id][i] };
       if (p.startsWith("MATCH ")) { q.t = "x"; q.q = "Match " + p.slice(6); q.lab = p.slice(p.lastIndexOf(":") + 1).replace(/\.$/, "").split("/").map(s => s.trim()); }
       else if (p.startsWith("ORDER ")) { q.t = "o"; q.q = "Order " + p.slice(6); }
       else if (/\bTWO\b/.test(p)) { q.t = "m"; q.a = [0, 1]; }
@@ -41,6 +42,8 @@
     const srcs = keys => el("p", { class: "refs" }, keys.map(k => ext(C.sources[k][1], C.sources[k][0])));
     const panel = (...k) => el("section", { class: "panel" }, ...k);
     const details = (cls, sum, ...k) => el("details", { class: cls }, el("summary", {}, sum), ...k);
+    // An animation that is drawn the first time its line is opened, whole.
+    const moving = (sum, id) => el("details", { class: "what", ontoggle: e => { const d = e.currentTarget; if (d.open && !d.querySelector(".anim")) d.append(window.animPlayer(id, { full: true }).node); } }, el("summary", {}, sum));
 
     // Quick check: three options and feedback at once. The question stays in English, the explanation follows the language.
     const quick = (items, esx) => el("div", {}, items.map((q, i) => {
@@ -93,7 +96,8 @@
           lab ? panel(el("span", { class: "tag" }, t("Modelo", "Model")), el("h3", {}, lab.title()), el("p", { class: "reto" }, lab.reto()), box) : null,
           kit ? panel(el("span", { class: "tag" }, t("Laboratorio local", "Local laboratory")), el("h3", {}, t("Probá el mecanismo", "Test the mechanism")), kitBlock(kit, true)) : null,
           note ? panel(el("span", { class: "tag" }, t("Nota de campo", "Field note")), noteBlock(note)) : null,
-          panel(el("h3", {}, t("Desafío", "Challenge")), el("p", { class: "reto" }, e.challenge), details("what", t("Ver la decisión resuelta", "Read the worked decision"), el("p", {}, e.finding))),
+          panel(el("h3", {}, t("Desafío", "Challenge")), el("p", { class: "reto" }, e.challenge), details("what", t("Ver la decisión resuelta", "Read the worked decision"), el("p", {}, e.finding)),
+            window.CASE_ANIM[slug].map((id, i) => moving(t("Verlo en movimiento, ", "See it move, ") + (i + 1) + t(" de ", " of ") + window.CASE_ANIM[slug].length, id))),
           quiz[0] ? panel(el("h3", {}, t("Comprobá tu razonamiento", "Check your reasoning")), quick(quiz[0], quiz[1])) : null,
           panel(el("h3", {}, t("Referencias primarias", "Primary references")), srcs(l.refs),
             l.foundation ? el("p", { class: "refs" }, ext(pru(l.foundation), t("Lección de base en Prumathe: ", "Foundation lesson on Prumathe: ") + l.foundation)) : null),
@@ -162,7 +166,7 @@
           srcs(["queries", "roles", "acl"]))),
       panel(el("h2", {}, t("Notas de campo", "Field notes")), window.FIELD_NOTES.map(n => [noteBlock(n), el("p", { class: "refs" }, el("a", { href: "#caso-" + n[0] }, t("Caso: ", "Case: ") + window.caseTitle(n[0])))])),
       panel(el("h2", {}, t("Usá tus cursos de Udemy", "Use your Udemy collection")), window.WORKBOOK.udemy.map((u, i) => { const e = t(ES.udemy[i], [u[0], u[2]]); return [el("h3", {}, ext(u[1], e[0])), el("p", {}, e[1])]; })),
-      panel(el("h2", {}, t("Vocabulario de Kafka", "Kafka vocabulary")), el("dl", { class: "gloss" }, window.RECALL.glossary.map((g, i) => { const e = t(ES.glossary[i], g); return [el("dt", {}, e[0] + (e[0] !== g[0] ? " (" + g[0] + ")" : "")), el("dd", {}, e[1])]; }))),
+      panel(el("h2", {}, t("Vocabulario de Kafka", "Kafka vocabulary")), el("dl", { class: "gloss" }, window.RECALL.glossary.map((g, i) => { const e = t(ES.glossary[i], g); return [el("dt", {}, e[0] + (e[0] !== g[0] ? " (" + g[0] + ")" : "")), el("dd", {}, e[1], moving(t("Verlo en movimiento", "See it move"), window.GLOSS_ANIM[i]))]; }))),
       panel(el("h2", {}, t("Referencias primarias", "Primary references")), el("ul", {}, Object.values(C.sources).map(s => el("li", {}, ext(s[1], s[0])))),
         el("div", { class: "row" }, el("button", { class: "btn ghost", onclick: () => go("libro") }, t("El libro contra el examen", "The book versus the exam")))));
   };
