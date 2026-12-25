@@ -1,6 +1,6 @@
 // The Prumathe casebook (Kafka Developer Certification, © 2026 Andrés Landa, MIT license) inside Lag Zero:
 // cases, on-call incidents, laboratory bench, field guide and the two fixed exam forms.
-// It loads before app.js. It leaves the forms in window.FORMS and registers its views when app.js calls window.CASEBOOK(api).
+// It loads before engine/app.js. It leaves the forms in window.FORMS and registers its views when app.js calls window.CASEBOOK(api).
 (() => {
   "use strict";
   const C = window.CCDAK_COURSE, ES = window.CASE_ES, el = window.el, t = window.t;

@@ -1,21 +1,4 @@
-// Language, DOM helper and visual models. The models illustrate the mechanism. They are not real runs.
-// Language: the one chosen before in this browser. If there is none, the one of the browser (Spanish if it starts with "es", English otherwise).
-window.LANG = (() => {
-  try { const s = localStorage.getItem("lagzero.lang"); if (s === "es" || s === "en") return s; } catch (e) { /* no storage */ }
-  return String(navigator.language || "es").toLowerCase().startsWith("es") ? "es" : "en";
-})();
-// t(spanish, english) returns the text of the active language. It is called when drawing, never when loading, so that a change of language shows at once.
-window.t = (es, en) => window.LANG === "en" ? en : es;
-window.el = (t, a = {}, ...k) => {
-  const e = document.createElement(t);
-  for (const [x, v] of Object.entries(a)) {
-    if (x === "class") e.className = v;
-    else if (x.startsWith("on")) e.addEventListener(x.slice(2), v);
-    else if (v !== false && v != null) e.setAttribute(x, v === true ? "" : v);
-  }
-  for (const c of k.flat(3)) { if (c == null || c === false) continue; e.append(c.nodeType ? c : document.createTextNode(String(c))); }
-  return e;
-};
+// The visual models of the Kafka course. They illustrate the mechanism. They are not real runs.
 (() => {
   const el = window.el, t = window.t;
   const pick = (label, opts, val, on) => {

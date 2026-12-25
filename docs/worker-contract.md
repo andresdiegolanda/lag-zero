@@ -25,7 +25,7 @@ The checks run in this order, and the first one that applies ends the request.
 | The request is for an origin that is not `APP_ORIGIN` | 404, and no file |
 | The request carries no valid token | 403, and no file |
 | The method is not GET or HEAD | 405, and no file |
-| Otherwise | The file of `site/`, or the 404 of the assets when the path is not there |
+| Otherwise | What the assets answer: the file of `site/`, the redirect to the address of a folder, such as `/kafka/`, or the 404 when the path is not there |
 
 ```mermaid
 flowchart TD
@@ -69,7 +69,7 @@ They are in `wrangler.jsonc`, under `vars`, and none is a secret.
 
 The tests, with `node --test`, call the Worker with tokens made in the test, and with the keys of the team answered by the test. No test goes to the network.
 
-- A valid token gets the page, with its headers. HEAD asks for the file too, and a path that is not in the site gets the 404 of the assets.
+- A valid token gets the page, with its headers. HEAD asks for the file too, a path that is not in the site gets the 404 of the assets, and a redirect of the assets goes out as it is.
 - No file goes out with no token, with a token signed by another key, for another audience, of another team, expired, of type `org`, of a service, with an empty subject, with no email, or with a text that is not a token.
 - No file goes out, even with a valid token, when a value is missing, when the origin is another one, or when the method is not a read.
 - The keys are asked from the address of the team, and from nowhere else.

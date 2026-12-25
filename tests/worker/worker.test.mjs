@@ -113,4 +113,12 @@ test("a path that is not in the site gets the 404 of the assets", async () => {
   assert.equal(response.headers.get("Cache-Control"), "private, no-store");
 });
 
+test("the address of a course folder gets the redirect of the assets, as it is", async () => {
+  const ASSETS = { fetch: async () => new Response(null, { status: 307, headers: { Location: "/kafka/" } }) };
+  const { response } = await ask({ jwt: await token(), path: "/kafka/index.html", env: { ASSETS } });
+  assert.equal(response.status, 307);
+  assert.equal(response.headers.get("Location"), "/kafka/");
+  assert.equal(response.headers.get("Cache-Control"), "private, no-store");
+});
+
 test("the entry of the Worker is the same function the tests call", () => assert.equal(worker.fetch, handle));

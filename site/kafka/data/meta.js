@@ -1,53 +1,50 @@
 // Sections, map of the book, flashcards and ranks, in Spanish and in English. Default values checked against the documentation of Apache Kafka 4.3.1.
 window.KQ = [];
-// The course "Kafka from scratch" of Prumathe, at its address that opens from a corporate network. PRU is the folder of its lessons.
-window.PRUMATHE = "https://prumathe.andresdiegolanda.workers.dev/kafka-from-scratch/";
-window.PRU = window.PRUMATHE + "lessons/";
-// n: name in Spanish. en: official name of the section, in English. The fields that end in En are the English version.
+// The name, the weight and the share of a mock of each section are in site/kafka/course.js. This adds what each one holds. The fields that end in En are the English version.
 window.SECS = [
- {id:"A",n:"Desarrollo de aplicaciones",en:"Application Development",w:28,mock:17,
+ {id:"A",
   obj:["Productor: acks, idempotencia, batches, compresión, reintentos y errores","Consumidor: grupos, rebalances, heartbeats, offsets y confirmaciones","Entrega: at-most-once, at-least-once, transacciones y read_committed","Serialización y Schema Registry: subjects y compatibilidad","Cliente Admin"],
   objEn:["Producer: acks, idempotence, batching, compression, retries and errors","Consumer: groups, rebalances, heartbeats, offsets and commits","Delivery: at most once, at least once, transactions and read_committed","Serialization and Schema Registry: subjects and compatibility","Admin client"],
   libro:["4.2 Productor: configuración, semánticas de entrega, particionado","4.3 Consumidor: poll, grupos, estrategias de asignación, membresía estática, offsets","4.4 Exactly-once: productor idempotente y transaccional","4.5 Admin API","3.3 y 3.4 Subjects y compatibilidad de schemas","Apéndice A: taller de compatibilidad"],
   libroEn:["4.2 Producer: configuration, delivery semantics, partitioning","4.3 Consumer: poll, groups, assignment strategies, static membership, offsets","4.4 Exactly once: idempotent and transactional producer","4.5 Admin API","3.3 and 3.4 Subjects and schema compatibility","Appendix A: compatibility workshop"],
   hueco:"El libro casi no toca linger.ms, batch.size ni compresión: eso sale de la documentación (Producer Configs).",
   huecoEn:"The book barely touches linger.ms, batch.size or compression: that comes from the documentation (Producer Configs)."},
- {id:"F",n:"Fundamentos",en:"Apache Kafka Fundamentals",w:23,mock:14,
+ {id:"F",
   obj:["Registro, tópico, partición, offset y clave","Orden por partición","Replicación, ISR, acks y min.insync.replicas","Retention, compaction y tombstones","KRaft y el quórum de controladores","Herramientas de línea de comandos y seguridad básica"],
   objEn:["Record, topic, partition, offset and key","Order per partition","Replication, ISR, acks and min.insync.replicas","Retention, compaction and tombstones","KRaft and the controller quorum","Command line tools and basic security"],
   libro:["2.4 Tópicos y particiones","2.6 Segments, retention y tópicos compactados","2.8 Metadatos del cluster","2.9 Líderes, followers y replicación","2.5 Primeros mensajes por línea de comandos"],
   libroEn:["2.4 Topics and partitions","2.6 Segments, retention and compacted topics","2.8 Cluster metadata","2.9 Leaders, followers and replication","2.5 First messages from the command line"],
   hueco:"Seguridad (TLS, SASL, ACL) no está en el libro: mirá la lección de Prumathe y la documentación.",
   huecoEn:"Security (TLS, SASL, ACLs) is not in the book: see the Prumathe lesson and the documentation."},
- {id:"C",n:"Kafka Connect",en:"Kafka Connect",w:15,mock:9,
+ {id:"C",
   obj:["Sources y sinks","Modo standalone y modo distribuido, tópicos internos","Converters","Single Message Transforms y predicados","Grace period a errores y dead letter queue","API REST"],
   objEn:["Sources and sinks","Standalone and distributed mode, internal topics","Converters","Single Message Transforms and predicates","Error tolerance and dead letter queue","REST API"],
   libro:["5.1 a 5.3 Introducción y primeros pasos","5.4 Single Message Transforms","5.5 Un sink connector","5.6 Connector y transformación propios"],
   libroEn:["5.1 to 5.3 Introduction and first steps","5.4 Single Message Transforms","5.5 A sink connector","5.6 A connector and a transformation of your own"],
   hueco:"La API REST, pausar y detener, y exactly-once en sources están mejor en la documentación (Kafka Connect, User Guide).",
   huecoEn:"The REST API, pause and stop, and exactly once for sources are better covered in the documentation (Kafka Connect, User Guide)."},
- {id:"O",n:"Observabilidad",en:"Application Observability",w:13,mock:8,
+ {id:"O",
   obj:["Métricas de cliente por JMX","Lag del consumer group","Métricas de salud del broker","Diagnóstico: rebalances, buffer lleno, reintentos","Estado de connectors y de Kafka Streams"],
   objEn:["Client metrics over JMX","Consumer group lag","Broker health metrics","Diagnosis: rebalances, full buffer, retries","Status of connectors and of Kafka Streams"],
   libro:["2.10 Cómo saber si un broker está sano"],
   libroEn:["2.10 How to tell whether a broker is healthy"],
   hueco:"Es el hueco más grande del libro: 13 % del examen y apenas una sección. Estudiala desde la documentación (Monitoring) y las preguntas de acá.",
   huecoEn:"This is the biggest gap in the book: 13% of the exam and barely one section. Study it from the documentation (Monitoring) and from the questions here."},
- {id:"S",n:"Kafka Streams",en:"Kafka Streams",w:12,mock:7,
+ {id:"S",
   obj:["Topologías con la DSL","KStream, KTable y GlobalKTable","Operaciones con estado, repartition y changelogs","Ventanas, grace period y supresión","Joins y co-particionado","exactly_once_v2 y la Processor API"],
   objEn:["Topologies with the DSL","KStream, KTable and GlobalKTable","Stateful operations, repartitioning and changelogs","Windows, grace and suppression","Joins and co-partitioning","exactly_once_v2 and the Processor API"],
   libro:["6 Desarrollo con la DSL","7 Estado, repartition, joins y state stores","8 KTable y GlobalKTable","9 Ventanas y timestamps","10 Processor API","13 Interactive Queries","Apéndice D: arquitectura de Kafka Streams"],
   libroEn:["6 Developing with the DSL","7 State, repartitioning, joins and stores","8 KTable and GlobalKTable","9 Windows and timestamps","10 Processor API","13 Interactive Queries","Appendix D: Kafka Streams architecture"],
   hueco:"Es lo que el libro cubre mejor y con más profundidad que el examen. exactly_once_v2 aparece poco: está en la documentación de configuración de Streams.",
   huecoEn:"This is what the book covers best, and in more depth than the exam. exactly_once_v2 shows up little: it is in the Streams configuration documentation."},
- {id:"T",n:"Pruebas",en:"Application Testing",w:8,mock:5,
+ {id:"T",
   obj:["TopologyTestDriver con TestInputTopic y TestOutputTopic","MockProducer y MockConsumer","Tests de integración con un broker real","Pruebas con schemas"],
   objEn:["TopologyTestDriver with TestInputTopic and TestOutputTopic","MockProducer and MockConsumer","Integration tests with a real broker","Testing with schemas"],
   libro:["14.1.1 Tests de productores y consumidores","14.1.2 a 14.1.4 Tests de operadores y topologías de Kafka Streams","14.1.5 Tests de integración"],
   libroEn:["14.1.1 Tests for producers and consumers","14.1.2 to 14.1.4 Tests for Kafka Streams operators and topologies","14.1.5 Integration tests"],
   hueco:"El libro no trata el schema registry en memoria (mock://) ni EmbeddedKafka de Spring.",
   huecoEn:"The book does not cover the in-memory schema registry (mock://) or Spring's EmbeddedKafka."}
-];
+].map(s => ({ ...window.COURSE.sections.find(x => x.id === s.id), ...s }));
 // Flashcard: [key, value, note in Spanish, section, note in English, value in English if it differs, name in English if it differs].
 // The key is not translated: progress is stored under it.
 window.CARDS = [

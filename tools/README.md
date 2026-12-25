@@ -127,12 +127,13 @@ Lag Zero has a system, so one Python program runs the checker and the checks of 
 python tools/verify.py
 ```
 
-It runs its steps in the order of [record 0005](../docs/adr/0005-one-command-checks-the-content-the-worker-and-the-pages.md) and stops at the first one that fails. It says which step failed, prints what that step printed and ends with code 1. When every step passes, its last line starts with "All good". A step that needs a program that is missing fails, and says which program.
+It runs its steps in the order of [record 0005](../docs/adr/0005-one-command-checks-the-content-the-worker-and-the-pages.md), with the step that [record 0006](../docs/adr/0006-more-than-one-exam-each-one-a-course.md) adds, and stops at the first one that fails. It says which step failed, prints what that step printed and ends with code 1. When every step passes, its last line starts with "All good". A step that needs a program that is missing fails, and says which program.
 
 | Step | Program | What it needs |
 |---|---|---|
 | The checker of the repository | `tools/check.py` | Python 3 |
 | The content checks | `tools/content-check.mjs` | Node.js |
+| The tests of the content checks | `node --test` over `tests/content/` | Node.js |
 | The tests of the Worker | `node --test` over `tests/worker/` | Node.js, and the packages: `npm ci --omit=dev` |
 | The check of the deployment configuration | `tools/deploy-check.mjs` | Node.js |
 
@@ -140,7 +141,9 @@ A run of the tests with no test in it counts as a failure. The browser tests joi
 
 ## `content-check.mjs`, the content checks
 
-It loads the data files that `site/index.html` loads, in a sandbox, and prints one line for each problem. What it checks is listed in [docs/site-contract.md](../docs/site-contract.md), under "What is checked". It does not open the pages.
+It goes through every course: each folder of `site/` except `site/engine/`. For each one it loads the data files that its page loads, in a sandbox, counts them against its `course.js`, and prints one line for each problem, with the course it is in. Then it checks the main page and the storage keys. What it checks is listed in [docs/site-contract.md](../docs/site-contract.md), under "What is checked". It does not open the pages.
+
+With the path of another folder after its name, it checks that copy of the site. Its tests, in `tests/content/`, use it that way: each one breaks a copy in the temporary folder of the system and looks at what the checks say.
 
 ## `deploy-check.mjs`, the check of the deployment configuration
 

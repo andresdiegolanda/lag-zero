@@ -1,10 +1,14 @@
-// Lag Zero: the engine of the course, in Spanish and in English. Progress is stored in the browser.
+// Lag Zero: the engine of every course, in Spanish and in English. The course is window.COURSE, which its page sets first (course.js).
+// Progress is stored in the browser, under the keys of the course.
 (() => {
   "use strict";
   const el = window.el, t = window.t, $ = s => document.querySelector(s);
-  // OLD is the key under the earlier name of the site: it is read once so that nothing done is lost.
-  const KEY = "lagzero.v1", OLD = "lagcero.v1", LKEY = "lagzero.lang", TKEY = "lagzero.time.v1", IDLE = 120000;
-  const QS = window.KQ, cnt = {};
+  const C = window.COURSE, SECS = window.SECS || C.sections, CARDS = window.CARDS || [], has = part => C.parts.includes(part);
+  // OLD is an earlier key of the course: it is read once so that nothing done is lost.
+  const KEY = C.keys.state, OLD = C.keys.old, TKEY = C.keys.time, IDLE = 120000;
+  // PACE: the seconds for each question in the exam.
+  const PACE = Math.round(C.exam.minutes * 60 / C.exam.questions);
+  const QS = window.KQ || [], cnt = {};
   QS.forEach(q => { cnt[q.s] = (cnt[q.s] || 0) + 1; q.id = q.s + cnt[q.s]; });
   const SEC = Object.fromEntries(SECS.map(s => [s.id, s]));
   let S = { v: 1, ts: 0, xp: 0, q: {}, streak: 0, last: "", best: 0, mocks: [], boss: {}, cards: {}, daily: "" };
@@ -27,7 +31,7 @@
   const ACTS = { ronda: ["Rondas por sección", "Section rounds"], jefe: ["Jefes", "Bosses"], subita: ["Muerte súbita", "Sudden death"], diario: ["Desafío del día", "Daily challenge"], repaso: ["Repaso", "Review"], simulacro: ["Simulacros", "Mock exams"], modelos: ["Modelos", "Models"], fichas: ["Fichas", "Flashcards"], libro: ["Mapa del libro", "Book map"], casos: ["Casos", "Casebook"], labs: ["Laboratorio", "Lab bench"], guia: ["Guía de campo", "Field guide"], otros: ["Inicio y menús", "Home and menus"] };
   const fmt = x => { x = Math.round(x); if (x < 60) return x + " s"; const m = Math.floor(x / 60); return m < 60 ? m + " min" : Math.floor(m / 60) + " h " + String(m % 60).padStart(2, "0") + " min"; };
 
-  function loadLocal() { try { const r = localStorage.getItem(KEY) || localStorage.getItem(OLD); if (r) { const o = JSON.parse(r); if (o && o.v === 1) S = Object.assign(S, o); } } catch (e) { /* no storage: it goes on in memory */ } }
+  function loadLocal() { try { const r = localStorage.getItem(KEY) || (OLD && localStorage.getItem(OLD)); if (r) { const o = JSON.parse(r); if (o && o.v === 1) S = Object.assign(S, o); } } catch (e) { /* no storage: it goes on in memory */ } }
   function save() {
     S.ts = Date.now();
     try { localStorage.setItem(KEY, JSON.stringify(S)); } catch (e) { /* no storage */ }
@@ -70,6 +74,7 @@
   }
   const todaySecs = () => { const d = day(); return ((T.days[d] || {}).t || 0) + ((P && P.days[d] || {}).t || 0); };
   function timeTick() {
+    if (!has("tiempo")) return;
     const now = Date.now(), dt = Math.min(Math.max(now - lastTick, 0), 5000); lastTick = now;
     if (document.visibilityState !== "visible" || now - lastInput > IDLE) return;
     carry += dt; const x = Math.floor(carry / 1000); if (!x) return; carry -= x * 1000;
@@ -81,24 +86,20 @@
     if (m !== lastMin) { lastMin = m; if (timeView) timeView(); }
   }
 
-  // Fixed texts of the page (navigation, footer, language switch) in the active language.
+  // Fixed texts of the page (navigation, footer) in the active language. The navigation has the parts of the course, and no other.
   function chrome() {
-    document.documentElement.lang = window.LANG;
-    document.querySelectorAll("nav a").forEach(a => { const k = NAV[a.getAttribute("href").slice(1)]; if (k) a.textContent = t(k[0], k[1]); });
-    const nav = $("nav"); if (nav) nav.setAttribute("aria-label", t("Secciones", "Sections"));
-    const sub = $("#sub"); if (sub) sub.textContent = t("casos, entrenamiento y exámenes para la CCDAK", "cases, training and exams for the CCDAK");
-    const foot = $("#foot"); if (foot) foot.textContent = t("Material propio de estudio, escrito desde la documentación oficial de Apache Kafka: 4.3.1 para las preguntas de Entrenar y las fichas, 4.1 para el libro de casos. No es material de Confluent ni reproduce preguntas del examen. Apache Kafka es marca de la Apache Software Foundation. El libro de casos, los laboratorios y las formas A y B son de Prumathe, © 2026 Andrés Landa, licencia MIT.",
-      "Own study material, written from the official Apache Kafka documentation: 4.3.1 for the Train questions and the flashcards, 4.1 for the casebook. It is not Confluent material and does not reproduce exam questions. Apache Kafka is a trademark of the Apache Software Foundation. The casebook, the labs and forms A and B are from Prumathe, © 2026 Andrés Landa, MIT license.");
-    document.querySelectorAll("#lang button").forEach(b => b.setAttribute("aria-pressed", String(b.dataset.l === window.LANG)));
-  }
-  function setLang(l) {
-    if (l !== "es" && l !== "en" || l === window.LANG) return;
-    window.LANG = l; try { localStorage.setItem(LKEY, l); } catch (e) { /* no storage */ }
-    chrome(); (redraw || route)(); header();
+    const nav = $("#nav"); nav.setAttribute("aria-label", t("Secciones", "Sections"));
+    nav.replaceChildren(el("a", { class: "up", href: "../index.html" }, t("Cursos", "Courses")),
+      // A link to the view that is already open does not change the hash: it is drawn again by hand (it is how a round or a result is left).
+      ...C.parts.map(p => el("a", { href: "#" + p, onclick: () => { if (location.hash === "#" + p) route(); } }, t(...NAV[p]))));
+    tab();
+    const sub = $("#sub"); if (sub) sub.textContent = t(...C.tagline);
+    const foot = $("#foot"); if (foot) foot.textContent = t(...C.foot);
   }
 
   function header() {
-    const r = rank(), h = $("#stats"); if (!h) return;
+    const h = $("#stats"); if (!h || !has("entrenar")) return;
+    const r = rank();
     const pct = r.next ? Math.round(100 * (S.xp - r.from) / (r.next[0] - r.from)) : 100, left = r.next ? r.next[0] - S.xp : 0;
     h.replaceChildren(
       el("div", { class: "stat wide" }, el("small", {}, t("Rango", "Rank")), el("b", {}, r.name), el("div", { class: "bar thin", title: r.next ? t("Faltan " + left + " XP para " + r.next[1], left + " XP to go for " + r.next[2]) : t("Rango máximo", "Top rank") }, el("i", { style: "width:" + pct + "%" }))),
@@ -118,7 +119,7 @@
   function hinted(kind, btn) { const id = "h" + (++hintN); btn.setAttribute("aria-describedby", id); return el("span", { class: "hinted" }, btn, el("span", { class: "tipbox", role: "tooltip", id }, WHAT[kind]())); }
   const whatList = () => el("p", { class: "fine touch" }, el("b", {}, t("Entrenar", "Train") + ". "), WHAT.train(), el("br", {}), el("b", {}, t("Jefe", "Boss") + ". "), WHAT.boss());
 
-  const pru = p => PRU + p + "?lang=" + window.LANG;
+  const pru = p => C.prumathe.url + "lessons/" + p + "?lang=" + window.LANG;
   // The scene of the Prumathe course that explains an answer, from its place "lesson/scene".
   function explained(at) {
     const [slug, n] = at.split("/"), l = window.PRU_LESSONS[slug];
@@ -245,11 +246,11 @@
   const review = () => runRound({ act: "repaso", tips: true, title: () => t("Repaso", "Review"), qs: sh(QS.filter(q => box(q.id) === 1)).concat(sh(QS.filter(q => box(q.id) === 2))).slice(0, 10), again: review });
   const daily = () => { let s = 0; for (const c of day()) s = (s * 31 + c.charCodeAt(0)) % 9973; const qs = []; for (let k = 0; k < 5; k++) qs.push(QS[(s + k * 37) % QS.length]); runRound({ act: "diario", tips: true, title: () => t("Desafío del día", "Daily challenge"), qs, kind: "diario", again: daily }); };
 
-  // Mock exam: 60 questions with the weight of each section, 90 minutes, no feedback until it is submitted.
+  // Mock exam: as many questions and minutes as the course says, with the weight of each section, and no feedback until it is submitted.
   function mock(form) {
     const F = form && window.FORMS && window.FORMS[form], name = () => F ? t("Forma ", "Form ") + form : t("Simulacro aleatorio", "Random mock");
     const list = F ? sh(F) : sh(SECS.flatMap(s => sh(inSec(s.id)).slice(0, s.mock))), ws = list.map(q => qWidget(q, () => paint())), flags = {}, view = $("#view");
-    let i = 0, left = 90 * 60, sure = false;
+    let i = 0, left = C.exam.minutes * 60, sure = false;
     actNow = "simulacro"; secNow = "";
     const tick = setInterval(() => { left--; const c = $("#clock"); if (c) { c.textContent = clock(); c.classList.toggle("low", left < 300); } if (left <= 0) finish(); }, 1000);
     stop.push(() => clearInterval(tick));
@@ -270,17 +271,17 @@
     };
     const finish = () => {
       clearInterval(tick); cur = null; secNow = "";
-      const used = 90 * 60 - left, answered = ws.filter(w => w.ready()).length;
+      const used = C.exam.minutes * 60 - left, answered = ws.filter(w => w.ready()).length;
       const by = {}; let ok = 0; const wrong = [];
       list.forEach((q, k) => { const good = ws[k].ready() && ws[k].check(); if (!F) grade(q, good, 1); by[q.s] = by[q.s] || [0, 0]; by[q.s][1]++; if (good) { ok++; by[q.s][0]++; } else wrong.push(q); });
-      const pct = Math.round(100 * ok / list.length), pass = pct >= 70;
+      const pct = Math.round(100 * ok / list.length), pass = pct >= C.exam.line;
       if (F) touch();
       S.mocks.push({ d: day(), p: pct, s: by, u: used, k: answered, f: form || "" }); if (pass) S.xp += 300; save();
       redraw = () => view.replaceChildren(el("div", { class: "panel" }, el("h2", {}, name() + ": " + pc(pct)),
-        el("p", { class: "big" }, pass ? t("Pasaste la línea de 70 %. ", "You cleared the 70% line. ") + (pct >= 85 ? t("Con este margen ya podés reservar fecha.", "With this margin you can book a date.") : t("Repetilo hasta tener margen.", "Repeat it until you have a margin.")) : t("Todavía no. Las secciones flojas están abajo.", "Not yet. The weak sections are below.")),
-        el("p", { class: "fine" }, t("Confluent no publica el puntaje de corte; el 70 % es un umbral propio, conservador.", "Confluent does not publish the passing score; 70% is this site's own, conservative threshold.")),
-        answered ? el("p", {}, t("Usaste " + fmt(used) + " de los 90 minutos: " + Math.round(used / answered) + " s por pregunta respondida.", "You used " + fmt(used) + " of the 90 minutes: " + Math.round(used / answered) + " s per answered question.")) : null,
-        el("div", { class: "bysec" }, SECS.map(s => { const b = by[s.id] || [0, 0], p = b[1] ? Math.round(100 * b[0] / b[1]) : 0; return el("div", { class: "srow" }, el("span", {}, sname(s)), el("div", { class: "bar" }, el("i", { class: p < 70 ? "lowb" : "", style: "width:" + p + "%" })), el("b", {}, b[0] + sep() + b[1])); })),
+        el("p", { class: "big" }, pass ? t("Pasaste la línea de " + C.exam.line + " %. ", "You cleared the " + C.exam.line + "% line. ") + (pct >= 85 ? t("Con este margen ya podés reservar fecha.", "With this margin you can book a date.") : t("Repetilo hasta tener margen.", "Repeat it until you have a margin.")) : t("Todavía no. Las secciones flojas están abajo.", "Not yet. The weak sections are below.")),
+        el("p", { class: "fine" }, t(...C.exam.lineNote)),
+        answered ? el("p", {}, t("Usaste " + fmt(used) + " de los " + C.exam.minutes + " minutos: " + Math.round(used / answered) + " s por pregunta respondida.", "You used " + fmt(used) + " of the " + C.exam.minutes + " minutes: " + Math.round(used / answered) + " s per answered question.")) : null,
+        el("div", { class: "bysec" }, SECS.map(s => { const b = by[s.id] || [0, 0], p = b[1] ? Math.round(100 * b[0] / b[1]) : 0; return el("div", { class: "srow" }, el("span", {}, sname(s)), el("div", { class: "bar" }, el("i", { class: p < C.exam.line ? "lowb" : "", style: "width:" + p + "%" })), el("b", {}, b[0] + sep() + b[1])); })),
         el("h3", {}, wrong.length ? t("Las " + wrong.length + " que fallaste", "The " + wrong.length + " you missed") : t("Ninguna fallada", "None missed")),
         wrong.map(q => el("details", { class: "wr", ontoggle: e => { const d = e.currentTarget; if (d.open && animHas(q.v) && !d.querySelector(".anim")) d.append(animPlayer(q.v, { full: true }).node); } }, el("summary", {}, q.q), el("p", {}, el("b", {}, t("Respuesta: ", "Answer: ")), q.t === "x" ? q.lab.map((lb, n) => lb + " = " + q.o[n]).join(" · ") : q.t === "o" ? q.o.join(" → ") : q.a.map(x => q.o[x]).join(" · ")), el("p", {}, expl(q)), refs(q, true) || "")),
         el("div", { class: "row" }, F ? el("button", { class: "btn", onclick: () => go("casos") }, t("Volver a los casos", "Back to the cases")) : el("button", { class: "btn", onclick: () => go("repaso") }, t("Repasar las falladas", "Review the missed ones")), el("button", { class: "btn ghost", onclick: () => go("simulacro") }, t("Sala de examen", "Exam room")))));
@@ -295,11 +296,11 @@
     const ready = Math.round(SECS.reduce((a, s) => a + s.w * (1 - lagOf(s.id) / inSec(s.id).length), 0) / SECS.reduce((a, s) => a + s.w, 0) * 100);
     const due = QS.filter(q => box(q.id) === 1 || box(q.id) === 2).length;
     return el("div", {},
-      el("section", { class: "hero" }, el("h1", {}, "Lag Zero"), el("p", {}, t("El tópico ", "The "), el("code", {}, "ccdak"),
-          t(" tiene 6 particiones y " + QS.length + " registros. Cada pregunta que dominás es un committed offset. El examen se rinde con el lag en cero.", " topic has 6 partitions and " + QS.length + " records. Every question you master is a committed offset. You sit the exam with lag at zero.")),
-        el("div", { class: "row course" }, el("span", {}, t("Para aprender Kafka desde la base, el curso de Prumathe:", "To learn Kafka from the ground up, the Prumathe course:")),
-          el("a", { class: "btn sm", href: PRUMATHE + "?lang=" + window.LANG, target: "_blank", rel: "noopener" }, t("Kafka desde cero", "Kafka from scratch")),
-          el("a", { class: "btn ghost sm", href: PRUMATHE + "big-picture?lang=" + window.LANG, target: "_blank", rel: "noopener" }, t("Su panorama", "Its big picture"))),
+      el("section", { class: "hero" }, el("h1", {}, "Lag Zero"), el("p", {}, t("El tópico ", "The "), el("code", {}, C.exam.topic),
+          t(" tiene " + SECS.length + " particiones y " + QS.length + " registros. Cada pregunta que dominás es un committed offset. El examen se rinde con el lag en cero.", " topic has " + SECS.length + " partitions and " + QS.length + " records. Every question you master is a committed offset. You sit the exam with lag at zero.")),
+        C.prumathe.open && el("div", { class: "row course" }, el("span", {}, t(...C.prumathe.lead)),
+          el("a", { class: "btn sm", href: C.prumathe.url + "?lang=" + window.LANG, target: "_blank", rel: "noopener" }, t(...C.prumathe.name)),
+          el("a", { class: "btn ghost sm", href: C.prumathe.url + "big-picture?lang=" + window.LANG, target: "_blank", rel: "noopener" }, t("Su panorama", "Its big picture"))),
         el("div", { class: "tiles" },
           el("div", { class: "tile" }, el("b", { class: lag ? "" : "zero" }, lag), el("small", {}, t("registros de lag", "records of lag"))),
           el("div", { class: "tile" }, el("b", {}, pc(ready)), el("small", {}, t("preparación, pesada por sección", "readiness, weighted by section"))),
@@ -314,11 +315,11 @@
           el("div", { class: "plag" }, el("b", { class: lagOf(s.id) ? "" : "zero" }, lagOf(s.id)), el("small", {}, "lag")),
           el("div", { class: "pact" }, hinted("train", el("button", { class: "btn sm", onclick: () => train(s.id) }, t("Entrenar", "Train"))), hinted("boss", el("button", { class: "btn ghost sm", onclick: () => boss(s.id) }, t("Jefe", "Boss"))))))),
       el("section", { class: "modes" },
-        window.CASEBOOK ? mode(t("Libro de casos", "Casebook"), t("17 casos de un teatro, de la boletería al banco. Llevás " + Object.values(S.cs || {}).filter(x => x.d).length + " cerrados.", "17 cases from one theatre, from the box office to the bank. You have closed " + Object.values(S.cs || {}).filter(x => x.d).length + "."), t("Abrir los casos", "Open the cases"), () => go("casos")) : null,
+        has("casos") ? mode(t("Libro de casos", "Casebook"), t(C.counts.cases + " " + C.casebook[0] + " Llevás " + Object.values(S.cs || {}).filter(x => x.d).length + " cerrados.", C.counts.cases + " " + C.casebook[1] + " You have closed " + Object.values(S.cs || {}).filter(x => x.d).length + "."), t("Abrir los casos", "Open the cases"), () => go("casos")) : null,
         mode(t("Desafío del día", "Daily challenge"), S.daily === day() ? t("Hecho por hoy. Mañana hay otro.", "Done for today. There is another one tomorrow.") : t("Cinco preguntas, 50 XP de regalo y la racha sigue viva.", "Five questions, 50 bonus XP and the streak stays alive."), t("Jugar", "Play"), daily),
         mode(t("Repaso", "Review"), due ? t(due + " preguntas esperan consolidarse.", due + " questions are waiting to settle.") : t("Nada pendiente de repaso.", "Nothing pending for review."), t("Repasar", "Review"), review),
         mode(t("Muerte súbita", "Sudden death"), t("Todas las secciones mezcladas. Se termina con el primer error.", "All sections mixed. It ends at the first mistake."), t("A ver cuánto aguanto", "See how long I last"), sudden),
-        mode(t("Sala de examen", "Exam room"), t("Formas A y B y un simulacro aleatorio: 60 preguntas en 90 minutos.", "Forms A and B and a random mock: 60 questions in 90 minutes."), t("Entrar", "Enter"), () => go("simulacro"))),
+        mode(t("Sala de examen", "Exam room"), t("Formas A y B y un simulacro aleatorio: " + C.exam.questions + " preguntas en " + C.exam.minutes + " minutos.", "Forms A and B and a random mock: " + C.exam.questions + " questions in " + C.exam.minutes + " minutes."), t("Entrar", "Enter"), () => go("simulacro"))),
       el("details", { class: "panel" }, el("summary", {}, t("Copia del progreso", "Progress backup")), backup()));
   };
   const mode = (h, d, b, fn) => el("div", { class: "mode" }, el("h3", {}, h), el("p", {}, d), el("button", { class: "btn", onclick: fn }, b));
@@ -340,15 +341,14 @@
     const card = (h, d, f) => el("div", { class: "mode" }, el("h3", {}, h), el("p", {}, d), el("p", { class: "fine" }, last(f)), el("button", { class: "btn", onclick: () => mock(f) }, t("Empezar", "Start")));
     const forms = !!window.FORMS;
     return el("div", {}, el("section", { class: "panel" }, el("h2", {}, t("Sala de examen", "Exam room")),
-      el("p", {}, t("Exámenes de 60 preguntas en 90 minutos, sin corrección hasta entregar. Las formas A y B son fijas: guardalas sin ver hasta haber estudiado. El simulacro aleatorio se arma cada vez con el banco de Entrenar.", "Exams of 60 questions in 90 minutes, with no feedback until you submit. Forms A and B are fixed: keep them unseen until you have studied. The random mock is built each time from the Train bank.")),
-      el("p", { class: "fine" }, t("Confluent anuncia preguntas de opción múltiple, de emparejar y de ordenar listas. Las formas A y B traen los tres tipos; 60 preguntas es la cantidad habitual en los simulacros de práctica. Hacelos de un tirón y sin apuntes.",
-        "Confluent announces multiple choice, matching and list order questions. Forms A and B include all three; 60 questions is the usual count in practice exams. Do them in one sitting and without notes."))),
+      el("p", {}, t("Exámenes de " + C.exam.questions + " preguntas en " + C.exam.minutes + " minutos, sin corrección hasta entregar. Las formas A y B son fijas: guardalas sin ver hasta haber estudiado. El simulacro aleatorio se arma cada vez con el banco de Entrenar.", "Exams of " + C.exam.questions + " questions in " + C.exam.minutes + " minutes, with no feedback until you submit. Forms A and B are fixed: keep them unseen until you have studied. The random mock is built each time from the Train bank.")),
+      el("p", { class: "fine" }, t(...C.exam.note))),
       el("section", { class: "modes" },
         forms ? card(t("Forma A", "Form A"), t("Fija. Rendila de una sentada y después reproducí en el lab tus decisiones más flojas.", "Fixed. Take it in one sitting, then reproduce your weakest decisions in the lab."), "A") : null,
         forms ? card(t("Forma B", "Form B"), t("Fija. Rendila otro día y sin apuntes.", "Fixed. Take it on another day, without notes."), "B") : null,
         card(t("Simulacro aleatorio", "Random mock"), t("Del banco de " + QS.length + " preguntas, con el peso de cada sección: " + SECS.map(s => s.mock + " de " + s.n).join(", ") + ".", "From the bank of " + QS.length + " questions, weighted by section: " + SECS.map(s => s.mock + " from " + s.en).join(", ") + "."), "")),
       el("section", { class: "panel" }, el("h3", {}, t("Historial", "History")), S.mocks.length ? el("div", { class: "scroll" }, el("table", { class: "mini" }, el("tr", {}, el("th", {}, t("Fecha", "Date")), el("th", {}, t("Examen", "Exam")), el("th", {}, t("Puntaje", "Score")), el("th", {}, t("Tiempo", "Time")), SECS.map(s => el("th", {}, s.id))),
-        S.mocks.slice().reverse().map(m => el("tr", {}, el("td", {}, m.d), el("td", {}, m.f ? t("Forma ", "Form ") + m.f : t("Aleatorio", "Random")), el("td", { class: m.p >= 70 ? "y" : "n" }, pc(m.p)), el("td", {}, m.u != null ? fmt(m.u) : ""), SECS.map(s => el("td", {}, m.s[s.id] ? m.s[s.id][0] + "/" + m.s[s.id][1] : "")))))) : el("p", { class: "fine" }, t("Todavía no rendiste ninguno.", "You have not taken one yet."))));
+        S.mocks.slice().reverse().map(m => el("tr", {}, el("td", {}, m.d), el("td", {}, m.f ? t("Forma ", "Form ") + m.f : t("Aleatorio", "Random")), el("td", { class: m.p >= C.exam.line ? "y" : "n" }, pc(m.p)), el("td", {}, m.u != null ? fmt(m.u) : ""), SECS.map(s => el("td", {}, m.s[s.id] ? m.s[s.id][0] + "/" + m.s[s.id][1] : "")))))) : el("p", { class: "fine" }, t("Todavía no rendiste ninguno.", "You have not taken one yet."))));
   };
   V.repaso = () => { setTimeout(review, 0); return el("div", {}); };
   V.modelos = () => el("div", {}, el("section", { class: "panel" }, el("h2", {}, t("Modelos para tocar", "Hands-on models")), el("p", {}, t("Primero contestá la pregunta de cada modelo, mentalmente. Después mové las perillas y comprobalo.", "First answer the question of each model in your head. Then move the controls and check it."))),
@@ -363,11 +363,11 @@
       if (animHas(v) && shown) { if (!anim) anim = animPlayer(v, { full: true }); else anim.open(); } else if (!shown && !tipped) anim = null;
       if (anim) anim.repaint();
       const mark = v => { S.cards[c[0]] = v; if (v > 0) S.xp += tipped ? 1 : 2; save(); of = ""; idx = v > 0 ? idx : idx + 1; shown = false; draw(); };
-      wrap.replaceChildren(el("section", { class: "panel" }, el("h2", {}, t("Fichas de valores por defecto", "Default value flashcards")),
-        el("p", { class: "fine" }, t("Verificados contra la documentación de Kafka 4.3.1. Sabés " + known + " de " + pool.length + ".", "Checked against the Kafka 4.3.1 documentation. You know " + known + " of " + pool.length + ".")),
+      wrap.replaceChildren(el("section", { class: "panel" }, el("h2", {}, t(...C.cards.title)),
+        el("p", { class: "fine" }, t(C.cards.source[0] + " Sabés " + known + " de " + pool.length + ".", C.cards.source[1] + " You know " + known + " of " + pool.length + ".")),
         el("div", { class: "chips" }, [["", t("Todas", "All")], ...SECS.filter(s => CARDS.some(x => x[3] === s.id)).map(s => [s.id, sname(s)])].map(o => el("button", { class: "chip" + (f === o[0] ? " on" : ""), onclick: () => { f = o[0]; idx = 0; shown = false; draw(); } }, o[1]))),
         el("button", { class: "card" + (shown ? " shown" : ""), onclick: () => { shown = !shown; draw(); }, "aria-label": t("Dar vuelta la ficha", "Flip the card") }, el("code", {}, t(c[0], c[6] || c[0])),
-          shown ? el("b", {}, t(c[1], c[5] || c[1])) : el("span", {}, t("¿Cuál es el valor por defecto? Tocá para ver.", "What is the default value? Tap to see.")), shown ? el("small", {}, t(c[2], c[4])) : null),
+          shown ? el("b", {}, t(c[1], c[5] || c[1])) : el("span", {}, t(...C.cards.ask)), shown ? el("small", {}, t(c[2], c[4])) : null),
         shown ? el("p", { class: "refs" }, explained(window.PRU_AT.cards[c[0]])) : null,
         el("div", { class: "row" }, el("button", { class: "btn", disabled: !shown, onclick: () => mark(1) }, t("La sabía", "I knew it")), el("button", { class: "btn ghost", disabled: !shown, onclick: () => mark(-1) }, t("No la sabía", "I did not know it")),
           animHas(v) && !shown && !anim ? el("button", { class: "btn ghost", onclick: () => { tipped = true; anim = animPlayer(v); draw(); } }, t("Pista (mitad de XP)", "Tip (half the XP)")) : null),
@@ -376,8 +376,7 @@
     redraw = draw; draw(); return wrap;
   };
   V.libro = () => el("div", {}, el("section", { class: "panel" }, el("h2", {}, t("El libro contra el examen", "The book versus the exam")),
-    el("p", {}, t("Qué leer de Kafka Streams in Action, segunda edición (Bejeck, Manning, 2024) para cada sección, y dónde el libro no alcanza. Las preguntas y los modelos de este sitio salen de la documentación oficial de Apache Kafka 4.3.1.",
-      "What to read from Kafka Streams in Action, second edition (Bejeck, Manning, 2024) for each section, and where the book falls short. The questions and models on this site come from the official Apache Kafka 4.3.1 documentation.")),
+    el("p", {}, t(...C.book)),
     SECS.map(s => el("div", { class: "bk-sec" }, el("h3", {}, sname(s) + " · " + pc(s.w)),
       el("div", { class: "cols" }, el("div", {}, el("h4", {}, t("Qué entra", "What is covered")), el("ul", {}, t(s.obj, s.objEn).map(o => el("li", {}, o)))), el("div", {}, el("h4", {}, t("Qué leer en el libro", "What to read in the book")), el("ul", {}, t(s.libro, s.libroEn).map(o => el("li", {}, o))))),
       el("p", { class: "gap" }, el("b", {}, t("Ojo: ", "Watch out: ")), t(s.hueco, s.huecoEn)),
@@ -413,7 +412,7 @@
         el("div", { class: "txax", "aria-hidden": "true" }, days.map(x => el("span", { class: x.id === today ? "now" : "" }, x.d.getDate()))));
       const acts = Object.entries(T.act).filter(e => e[1] > 0).sort((a, b) => b[1] - a[1]), actMax = acts.length ? acts[0][1] : 1;
       const tot = SECS.reduce((a, s) => { const Q = T.q[s.id] || { n: 0, t: 0 }; a.n += Q.n; a.t += Q.t; a.s += T.sec[s.id] || 0; return a; }, { n: 0, t: 0, s: 0 });
-      const paceCell = Q => { const p = Q.n ? Math.round(Q.t / Q.n) : null; return el("td", { class: p > 90 ? "n" : "" }, p == null ? "" : p + " s" + (p > 90 ? t(" · sobre 90 s", " · over 90 s") : "")); };
+      const paceCell = Q => { const p = Q.n ? Math.round(Q.t / Q.n) : null; return el("td", { class: p > PACE ? "n" : "" }, p == null ? "" : p + " s" + (p > PACE ? t(" · sobre " + PACE + " s", " · over " + PACE + " s") : "")); };
       const tile = (v, l) => el("div", { class: "tile" }, v, el("small", {}, l));
       const rst = el("button", { class: "btn warn sm", onclick: () => { if (!sure) { sure = true; draw(); return; } T = tz(); P = null; carry = 0; unsaved = 0; sure = false; try { localStorage.removeItem(TKEY); } catch (e) { /* no storage */ } draw(); header(); } },
         sure ? t("Seguro: borrar el tiempo", "Sure: erase the time") : t("Borrar las métricas de tiempo", "Erase the time metrics"));
@@ -435,8 +434,8 @@
             el("tr", {}, el("th", {}, t("Sección", "Section")), el("th", {}, t("Tiempo en preguntas", "Time on questions")), el("th", {}, t("Respondidas en rondas", "Answered in rounds")), el("th", {}, t("Ritmo", "Pace"))),
             SECS.map(s => { const Q = T.q[s.id] || { n: 0, t: 0 }; return el("tr", {}, el("td", {}, sname(s)), el("td", {}, fmt(T.sec[s.id] || 0)), el("td", {}, Q.n), paceCell(Q)); }),
             el("tr", {}, el("th", {}, "Total"), el("th", {}, fmt(tot.s)), el("th", {}, tot.n), paceCell(tot)))),
-          el("p", { class: "fine" }, t("El ritmo es el tiempo activo entre que aparece una pregunta y la confirmás, en las rondas. La referencia son 90 s por pregunta: 60 preguntas en 90 minutos, como en el simulacro. El tiempo en preguntas suma también el de los simulacros.",
-            "Pace is the active time between a question appearing and your confirming it, in rounds. The reference is 90 s per question: 60 questions in 90 minutes, as in the mock exam. Time on questions also includes the mock exams."))),
+          el("p", { class: "fine" }, t("El ritmo es el tiempo activo entre que aparece una pregunta y la confirmás, en las rondas. La referencia son " + PACE + " s por pregunta: " + C.exam.questions + " preguntas en " + C.exam.minutes + " minutos, como en el simulacro. El tiempo en preguntas suma también el de los simulacros.",
+            "Pace is the active time between a question appearing and your confirming it, in rounds. The reference is " + PACE + " s per question: " + C.exam.questions + " questions in " + C.exam.minutes + " minutes, as in the mock exam. Time on questions also includes the mock exams."))),
         el("section", { class: "panel" }, el("h3", {}, t("Cómo se mide", "How it is measured")),
           el("p", {}, t("Se cuenta el tiempo con la página a la vista y con actividad: a los 2 minutos sin tocar nada deja de contar. Se guarda solo en este navegador (localStorage): no viaja a otros dispositivos ni entra en la copia del progreso.",
             "Time counts while the page is visible and you are active: after 2 minutes without touching anything it stops. It is stored in this browser only (localStorage): it does not travel to other devices and is not part of the progress backup.")),
@@ -445,16 +444,38 @@
     timeView = draw; stop.push(() => { timeView = null; }); redraw = draw; draw(); return wrap;
   };
 
+  // The field guide of a course that has data/guide.js. The one of Kafka is drawn by its casebook.
+  if (window.GUIDE) V.guia = () => {
+    const G = window.GUIDE, link = s => el("a", { href: s[1], target: "_blank", rel: "noopener" }, t(...s[0])), tile = (v, l) => el("div", { class: "tile" }, el("b", {}, v), el("small", {}, l));
+    const facts = [[["Código", "Code"], [C.exam.code, C.exam.code]], ...G.facts];
+    return el("div", {},
+      el("section", { class: "hero" }, el("h1", {}, C.name), el("p", {}, t(...G.intro)),
+        el("div", { class: "tiles" }, tile(C.exam.questions, t("preguntas", "questions")), tile(C.exam.minutes, t("minutos", "minutes")), tile(C.exam.score, t("puntaje escalado para aprobar", "scaled score to pass")), tile(SECS.length, t("secciones", "sections")))),
+      C.open ? null : el("section", { class: "panel soonbox" }, el("h2", {}, t("Curso en preparación", "Course in preparation")), el("p", {}, t(...G.coming))),
+      el("section", { class: "panel" }, el("h2", {}, t("El examen", "The exam")),
+        el("dl", { class: "gfacts" }, facts.map(f => el("div", {}, el("dt", {}, t(...f[0])), el("dd", {}, t(...f[1]))))),
+        el("p", { class: "gap" }, el("b", {}, t("Lo que no se publica: ", "What is not published: ")), t(...G.silent)),
+        el("p", { class: "fine" }, t("Los datos del examen y sus objetivos salen de estas dos fuentes oficiales [PROVEN, leídas el " + G.read + "]:", "The exam facts and its objectives come from these two official sources [PROVEN, read on " + G.read + "]:")),
+        el("p", { class: "refs" }, G.sources.map(link))),
+      SECS.map((s, i) => el("section", { class: "panel" }, el("h2", {}, (i + 1) + ". " + sname(s), window.LANG === "es" && s.n !== s.en ? el("small", { class: "gname", lang: "en" }, s.en) : null),
+        el("div", { class: "gcols" }, G.sections[s.id].map(g => el("div", {}, el("h3", {}, el("span", { class: "gnum" }, g[0]), t(...g[1])),
+          g[2].length ? el("ul", { class: "glist" }, g[2].map(o => el("li", {}, el("span", { class: "gnum" }, o[0]), el("span", {}, t(...o[1]))))) : null))))));
+  };
+
   function go(name) { if (location.hash !== "#" + name) location.hash = name; else route(); }
+  // The part of the course that a view belongs to, and its mark in the navigation.
+  const partOf = view => ({ caso: "casos", guardia: "casos" })[view] || view;
+  let part = "";
+  const tab = () => document.querySelectorAll("#nav a").forEach(a => a.classList.toggle("on", a.getAttribute("href") === "#" + part));
   function route() {
     stop.forEach(f => f()); stop = []; cur = null; redraw = route;
     // "#caso-log" is the view caso with the argument log. View names carry no hyphen.
-    const raw = (location.hash || "#inicio").slice(1), cut = raw.indexOf("-"); let name = raw, arg = "";
+    const raw = (location.hash || "#" + C.parts[0]).slice(1), cut = raw.indexOf("-"); let name = raw, arg = "";
     if (!V[name] && cut > 0) { name = raw.slice(0, cut); arg = raw.slice(cut + 1); }
-    if (!V[name]) { name = "inicio"; arg = ""; }
-    const tab = ({ caso: "casos", guardia: "casos" })[name] || name;
+    if (!V[name] || !has(partOf(name))) { name = C.parts[0]; arg = ""; }
+    part = partOf(name);
     actNow = ({ modelos: "modelos", fichas: "fichas", libro: "libro", casos: "casos", caso: "casos", guardia: "casos", labs: "labs", guia: "guia" })[name] || "otros"; secNow = "";
-    document.querySelectorAll("nav a").forEach(a => a.classList.toggle("on", a.getAttribute("href") === "#" + tab));
+    tab();
     $("#view").replaceChildren(V[name](arg)); header(); window.scrollTo(0, 0);
   }
   window.addEventListener("hashchange", route);
@@ -463,9 +484,6 @@
     if (e.key >= "1" && e.key <= "9") { cur.w.press(+e.key); e.preventDefault(); }
     else if (e.key === "Enter" && e.target.tagName !== "BUTTON") { cur.act(); e.preventDefault(); }
   });
-  document.querySelectorAll("#lang button").forEach(b => b.addEventListener("click", () => setLang(b.dataset.l)));
-  // A link to the view that is already open does not change the hash: it is drawn again by hand (it is how a round or a result is left).
-  document.querySelectorAll("nav a, a.brand").forEach(a => a.addEventListener("click", () => { if (a.getAttribute("href") === location.hash) route(); }));
   if (window.CASEBOOK) window.CASEBOOK({ V, st: () => S, save, go, toast, sname, SEC, train, pru, pc, day, explained, addXp: n => { S.xp += n; touch(); }, setSec: x => { secNow = x || ""; }, redrawWith: f => { redraw = f; } });
   T = readTime() || tz();
   ["pointerdown", "pointermove", "keydown", "wheel", "touchstart", "scroll"].forEach(ev => window.addEventListener(ev, () => { lastInput = Date.now(); }, { passive: true, capture: true }));
@@ -473,4 +491,5 @@
   window.addEventListener("pagehide", saveTime);
   setInterval(timeTick, 1000);
   loadLocal(); chrome(); route();
+  window.langSwitch(() => { chrome(); (redraw || route)(); header(); });
 })();

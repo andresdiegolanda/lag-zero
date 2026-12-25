@@ -155,3 +155,19 @@ details>summary{cursor:pointer;font-weight:600}
 .ap.hot rect{stroke:var(--acc)}.ap.ok rect{stroke:var(--ok)}.ap.bad rect{stroke:var(--bad)}.ap.gold rect{stroke:var(--warn)}
 .a-box.hot rect,.a-rec.hot rect{fill:color-mix(in srgb,var(--acc) 14%,var(--panel))}.a-box.ok rect,.a-rec.ok rect{fill:var(--okbg)}.a-box.bad rect,.a-rec.bad rect{fill:var(--badbg)}.a-box.gold rect,.a-rec.gold rect{fill:var(--warnbg)}
 .ap.dim{opacity:.5}.ap.off{opacity:.45}.ap.off rect{stroke-dasharray:4 4;stroke:var(--bad)}
+/* The main page: one card for each course, with its topic drawn small. */
+.home h1{font-size:clamp(2rem,5.4vw,3.2rem);max-width:20ch}.home p{font-size:1.08rem;margin:0}
+.hcards{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,400px),1fr));gap:18px}
+.hcard{display:flex;flex-direction:column;padding:22px}.hcard h2{font-size:1.8rem;font-weight:900;margin:0 0 .1em}.hcard .note{margin:0 0 .8em}.hcard>.row{margin-top:auto}
+.hhead{display:flex;gap:12px;justify-content:space-between;align-items:flex-start}.hhead .tag{white-space:nowrap;margin:6px 0 0}
+.hlag{display:flex;gap:2px 10px;align-items:baseline;align-content:flex-end;flex-wrap:wrap;min-height:3.6rem;padding-bottom:4px;color:var(--mute)}.hlag b{font:700 2.6rem/1.2 var(--mono);color:var(--ink);font-variant-numeric:tabular-nums}.hlag b.zero{color:var(--ok)}.hlag b.soon{font:800 1.35rem/1.2 var(--disp);color:var(--warn)}
+.hboard{flex:1;margin:6px 0 14px}.hrow{display:grid;grid-template-columns:minmax(0,150px) minmax(0,1fr);gap:12px;align-items:center;min-height:42px;padding:6px 0;border-top:1px solid var(--line);font-size:.9rem;font-weight:500}
+.hcells{display:flex;flex-wrap:wrap;gap:2px}.hcells i,.hkey i{width:8px;height:14px;border-radius:2px;background:var(--b0)}.hcells .b1,.hkey .b1{background:var(--b1)}.hcells .b2,.hkey .b2{background:var(--b2)}.hcells .b3,.hkey .b3{background:var(--b3)}
+.hempty{height:14px;border:1px dashed var(--mute);border-radius:3px;opacity:.55}
+.hkey{display:flex;flex-wrap:wrap;gap:6px 18px;margin:0}.hkey span{display:inline-flex;gap:7px;align-items:center}
+nav a.up{color:var(--ink);border:1px solid var(--line)}
+/* The field guide drawn from data/guide.js. */
+.soonbox{background:var(--warnbg)}.soonbox p{margin:0}
+.gfacts{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,260px),1fr));gap:12px 24px;margin:0 0 14px}.gfacts dt{font-size:.84rem;color:var(--mute)}.gfacts dd{margin:0;font-weight:600}
+.gname{font:500 .9rem var(--body);margin-left:10px}.gcols{columns:2 340px;column-gap:32px;margin-top:14px}.gcols>div{break-inside:avoid;padding-bottom:18px}.gcols h3{display:flex;align-items:baseline;margin:0}
+.gnum{font:600 .84rem var(--mono);color:var(--acc);margin-right:9px}.glist{list-style:none;margin:8px 0 0;padding:0}.glist li{display:grid;grid-template-columns:3.4rem 1fr;padding:3px 0}.glist .gnum{color:var(--mute);line-height:1.6rem}

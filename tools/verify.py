@@ -17,8 +17,9 @@ ROOT = Path(__file__).resolve().parent.parent
 PACKAGES = "the packages are missing. Run `npm ci --omit=dev` in the root of the repository"
 
 
-def worker_tests():
-    return ["node", "--test", "--test-reporter=tap", *sorted(p.relative_to(ROOT).as_posix() for p in (ROOT / "tests" / "worker").glob("*.test.mjs"))]
+def tests_of(folder):
+    """The command that runs the tests of one folder of tests/."""
+    return lambda: ["node", "--test", "--test-reporter=tap", *sorted(p.relative_to(ROOT).as_posix() for p in (ROOT / "tests" / folder).glob("*.test.mjs"))]
 
 
 def tests_run(text):
@@ -35,7 +36,8 @@ def tests_run(text):
 STEPS = [
     ("The checker of the repository", lambda: [sys.executable, "tools/check.py"], [], None),
     ("The content checks", lambda: ["node", "tools/content-check.mjs"], ["node"], None),
-    ("The tests of the Worker", worker_tests, ["node", ("node_modules/jose", PACKAGES)], tests_run),
+    ("The tests of the content checks", tests_of("content"), ["node"], tests_run),
+    ("The tests of the Worker", tests_of("worker"), ["node", ("node_modules/jose", PACKAGES)], tests_run),
     ("The check of the deployment configuration", lambda: ["node", "tools/deploy-check.mjs"], ["node"], None),
 ]
 

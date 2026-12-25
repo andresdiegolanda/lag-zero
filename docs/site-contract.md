@@ -1,50 +1,109 @@
 # The site: its contract
 
-What `site/` holds, and what the rest of the project may rely on. The reasons are in the records [0001](adr/0001-a-static-site-served-by-a-cloudflare-worker.md), [0003](adr/0003-the-content-the-project-takes.md) and [0004](adr/0004-progress-and-time-stay-in-the-browser.md).
+What `site/` holds, and what the rest of the project may rely on. The reasons are in the records [0001](adr/0001-a-static-site-served-by-a-cloudflare-worker.md), [0003](adr/0003-the-content-the-project-takes.md), [0004](adr/0004-progress-and-time-stay-in-the-browser.md), [0006](adr/0006-more-than-one-exam-each-one-a-course.md) and [0007](adr/0007-the-content-the-project-takes-for-spring.md).
 
 ## What it is
 
-A set of static files. `site/index.html` opens from a clone, with no server and no build step. Everything the reader sees is drawn in the browser from data files.
+A set of static files. `site/index.html` opens from a clone, with no server and no build step. It is the main page, where the reader chooses the course. Each course is a folder with its own page and its own content, and all of them share one engine. Everything the reader sees is drawn in the browser from data files.
+
+```mermaid
+flowchart LR
+    M[index.html<br/>the main page] --> K[kafka/index.html]
+    M --> S[spring/index.html]
+    KC[kafka/course.js] --> M
+    SC[spring/course.js] --> M
+    KC --> K
+    SC --> S
+    E[engine/] --> M
+    E --> K
+    E --> S
+```
 
 | File | What it holds |
 |---|---|
-| `index.html` | The frame of the page, and the order in which the scripts load |
-| `app.css` | The styles, with a light and a dark palette |
-| `labs.js` | The language switch, the helper that builds the page and the nine interactive models |
-| `anim.js` | The pieces that the animations are made of, and their player |
+| `index.html` | The frame of the main page, and the courses it lists |
+| `engine/app.css` | The styles, with a light and a dark palette |
+| `engine/lang.js` | The language, its switch, and the helper that builds the page |
+| `engine/home.js` | The main page: a card for each course, and the way on for the old routes |
+| `engine/anim.js` | The pieces that the animations are made of, and their player |
+| `engine/app.js` | The engine of a course: state, routes, navigation, rounds, the exam room, the flashcards, the map of the book, the time view, and the field guide of a course that has `data/guide.js` |
+| `<course>/index.html` | The frame of the course, and the order in which its scripts load |
+| `<course>/course.js` | What the course is (see "The configuration of a course") |
+
+What only the Kafka course has, in `kafka/`:
+
+| File | What it holds |
+|---|---|
+| `labs.js` | The nine interactive models |
+| `casebook.js` | The views of the casebook, the laboratory and the field guide, and the two exam forms built from their rows |
+| `data/meta.js`, `data/q-*.js` | What each section holds, the flashcards, the ranks and the bank of questions |
 | `data/v-*.js` | The animations of the sections, and the flashcards that use them. `v-forms.js` says which animation each question of the exam forms, each case and each term of the vocabulary shows |
-| `casebook.js` | The views of the casebook, and the two exam forms built from their rows |
-| `app.js` | The engine: state, routes, rounds, the exam room, the flashcards, the map of the book and the time view |
-| `data/meta.js`, `data/q-*.js` | The sections, the flashcards, the ranks and the bank of questions |
 | `data/c-*.js` | The casebook of Prumathe in English, as it came, and the files of the laboratory kit |
 | `data/c-es.js` | The Spanish text of the casebook |
 | `data/prumathe.js` | The scene of the Prumathe course that explains each answer, and the titles of its lessons |
 | `downloads/ccdak-labs.zip` | The laboratory kit |
 
+What the Spring course has, in `spring/`: `data/guide.js`, its field guide.
+
+## The configuration of a course
+
+`course.js` sets `window.COURSE`, and adds it to `window.COURSES` for the main page. A text is `[spanish, english]`.
+
+| Field | What it says |
+|---|---|
+| `id` | The name of its folder |
+| `open` | `false` while the course is in preparation. The main page and the field guide say so |
+| `name`, `title`, `tagline`, `about`, `foot` | Its names and its short texts |
+| `exam` | The name, the code, the topic that names it, the minutes and the questions of a form. The rest only when it is used: `score`, the published passing score; `line` and `lineNote`, the pass line of this site; `note`, about the kinds of question |
+| `sections` | The sections of the exam: `id`, `n` in Spanish and `en`, the official name. `w`, the weight in percent, only when it is published. `mock`, how many questions a random mock takes |
+| `parts` | The parts it has, in the order of the navigation. The course opens on the first one |
+| `counts` | How much of each thing it has. They are written here and nowhere else |
+| `keys` | Its keys of `localStorage`: `state`, `time` and, if there was one, `old` |
+| `prumathe` | The course that teaches the subject. While `open` is `false`, no page links to it |
+| `casebook`, `cards`, `book` | The texts of those parts that name the subject |
+
+A course is added with a folder, its `index.html`, its `course.js`, and a line in `site/index.html`.
+
 ## What it promises
 
 - **Two languages.** Every text of the interface and every explanation exists in Spanish and in English, and `t(spanish, english)` returns the one of the active language. The questions and their options exist in English only.
-- **The terms of the exam stay in English in the Spanish text.** The exam is in English only, so the Spanish says consumer group, batch, segment, retention, compaction, rebalance, header, follower, fencing, committed offset, sequence number, grace period, tombstone, state store, schema, converter, connector, source and sink, in the explanations, the cases, the models and the animations. The vocabulary, in `data/c-es.js`, gives the Spanish of each one at the end of its definition. These everyday words stay in Spanish: topic, partition, producer, consumer, leader, replica, record, key, value, event, cluster, coordinator, transaction, window and idempotence. The vocabulary shows the English name beside them.
-- **The counts of `onboarding/project.md`.** They are written there and nowhere else in the documents. `tools/content-check.mjs` holds them as the numbers it checks.
-- **State in the browser, under three keys of `localStorage`:** `lagzero.v1` for progress, `lagzero.time.v1` for the time metrics and `lagzero.lang` for the language. Nothing about the reader leaves the browser.
+- **The terms of the exam stay in English in the Spanish text.** Both exams are in English only. In the Kafka course the Spanish says consumer group, batch, segment, retention, compaction, rebalance, header, follower, fencing, committed offset, sequence number, grace period, tombstone, state store, schema, converter, connector, source and sink, in the explanations, the cases, the models and the animations. The vocabulary, in `kafka/data/c-es.js`, gives the Spanish of each one at the end of its definition. These everyday words stay in Spanish: topic, partition, producer, consumer, leader, replica, record, key, value, event, cluster, coordinator, transaction, window and idempotence. The vocabulary shows the English name beside them. In the Spring course the Spanish says bean, scope, profile, properties, proxy, advice, pointcut, callback, propagation, rollback, controller, endpoint, slice test, auto-configuration and health indicator.
+- **The counts of each course.** They are in its `course.js`, and the content checks count against them.
+- **State in the browser, under keys of `localStorage`.** Nothing about the reader leaves the browser.
+
+  | Key | What it holds |
+  |---|---|
+  | `lagzero.v1`, `lagzero.time.v1` | The progress and the time of the Kafka course. They do not change: the progress of its readers is there |
+  | `lagzero.spring.v1`, `lagzero.spring.time.v1` | The same for the Spring course. Nothing is written there until it has training |
+  | `lagzero.lang` | The language, shared by every course |
+
+- **The main page only reads the progress.** It draws the board of each course and its lag from the saved state, and writes nothing but the language.
 - **One request to another origin:** the fonts, from Google Fonts. Where it is blocked, the page falls back to the fonts of the system [INFERRED: the style sheet names system fonts after each web font].
-- **Links to Prumathe at one address.** The home links to the course "Kafka from scratch" and to its big picture. Each case and each section of the map links to its lessons there. Every one of those links starts at `PRUMATHE`, in `data/meta.js`: the `workers.dev` address of Prumathe, and not `prumathe.com`, which does not open from the corporate network of the owner [INFERRED: the owner reports it].
+- **Links to Prumathe at one address.** The home of the Kafka course links to the course "Kafka from scratch" and to its big picture. Each case and each section of the map links to its lessons there. Every one of those links starts at `prumathe.url`, in `course.js`: the `workers.dev` address of Prumathe, and not `prumathe.com`, which does not open from the corporate network of the owner [INFERRED: the owner reports it].
 - **Every answer links to the scene of Prumathe that explains it.** The link stands under the explanation, and only once the answer is given: in Train, the bosses, Review, sudden death and the daily challenge, in the correction of every exam, on a flashcard that is turned, and in the check questions, the worked decisions and the incidents of the casebook. The models have it below their controls. It opens the lesson on that scene, in the language of the reader. A question names its scene in `p`, as `lesson/scene`; the rest are in `data/prumathe.js`, with the titles of the lessons and the scenes. The content checks fail when an answer has none or names one that does not exist in that file; they do not read the course, so a title that changes there is changed here by hand. Where the course does not teach the exact point, the link goes to the nearest scene.
 - **An animation never gives the answer away before it is time.** The first steps of each one are its tip: they use other data than the question, name no option as the right one and stop before the consequence. Train, Review and the daily challenge offer the tip, and a question answered with it gives half of its XP; so does a flashcard. The bosses, sudden death and the exams offer none. The whole animation is shown after the answer, and in an exam, in its correction. The reader moves every step.
-- **Routes in the hash of the address:** `#inicio`, `#casos`, `#caso-<case>`, `#guardia`, `#entrenar`, `#simulacro`, `#repaso`, `#modelos`, `#fichas`, `#labs`, `#guia`, `#libro` and `#tiempo`. Their names, and the names inside the code, are in Spanish until T12.
+- **Routes in the hash of the address of the course:** `#inicio`, `#casos`, `#caso-<case>`, `#guardia`, `#entrenar`, `#simulacro`, `#repaso`, `#modelos`, `#fichas`, `#labs`, `#guia`, `#libro` and `#tiempo`. A route of a part that the course does not have opens its first part. The names of the routes, and the older names inside the code, are in Spanish until T12.
+- **The old addresses go on.** `index.html` with one of those routes opens the same view of the Kafka course. The bare address opens the main page.
 
 ## What is checked
 
-`tools/content-check.mjs` loads the data files that `index.html` loads and fails when:
+`tools/content-check.mjs` goes through every folder of `site/` except `engine/`, and each one is a course. It loads the files that the page of the course loads, and fails when:
 
-- a count differs from `onboarding/project.md`;
-- a question, a case, a form, a note, an exercise or a glossary term lacks one of its two languages;
+- the main page does not list a course, or loads a file that does not exist;
+- a course page loads a file that does not exist, does not load one of the scripts of its folder, or does not load `course.js` first and `engine/app.js` last;
+- a script of the engine is loaded by no page;
+- `course.js` lacks a field, a text lacks a language, or a part is listed with no content, or has content and is not listed;
+- two storage keys are the same, or the Kafka keys are not the ones above;
+- a count differs from the one of `course.js`;
+- a question, a case, a form, a note, an exercise, a glossary term or an objective lacks one of its two languages;
 - a question is repeated, or an answer points to an option that does not exist;
 - a row of an exam form lacks one of its seven fields, or names a case that does not exist;
-- a question links to a lesson that the Prumathe course does not have;
+- an answer names a scene that the list of the Prumathe course does not have, or a course has questions while its Prumathe course is marked as not published;
 - a question, a flashcard, a question of an exam form, a case or a term of the vocabulary lacks its animation, an animation is used by nothing, lacks a language, has a tip of fewer than two steps or nothing left for the answer, or its tip has the text of the right option;
-- a data file is not loaded by `index.html`, or `index.html` loads one that does not exist;
+- a field guide has a section with no objectives, an objective out of its place, or no source with its date;
 - the laboratory kit is missing;
-- the address of Prumathe is not the one above, or a file of the site names `prumathe.com`.
+- the address of a Prumathe course is not its `workers.dev` one, or a file of the site names `prumathe.com`.
+
+Its own tests, in `tests/content/`, break a copy of the site in several of these ways and check that it says so.
 
 It does not open the pages. That is the work of the browser tests (T08).
