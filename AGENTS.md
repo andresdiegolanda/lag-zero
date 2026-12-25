@@ -1,6 +1,6 @@
 # Lag Zero
 
-Lag Zero is a bilingual course to prepare for the Confluent Certified Developer for Apache Kafka exam, with cases, training, labs and practice exams.
+Lag Zero is a bilingual place to prepare for certification exams, one course for each exam, with cases, training, labs and practice exams.
 
 The context is this repository. Its address: https://github.com/andresdiegolanda/lag-zero. The main branch is `main`. At the start of any working session, clone or update the repository and read the `onboarding/` folder in the order given in `onboarding/README.md`. What is not written in the repository is not taken as known.
 

@@ -4,6 +4,12 @@ Each entry says what changed, where, and links to the document that holds the re
 
 ## 2026-12-25
 
+- Lag Zero is the place to prepare for more than one exam, and each exam is a course. The decision is record [0006](docs/adr/0006-more-than-one-exam-each-one-a-course.md), and what is taken for Spring is record [0007](docs/adr/0007-the-content-the-project-takes-for-spring.md) (T15). `README.md`, `AGENTS.md` and [onboarding/project.md](onboarding/project.md) say it.
+- `site/index.html` is the main page, where the reader chooses the course and sees the lag of each one. The Kafka course is in `site/kafka/`, with the same content, the same progress and the same views, and the old routes go on to it. What the courses share is in `site/engine/` ([docs/how-t16-was-made.md](docs/how-t16-was-made.md), T16).
+- The Spring course starts, in preparation: its field guide has the facts of the exam 2V0-72.22 and its six sections with their objectives, from the exam guide and the exam page of Broadcom (`site/spring/`, T16).
+- The counts of each course are in its `course.js`, and not in `onboarding/project.md` ([docs/site-contract.md](docs/site-contract.md), T16).
+- The content checks go through every course, and check the main page and the storage keys. They have their own tests, which are a new step of the one command ([tools/README.md](tools/README.md), T16).
+- The cards T17 to T25 are added: the Spring questions by section, its two practice exams, its flashcards and the opening of its training. They wait for the units of the Prumathe course.
 - Every answer links to the scene of the Prumathe course that explains it, with its title: the bank, both exam forms, the flashcards, the check questions, the incidents, the worked decisions and the models. The content checks fail when one is missing ([docs/site-contract.md](docs/site-contract.md)).
 - The Spanish of the site keeps the terms of the exam in English, as the questions do, and the vocabulary gives the Spanish of each one. The rule and its exceptions are in [docs/site-contract.md](docs/site-contract.md).
 - Every question of the bank, every flashcard, both exam forms, the cases and the vocabulary have an animation, and the map of the book links to them: 207 animations in all. The content checks fail when one is missing ([docs/how-t14-was-made.md](docs/how-t14-was-made.md), T14).

@@ -1,6 +1,6 @@
 # Lag Zero
 
-Lag Zero is a bilingual course to prepare for the Confluent Certified Developer for Apache Kafka exam, with cases, training, labs and practice exams.
+Lag Zero is a bilingual place to prepare for certification exams, one course for each exam, with cases, training, labs and practice exams.
 
 ## Where to start
 

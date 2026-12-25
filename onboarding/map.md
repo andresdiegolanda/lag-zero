@@ -11,9 +11,11 @@ What is in each folder of the repository.
 | `CHANGELOG.md` | What changed, with the link to the reason |
 | `docs/adr/` | The decision records and their index |
 | `docs/` | Design, contracts, measurements and "how it was made" pages, as they are written. `docs/deployment.md` says what is set in Cloudflare |
-| `site/` | The course itself: static pages and their content. Its contract is `docs/site-contract.md` |
+| `site/` | The site: static pages and their content. `site/index.html` is the main page. Its contract is `docs/site-contract.md` |
+| `site/engine/` | What every course shares: the scripts and the styles that are not content |
+| `site/kafka/`, `site/spring/` | One folder for each course, with its page, its content and its `course.js`, which says what the course is and how much it has |
 | `worker/` | The Worker that serves `site/` only to a request that Access let through. Its contract is `docs/worker-contract.md` |
-| `tests/` | The tests that the one command runs. `tests/worker/` holds the tests of the Worker |
+| `tests/` | The tests that the one command runs. `tests/content/` holds the tests of the content checks, and `tests/worker/` the tests of the Worker |
 | `wrangler.jsonc` | The deployment configuration of the Worker, with its three values |
 | `package.json`, `package-lock.json` | The two packages of the project and their exact versions |
 | `tools/` | `verify.py`, the one command that is run before every push; `check.py`, the checker of the repository; `content-check.mjs`, the content checks; `deploy-check.mjs`, the check of the deployment configuration; and `README.md`, which says what each one checks |

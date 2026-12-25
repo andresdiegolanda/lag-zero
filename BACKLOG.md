@@ -3,7 +3,7 @@
 Everything pending in Lag Zero lives here, with its owner (the rule "Everything pending has an owner"). This file is what rules.
 
 - Updated: 2026-12-25
-- Note: The Worker `lag-zero` is in Cloudflare, behind Access, connected to this repository: a push to `main` runs the one command and deploys. T09 waits for the owner, who signs in with a code (under "Waiting"). The one command is `python tools/verify.py`, with four steps. The next card for development is the first under "Ready": the browser tests in the one command (T08). T05 is ready for the owner.
+- Note: The Worker `lag-zero` is in Cloudflare, behind Access, connected to this repository: a push to `main` runs the one command and deploys. T09 waits for the owner, who signs in with a code (under "Waiting"). The one command is `python tools/verify.py`, with five steps. The site has a main page and two courses: Kafka, complete, and Spring, in preparation with its field guide. The questions, the practice exams and the flashcards of Spring wait for the units of the Prumathe course (T17 to T25). The next card for development is the first under "Ready": the browser tests in the one command (T08). T05 is ready for the owner.
 - Repository: https://github.com/andresdiegolanda/lag-zero
 
 ## How it works
@@ -87,7 +87,7 @@ Log:
 - Depends on: T07
 - Detail: [docs/plan-first-version.md](docs/plan-first-version.md)
 
-Slice 3. The browser tests open every page in both languages and answer both exam forms. The workflow of GitHub gets Node.js and a browser.
+Slice 3. The browser tests open every page of every course in both languages and answer both exam forms of Kafka. The workflow of GitHub gets Node.js and a browser.
 
 Stages:
 - [ ] Written
@@ -98,6 +98,7 @@ Log:
 - 2026-12-05: Created by T03.
 - 2026-12-05: T07 is done, so it is ready.
 - 2026-12-05: A note for the tests of the exam forms. An attempt shuffles the questions, and a single choice answer cannot be taken back with a click. So a test that wants one question left without an answer has to skip it while it answers, and not undo the first one afterwards: undoing works only when the first question is a multiple response one, which made the test by hand fail some of the time.
+- 2026-12-25: The site has a main page and a folder for each course. What was checked by hand, and has to be here, is listed in [docs/how-t16-was-made.md](docs/how-t16-was-made.md): the old routes, a state saved before, and a course with only some parts.
 
 ### T05 · Check the exam facts against the outline of Confluent
 - Type: Check
@@ -143,6 +144,175 @@ Log:
 - 2026-12-05: The repository is not connected. GitHub asks the owner for his passkey before Cloudflare can be given this repository. Waiting for him.
 - 2026-12-05: The owner gave Cloudflare this repository. The Worker is connected to it: `main` builds and deploys, other branches do not, and the build runs the one command first. Waiting for his sign-in.
 - 2026-12-05: The first build passed: the one command ran in the build of Cloudflare, and the code of `main` is deployed. A request with no session still gets the sign-in page.
+
+### T17 · Write the Spring questions of Spring Core
+- Type: Document
+- Owner: development
+- Waiting for: the units of the Prumathe course "Spring from scratch" that teach Spring Core, published
+- Since: 2026-12-25
+- Detail: [docs/adr/0007-the-content-the-project-takes-for-spring.md](docs/adr/0007-the-content-the-project-takes-for-spring.md)
+
+The bank for section 1 of the exam, against its objectives in `site/spring/data/guide.js`. Each question has its explanation in both languages, its animation and the scene that explains it.
+
+Stages:
+- [ ] Draft
+- [ ] Grades and sources
+- [ ] Diagrams
+- [ ] Reread and checked
+
+Log:
+- 2026-12-25: Created by T16.
+
+### T18 · Write the Spring questions of Data Management
+- Type: Document
+- Owner: development
+- Waiting for: the units of the Prumathe course "Spring from scratch" that teach Data Management, published
+- Since: 2026-12-25
+- Detail: [docs/adr/0007-the-content-the-project-takes-for-spring.md](docs/adr/0007-the-content-the-project-takes-for-spring.md)
+
+The bank for section 2 of the exam, against its objectives in `site/spring/data/guide.js`. Each question has its explanation in both languages, its animation and the scene that explains it.
+
+Stages:
+- [ ] Draft
+- [ ] Grades and sources
+- [ ] Diagrams
+- [ ] Reread and checked
+
+Log:
+- 2026-12-25: Created by T16.
+
+### T19 · Write the Spring questions of Spring MVC
+- Type: Document
+- Owner: development
+- Waiting for: the units of the Prumathe course "Spring from scratch" that teach Spring MVC, published
+- Since: 2026-12-25
+- Detail: [docs/adr/0007-the-content-the-project-takes-for-spring.md](docs/adr/0007-the-content-the-project-takes-for-spring.md)
+
+The bank for section 3 of the exam, against its objectives in `site/spring/data/guide.js`. Each question has its explanation in both languages, its animation and the scene that explains it.
+
+Stages:
+- [ ] Draft
+- [ ] Grades and sources
+- [ ] Diagrams
+- [ ] Reread and checked
+
+Log:
+- 2026-12-25: Created by T16.
+
+### T20 · Write the Spring questions of Testing
+- Type: Document
+- Owner: development
+- Waiting for: the units of the Prumathe course "Spring from scratch" that teach Testing, published
+- Since: 2026-12-25
+- Detail: [docs/adr/0007-the-content-the-project-takes-for-spring.md](docs/adr/0007-the-content-the-project-takes-for-spring.md)
+
+The bank for section 4 of the exam, against its objectives in `site/spring/data/guide.js`. Each question has its explanation in both languages, its animation and the scene that explains it.
+
+Stages:
+- [ ] Draft
+- [ ] Grades and sources
+- [ ] Diagrams
+- [ ] Reread and checked
+
+Log:
+- 2026-12-25: Created by T16.
+
+### T21 · Write the Spring questions of Security
+- Type: Document
+- Owner: development
+- Waiting for: the units of the Prumathe course "Spring from scratch" that teach Security, published
+- Since: 2026-12-25
+- Detail: [docs/adr/0007-the-content-the-project-takes-for-spring.md](docs/adr/0007-the-content-the-project-takes-for-spring.md)
+
+The bank for section 5 of the exam, against its objectives in `site/spring/data/guide.js`. Each question has its explanation in both languages, its animation and the scene that explains it.
+
+Stages:
+- [ ] Draft
+- [ ] Grades and sources
+- [ ] Diagrams
+- [ ] Reread and checked
+
+Log:
+- 2026-12-25: Created by T16.
+
+### T22 · Write the Spring questions of Spring Boot
+- Type: Document
+- Owner: development
+- Waiting for: the units of the Prumathe course "Spring from scratch" that teach Spring Boot, published
+- Since: 2026-12-25
+- Detail: [docs/adr/0007-the-content-the-project-takes-for-spring.md](docs/adr/0007-the-content-the-project-takes-for-spring.md)
+
+The bank for section 6 of the exam, against its objectives in `site/spring/data/guide.js`. Each question has its explanation in both languages, its animation and the scene that explains it.
+
+Stages:
+- [ ] Draft
+- [ ] Grades and sources
+- [ ] Diagrams
+- [ ] Reread and checked
+
+Log:
+- 2026-12-25: Created by T16.
+
+### T23 · Write the two practice exams of Spring
+- Type: Document
+- Owner: development
+- Waiting for: all the units of the Prumathe course "Spring from scratch", published
+- Since: 2026-12-25
+- Detail: [docs/adr/0007-the-content-the-project-takes-for-spring.md](docs/adr/0007-the-content-the-project-takes-for-spring.md)
+
+Two fixed forms of 60 questions in 130 minutes, over the six sections. They stay apart from the bank, so that they are unseen at the final rehearsal.
+
+Stages:
+- [ ] Draft
+- [ ] Grades and sources
+- [ ] Diagrams
+- [ ] Reread and checked
+
+Log:
+- 2026-12-25: Created by T16.
+
+### T24 · Write the flashcards of Spring
+- Type: Document
+- Owner: development
+- Waiting for: the units of the Prumathe course "Spring from scratch", published: the flashcards of a section go with its units
+- Since: 2026-12-25
+- Detail: [docs/adr/0007-the-content-the-project-takes-for-spring.md](docs/adr/0007-the-content-the-project-takes-for-spring.md)
+
+What has to be known by heart: default values, annotations and what each one does, scopes, propagation levels. Each one with its animation and its scene.
+
+Stages:
+- [ ] Draft
+- [ ] Grades and sources
+- [ ] Diagrams
+- [ ] Reread and checked
+
+Log:
+- 2026-12-25: Created by T16.
+
+### T25 · Open the training of the Spring course
+- Type: Component
+- Owner: development
+- Waiting for: the first unit of the Prumathe course "Spring from scratch", published
+- Since: 2026-12-25
+- Detail: [docs/adr/0007-the-content-the-project-takes-for-spring.md](docs/adr/0007-the-content-the-project-takes-for-spring.md)
+
+It goes with the first section that has its questions. The engine was made for a course with published weights, and Spring has none.
+
+Stages:
+- [ ] Contract
+- [ ] Code
+- [ ] Tests
+- [ ] How it was made page
+
+List:
+- [ ] In `site/spring/course.js`: `prumathe.open`, the new parts, the counts and the texts of the flashcards
+- [ ] The home, Train and the readiness, without the weight of a section
+- [ ] How many questions of each section a random mock takes, decided and written as a choice of the project
+- [ ] The ranks of the course
+- [ ] `open`, when the course is complete enough to stop saying that it is in preparation
+
+Log:
+- 2026-12-25: Created by T16.
 
 ## Blocked
 
@@ -194,8 +364,43 @@ Stages:
 
 Log:
 - 2026-12-05: Created by T06.
+- 2026-12-25: The routes are used outside the site too, in saved links. `site/engine/home.js` has the list of the ones that go on to the Kafka course, and renaming them has to keep the old names working.
 
 ## Done
+
+### T16 · Make the main page and give each exam its course
+- Type: Component
+- Owner: development
+- Depends on: T15
+- Detail: [docs/how-t16-was-made.md](docs/how-t16-was-made.md)
+
+The main page lets the reader choose the course. The Kafka course moves under it with nothing lost: its progress, its routes and its content. The Spring course starts in preparation, with its field guide.
+
+Stages:
+- [x] Contract: [docs/site-contract.md](docs/site-contract.md)
+- [x] Code
+- [x] Tests: `tools/content-check.mjs` for every course, with its own tests in `tests/content/`; by hand in the browser, until T08
+- [x] How it was made page: [docs/how-t16-was-made.md](docs/how-t16-was-made.md)
+
+Log:
+- 2026-12-25: Created. Size: large. The owner took the decision and authorized the whole task. The commit is made after the work is checked.
+- 2026-12-25: The main page, the engine, the two courses and the checks are made. What stays pending of Spring is in T17 to T25. Done.
+
+### T15 · Decide how the project holds more than one exam
+- Type: Decision
+- Owner: development
+- Detail: [docs/adr/0006-more-than-one-exam-each-one-a-course.md](docs/adr/0006-more-than-one-exam-each-one-a-course.md)
+
+Two records: how several exams live in one site, and what content the project takes for Spring ([0007](docs/adr/0007-the-content-the-project-takes-for-spring.md)).
+
+Stages:
+- [x] Context and alternatives
+- [x] Sources checked
+- [x] Written
+- [x] Accepted
+
+Log:
+- 2026-12-25: Created. Size: large. The owner took both decisions on this day, so the records 0006 and 0007 are accepted. Done.
 
 ### T14 · Give everything a visual explanation
 - Type: Component
