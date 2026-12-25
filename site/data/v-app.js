@@ -10,14 +10,14 @@
     ["Las dos en lo más seguro: acks=all y enable.idempotence=true.", "Both at the safest: acks=all and enable.idempotence=true.", { d1: B(80, 80, 220, 60, "all", "ok", "acks"), d2: B(340, 80, 220, 60, "true", "ok", "enable.idempotence"), q: null }],
   ];
   D["idem-retry"] = [3,
-    ["El productor le pone un número a cada lote: el 7. El broker lo guarda.", "The producer puts a number on each batch: number 7. The broker stores it.", { ...chain([PROD, "broker"], { y: 30 }), ...tray("r", 130, ["5", "6", "7||hot"]), }],
+    ["El productor le pone un número a cada batch: el 7. El broker lo guarda.", "The producer puts a number on each batch: number 7. The broker stores it.", { ...chain([PROD, "broker"], { y: 30 }), ...tray("r", 130, ["5", "6", "7||hot"]), }],
     ["La respuesta se pierde en la red. El productor no sabe qué pasó y manda el 7 de nuevo.", "The answer is lost in the network. The producer does not know what happened and sends number 7 again.", { a0: A(205, 57, 434, 57, "hot"), z: X(312, 45, ["otra vez el 7", "7 again"], "hot") }],
     ["¿Qué puede hacer el broker con un número que ya tiene? ¿Y qué pasaría si el productor se reinicia y empieza a numerar de nuevo?", "What can the broker do with a number it already has? And what if the producer restarts and starts numbering again?", Q("?", "hot", 208)],
     ["Lo descarta y contesta que está bien. Vale para los reintentos de un productor, partición por partición y mientras dure su sesión.", "It drops it and answers that all is well. That holds for the retries of one producer, partition by partition and while its session lasts.", { r2: R(176, 140, "7", "ok", 48), z: X(312, 45, ["ya lo tengo", "I have it"], "ok"), ...Q(["sin duplicados ni desorden", "no duplicates, no disorder"], "ok", 208) }],
   ];
   D["inflight"] = [2,
     ["El productor manda varios pedidos sin esperar la respuesta de cada uno.", "The producer sends several requests without waiting for the answer of each one.", { p: B(20, 80, 110, 54, PROD), b: B(510, 80, 110, 54, "broker"), ...Object.fromEntries([0, 1, 2].map(i => ["r" + i, R(170 + i * 105, 94, String(3 - i), "hot", 60)])) }],
-    ["Falla el 1 y llegan el 2 y el 3. Con idempotencia, el broker nota que falta uno y no los agrega fuera de orden. Pero solo recuerda los últimos lotes: los dedos de una mano.", "Number 1 fails, and 2 and 3 arrive. With idempotence the broker notices one is missing and does not append them out of order. But it remembers only the last few batches: the fingers of one hand.", { r2: R(380, 94, "1", "bad", 60), ...Q(["¿cuántos en vuelo, como mucho?", "how many in flight, at most?"]) }],
+    ["Falla el 1 y llegan el 2 y el 3. Con idempotencia, el broker nota que falta uno y no los agrega fuera de orden. Pero solo recuerda los últimos batches: los dedos de una mano.", "Number 1 fails, and 2 and 3 arrive. With idempotence the broker notices one is missing and does not append them out of order. But it remembers only the last few batches: the fingers of one hand.", { r2: R(380, 94, "1", "bad", 60), ...Q(["¿cuántos en vuelo, como mucho?", "how many in flight, at most?"]) }],
     ["5, que es también el valor por defecto.", "5, which is also the default.", Q("max.in.flight.requests.per.connection = 5", "ok")],
   ];
   D["idem-conflict"] = [3,
@@ -27,9 +27,9 @@
     ["Gana lo que escribiste: la idempotencia se apaga, sin error.", "What you wrote wins: idempotence is turned off, with no error.", { d2: B(340, 80, 220, 60, "false", "bad", ["se apagó en silencio", "turned off silently"]), q: null }],
     ["Si la hubieras pedido vos, el productor no arrancaría. Por eso conviene escribirla.", "Had you asked for it, the producer would not start. That is why it is worth writing it.", { d2: B(340, 80, 220, 60, "true", "bad", ["escrita: ConfigException", "written: ConfigException"]) }],
   ];
-  const truck = (n, cls = "") => ({ t: L(200, 60, 280, 60, cls), tn: X(340, 50, ["camión: un lote", "truck: one batch"], ""), ...Object.fromEntries([0, 1, 2, 3, 4].map(i => ["c" + i, i < n ? R(212 + i * 53, 77, "r" + (i + 1), "hot", 46) : null])) });
+  const truck = (n, cls = "") => ({ t: L(200, 60, 280, 60, cls), tn: X(340, 50, ["camión: un batch", "truck: one batch"], ""), ...Object.fromEntries([0, 1, 2, 3, 4].map(i => ["c" + i, i < n ? R(212 + i * 53, 77, "r" + (i + 1), "hot", 46) : null])) });
   D["truck"] = [2,
-    ["Cada registro es una caja, y cada lote, un camión. Este sale apenas pasa un rato corto, casi vacío.", "Each record is a box, and each batch, a truck. This one leaves after a short while, almost empty.", { ...truck(1), ...H(["espera corta", "short wait"]) }],
+    ["Cada registro es una caja, y cada batch, un camión. Este sale apenas pasa un rato corto, casi vacío.", "Each record is a box, and each batch, a truck. This one leaves after a short while, almost empty.", { ...truck(1), ...H(["espera corta", "short wait"]) }],
     ["Ahora espera un poco más antes de salir. ¿Qué pasa con lo que lleva cada viaje? ¿Y con la primera caja que subió?", "Now it waits a little longer before it leaves. What happens with what each trip carries? And with the first box that got on?", { ...truck(4), ...H(["espera más larga", "longer wait"]), ...Q("?") }],
     ["Lleva más por viaje: más caudal. Y esa primera caja llega más tarde: más latencia. Eso cambia linger.ms.", "It carries more per trip: more throughput. And that first box arrives later: more latency. That is what linger.ms changes.", Q(["más caudal · más latencia", "more throughput · more latency"], "ok")],
   ];
@@ -48,7 +48,7 @@
     ["Comprimir es doblar la ropa antes de viajar. Cuanta más ropa junta, mejor se aprovecha el lugar.", "Compressing is folding clothes before a trip. The more clothes together, the better the space is used.", { ...chain([[PROD[0], PROD[1]], "broker", CONS]), ...H(["¿quién dobla?", "who folds?"]) }],
     ["Abrir y volver a cerrar la valija en el medio del viaje cuesta tiempo.", "Opening and closing the suitcase in the middle of the trip takes time.", { b1: B(240, 80, 160, 54, "broker", "gold") }],
     ["¿Quién necesita de verdad ver lo que hay adentro? ¿Y quién solo tiene que guardarlo?", "Who really needs to see what is inside? And who only has to keep it?", Q("?")],
-    ["El productor comprime el lote entero, el broker lo guarda como vino y el consumidor lo abre.", "The producer compresses the whole batch, the broker keeps it as it came and the consumer opens it.", { ...chain([[...PROD, "ok", ["comprime", "compresses"]], ["broker", "broker", "", ["guarda", "stores"]], [...CONS, "ok", ["descomprime", "decompresses"]]]), q: null }],
+    ["El productor comprime el batch entero, el broker lo guarda como vino y el consumidor lo abre.", "The producer compresses the whole batch, the broker keeps it as it came and the consumer opens it.", { ...chain([[...PROD, "ok", ["comprime", "compresses"]], ["broker", "broker", "", ["guarda", "stores"]], [...CONS, "ok", ["descomprime", "decompresses"]]]), q: null }],
   ];
   D["full-buffer"] = [3,
     ["send() no manda: deja el registro en un tanque, y otro hilo lo vacía hacia el broker.", "send() does not send: it leaves the record in a tank, and another thread empties it towards the broker.", { ...chain([SEND, [["tanque", "tank", "", "buffer.memory"]][0], "broker"]) }],
@@ -57,7 +57,7 @@
     ["Espera a que haya lugar, hasta max.block.ms. Si no lo hay, lanza TimeoutException.", "It waits for room, up to max.block.ms. If there is none, it throws TimeoutException.", { b0: B(20, 80, 160, 54, SEND, "gold", ["bloqueado", "blocked"]), ...Q("max.block.ms → TimeoutException", "ok") }],
   ];
   D["delivery-clock"] = [3,
-    ["La vida de un registro: espera en el lote, un viaje, un reintento, otro viaje.", "The life of a record: it waits in the batch, one trip, one retry, another trip.", { w: B(40, 90, 120, 44, ["en el lote", "in the batch"]), v1: B(170, 90, 120, 44, ["viaje 1", "trip 1"], "bad"), p: B(300, 90, 120, 44, ["pausa", "pause"], "dim"), v2: B(430, 90, 120, 44, ["viaje 2", "trip 2"], "ok") }],
+    ["La vida de un registro: espera en el batch, un viaje, un reintento, otro viaje.", "The life of a record: it waits in the batch, one trip, one retry, another trip.", { w: B(40, 90, 120, 44, ["en el batch", "in the batch"]), v1: B(170, 90, 120, 44, ["viaje 1", "trip 1"], "bad"), p: B(300, 90, 120, 44, ["pausa", "pause"], "dim"), v2: B(430, 90, 120, 44, ["viaje 2", "trip 2"], "ok") }],
     ["Un reloj mide un viaje solo: request.timeout.ms.", "One clock measures a single trip: request.timeout.ms.", { c1: L(168, 84, 124, 56, "gold"), n1: X(230, 72, "request.timeout.ms", "gold") }],
     ["Falta un reloj que diga «hasta acá, con todo incluido». ¿Desde dónde y hasta dónde lo pondrías?", "One clock is missing: “up to here, with everything included”. From where and up to where would you set it?", Q("?")],
     ["Desde que send() vuelve hasta que se sabe el resultado, reintentos incluidos: delivery.timeout.ms, 2 minutos.", "From the return of send() until the outcome is known, retries included: delivery.timeout.ms, 2 minutes.", { c2: L(32, 50, 526, 104, "ok"), ...Q("delivery.timeout.ms", "ok") }],
@@ -75,9 +75,9 @@
   const parts3 = (a, b, c, cls = "hot") => ({ ...Object.fromEntries([0, 1, 2].flatMap(i => [["l" + i, L(330, 14 + i * 66, 290, 46)], ["n" + i, X(320, 42 + i * 66, "P" + i, "", "end")]])), ...Object.fromEntries([a, b, c].flatMap((n, i) => [0, 1, 2, 3, 4, 5].map(k => ["r" + i + k, k < n ? R(340 + k * 45, 24 + i * 66, "·", cls, 40) : null]))) });
   D["sticky"] = [3,
     ["Seis registros sin clave. Ninguna partición es mejor que otra, así que el productor puede elegir.", "Six records with no key. No partition is better than another, so the producer can choose.", { ...parts3(0, 0, 0), p: B(40, 82, 150, 50, PROD, "", ["6 sin clave", "6 with no key"]) }],
-    ["Si los reparte uno a cada una, salen tres lotes, y los tres a medio llenar.", "If it gives one to each, three batches leave, and all three half empty.", { ...parts3(2, 2, 2, "gold") }],
-    ["Un lote lleno rinde mucho más que tres a medias. ¿Cómo repartirías para que salgan llenos?", "One full batch is worth much more than three half empty ones. How would you share them out so that they leave full?", { q: X(115, 190, "?", "big hot") }],
-    ["Se queda en una hasta completar el lote, y recién ahí pasa a otra.", "It stays on one until the batch is complete, and only then moves to another.", { ...parts3(6, 0, 0, "ok"), q: X(145, 200, ["después, otra partición", "then, another partition"], "big ok") }],
+    ["Si los reparte uno a cada una, salen tres batches, y los tres a medio llenar.", "If it gives one to each, three batches leave, and all three half empty.", { ...parts3(2, 2, 2, "gold") }],
+    ["Un batch lleno rinde mucho más que tres a medias. ¿Cómo repartirías para que salgan llenos?", "One full batch is worth much more than three half empty ones. How would you share them out so that they leave full?", { q: X(115, 190, "?", "big hot") }],
+    ["Se queda en una hasta completar el batch, y recién ahí pasa a otra.", "It stays on one until the batch is complete, and only then moves to another.", { ...parts3(6, 0, 0, "ok"), q: X(145, 200, ["después, otra partición", "then, another partition"], "big ok") }],
   ];
   const ANA = n => [["Ana " + n, "Ana " + n]][0];
   D["entity-order"] = [3,
@@ -103,7 +103,7 @@
   D["reset-when"] = [3,
     ["Un grupo vuelve después de una pausa. Tiene su señalador en el 4, así que sigue en el 4.", "A group comes back after a break. It has its bookmark at 4, so it carries on at 4.", { ...tray("r", 80, ["2", "3", "4", "5", "6"]), k: X(200, 70, ["señalador", "bookmark"], "ok") }],
     ["Este otro nunca confirmó nada: no hay señalador.", "This other one never committed anything: there is no bookmark.", { k: null, ...H(["grupo nuevo, sin señalador", "new group, no bookmark"], "gold") }],
-    ["Y este apunta al 1, que la retención ya borró. ¿Quién de los tres necesita que alguien le diga dónde empezar?", "And this one points to 1, which retention already deleted. Which of the three needs someone to say where to start?", { ...H(["señalador en 1, ya borrado", "bookmark at 1, already deleted"], "bad"), ...Q("?") }],
+    ["Y este apunta al 1, que la retention ya borró. ¿Quién de los tres necesita que alguien le diga dónde empezar?", "And this one points to 1, which retention already deleted. Which of the three needs someone to say where to start?", { ...H(["señalador en 1, ya borrado", "bookmark at 1, already deleted"], "bad"), ...Q("?") }],
     ["Los dos últimos. auto.offset.reset actúa solo si no hay señalador o si apunta afuera de lo que queda.", "The last two. auto.offset.reset acts only when there is no bookmark or it points outside of what is left.", Q("auto.offset.reset", "ok")],
   ];
   const work = (n, cls, mark) => ({ ...tray("r", 80, ["10", "11", "12", "13"].map((x, i) => x + (i < n ? "|" + x + "|" + cls : ""))), k: X(94 + mark * 53, 70, ["señalador", "bookmark"], "hot") });
@@ -111,13 +111,13 @@
     ["El consumidor recibe del 10 al 13, y anota enseguida que va por el 14.", "The consumer gets 10 to 13, and notes at once that it is at 14.", work(0, "", 4)],
     ["Empieza a trabajar. Termina dos y se cae.", "It starts working. It finishes two and crashes.", { ...work(2, "ok", 4), ...H(["se cae acá", "crashes here"], "bad") }],
     ["El que lo reemplaza mira el señalador. ¿Desde dónde sigue? ¿Qué pasa con el 12 y el 13?", "Its replacement looks at the bookmark. Where does it carry on from? What happens to 12 and 13?", Q("?")],
-    ["Sigue en el 14. El 12 y el 13 no los hace nadie: como máximo una vez.", "It carries on at 14. Nobody does 12 and 13: at most once.", { r2: R(176, 90, "12", "bad", 48), r3: R(229, 90, "13", "bad", 48), ...Q(["perdidos", "lost"], "bad") }],
+    ["Sigue en el 14. El 12 y el 13 no los hace nadie: at-most-once.", "It carries on at 14. Nobody does 12 and 13: at most once.", { r2: R(176, 90, "12", "bad", 48), r3: R(229, 90, "13", "bad", 48), ...Q(["perdidos", "lost"], "bad") }],
   ];
   D["commit-after"] = [3,
     ["El consumidor recibe del 10 al 13. Primero trabaja; anotar, anota al final.", "The consumer gets 10 to 13. It works first; it only notes at the end.", work(0, "", 0)],
     ["Termina los cuatro, y se cae justo antes de anotar.", "It finishes all four, and crashes right before noting it.", { ...work(4, "ok", 0), ...H(["se cae acá", "crashes here"], "bad") }],
     ["El que lo reemplaza mira el señalador, que sigue en el 10. ¿Qué va a hacer?", "Its replacement looks at the bookmark, still at 10. What will it do?", Q("?")],
-    ["Los cuatro de nuevo: al menos una vez. Por eso el trabajo tiene que aguantar repetirse sin hacer daño.", "All four again: at least once. That is why the work has to stand being repeated with no harm.", { ...work(4, "gold", 0), ...Q(["repetidos", "repeated"], "ok") }],
+    ["Los cuatro de nuevo: at-least-once. Por eso el trabajo tiene que aguantar repetirse sin hacer daño.", "All four again: at least once. That is why the work has to stand being repeated with no harm.", { ...work(4, "gold", 0), ...Q(["repetidos", "repeated"], "ok") }],
   ];
   D["commit-modes"] = [3,
     ["Se puede anotar esperando la respuesta, o seguir trabajando sin esperar. Acá sale un commit del 10, sin esperar.", "You can note it and wait for the answer, or carry on without waiting. Here a commit of 10 goes out, without waiting.", { ...tray("r", 80, ["0", "10||hot", "20", "30"], { w: 60 }), a: X(165, 70, "commit 10", "hot") }],
@@ -133,17 +133,17 @@
   ];
   const beat = (n, cls) => Object.fromEntries([0, 1, 2, 3, 4, 5, 6].map(i => ["h" + i, i < n ? R(130 + i * 66, 52, "♥", cls, 40) : null]));
   D["poll-late"] = [3,
-    ["Un consumidor da dos señales de vida: el latido, que manda un hilo aparte, y el poll(), que lo hace tu código.", "A consumer gives two signs of life: the heartbeat, sent by a separate thread, and poll(), done by your code.", { ...beat(7, "ok"), n1: X(115, 70, ["latido", "heartbeat"], "", "end"), n2: X(115, 128, "poll()", "", "end"), p0: R(130, 110, "poll", "ok", 50) }],
-    ["Tu código está procesando, y tarda. El latido sigue como si nada.", "Your code is processing, and it takes long. The heartbeat goes on as usual.", { w: B(190, 101, 380, 44, ["procesando", "processing"], "gold") }],
+    ["Un consumidor da dos señales de vida: el heartbeat, que manda un hilo aparte, y el poll(), que lo hace tu código.", "A consumer gives two signs of life: the heartbeat, sent by a separate thread, and poll(), done by your code.", { ...beat(7, "ok"), n1: X(115, 70, ["heartbeat", "heartbeat"], "", "end"), n2: X(115, 128, "poll()", "", "end"), p0: R(130, 110, "poll", "ok", 50) }],
+    ["Tu código está procesando, y tarda. El heartbeat sigue como si nada.", "Your code is processing, and it takes long. The heartbeat goes on as usual.", { w: B(190, 101, 380, 44, ["procesando", "processing"], "gold") }],
     ["Hay un límite para el tiempo entre dos poll(). ¿Cuál de las dos señales delata que está trabado?", "There is a limit for the time between two poll() calls. Which of the two signs gives it away?", { m: L(430, 92, 4, 62, "bad"), mn: X(432, 172, ["límite: 5 min", "limit: 5 min"], "bad"), q: X(200, 190, "?", "big hot") }],
     ["El poll(): pasó max.poll.interval.ms. Sale del grupo, sus particiones van a otro y su commit falla.", "poll(): max.poll.interval.ms went by. It leaves the group, its partitions go to someone else and its commit fails.", { q: X(200, 190, ["fuera del grupo", "out of the group"], "big bad") }],
     ["Se arregla pidiendo menos registros por vez, o con un límite más largo.", "You fix it by asking for fewer records at a time, or with a longer limit.", { q: X(200, 190, "max.poll.records ↓", "big ok") }],
   ];
   D["heartbeat"] = [3,
-    ["Cada miembro manda un latido cada tres segundos. El coordinador los escucha.", "Each member sends a heartbeat every three seconds. The coordinator listens.", { ...beat(4, "ok"), c: B(200, 130, 240, 50, COORD) }],
+    ["Cada miembro manda un heartbeat cada tres segundos. El coordinador los escucha.", "Each member sends a heartbeat every three seconds. The coordinator listens.", { ...beat(4, "ok"), c: B(200, 130, 240, 50, COORD) }],
     ["De golpe no llega ninguno más. Puede ser la red, o puede que se haya muerto.", "Suddenly no more arrive. It may be the network, or it may be dead.", { h4: R(394, 52, "×", "bad", 40), h5: R(460, 52, "×", "bad", 40) }],
     ["El coordinador no lo saca al primer silencio. Tiene un plazo, y no es el del poll. ¿Qué mide ese plazo?", "The coordinator does not remove it at the first silence. It has a time limit, and it is not the one of poll. What does that limit measure?", { c: B(200, 130, 240, 50, COORD, "gold", ["¿cuánto espero?", "how long do I wait?"]) }],
-    ["Cuánto tiempo sin latidos aguanta antes de darlo por muerto: session.timeout.ms, 45 segundos.", "How long it stands with no heartbeats before taking it for dead: session.timeout.ms, 45 seconds.", { c: B(200, 130, 240, 50, COORD, "ok", "session.timeout.ms = 45 s") }],
+    ["Cuánto tiempo sin heartbeats aguanta antes de darlo por muerto: session.timeout.ms, 45 segundos.", "How long it stands with no heartbeats before taking it for dead: session.timeout.ms, 45 seconds.", { c: B(200, 130, 240, 50, COORD, "ok", "session.timeout.ms = 45 s") }],
   ];
   const deal = (o, cls) => ({ c0: B(60, 30, 150, 44, ["consumidor 1", "consumer 1"]), c1: B(60, 88, 150, 44, ["consumidor 2", "consumer 2"]), c2: B(60, 146, 150, 44, ["entra otro", "a new one"], "hot"), ...Object.fromEntries([0, 1, 2, 3].map(i => ["p" + i, R(o[i] < 0 ? 480 : 240 + (i % 2) * 58, o[i] < 0 ? 30 + i * 42 : 39 + o[i] * 58, "P" + i, cls[i], 50)])) });
   D["rebalance-kinds"] = [3,
@@ -206,29 +206,29 @@
   // Schemas
   D["schema-id"] = [2,
     ["Para leer un registro hay que saber qué campos tiene. Se puede mandar el plano completo con cada uno: pesa más que el dato.", "To read a record you have to know its fields. You can send the full plan with each one: it weighs more than the data.", { ...tray("r", 80, [["plano completo", "full plan", "bad"], ["dato", "data", "ok"]], { w: 200 }) }],
-    ["El plano ya está guardado en un registro de esquemas, que se puede consultar. ¿Qué es lo mínimo que hay que mandar para encontrarlo?", "The plan is already kept in a schema registry, which can be asked. What is the least you have to send to find it?", { g: B(400, 140, 200, 46, ["registro de esquemas", "schema registry"], "gold"), q: X(200, 165, "?", "big hot") }],
-    ["Su número. Van un byte mágico, el ID del esquema y el dato en Avro.", "Its number. A magic byte, the schema ID and the data in Avro.", { r0: null, r1: null, ...tray("s", 80, [["mágico", "magic", ""], ["ID 42", "ID 42", "gold"], ["dato", "data", "ok"]], { w: 110 }), lr: null, q: X(200, 165, "0 · 42 · Avro", "big ok") }],
+    ["El plano ya está guardado en un schema registry, que se puede consultar. ¿Qué es lo mínimo que hay que mandar para encontrarlo?", "The plan is already kept in a schema registry, which can be asked. What is the least you have to send to find it?", { g: B(400, 140, 200, 46, ["schema registry", "schema registry"], "gold"), q: X(200, 165, "?", "big hot") }],
+    ["Su número. Van un byte mágico, el ID del schema y el dato en Avro.", "Its number. A magic byte, the schema ID and the data in Avro.", { r0: null, r1: null, ...tray("s", 80, [["mágico", "magic", ""], ["ID 42", "ID 42", "gold"], ["dato", "data", "ok"]], { w: 110 }), lr: null, q: X(200, 165, "0 · 42 · Avro", "big ok") }],
   ];
   D["backward-field"] = [3,
     ["El lector nuevo espera tres campos. Llega un registro viejo, que tiene dos.", "The new reader expects three fields. An old record comes, with two.", { ...tray("o", 30, [["id", "id", "ok"], ["monto", "amount", "ok"]], { w: 110, x: 200, W: 380 }), ...tray("n", 120, [["id", "id", ""], ["monto", "amount", ""], ["moneda", "currency", "hot"]], { w: 110, x: 200, W: 380 }), t1: X(185, 58, ["registro viejo", "old record"], "", "end"), t2: X(185, 148, ["lector nuevo", "new reader"], "", "end") }],
-    ["Falta la moneda. Si el esquema nuevo dice «si no viene, poné EUR», se puede leer.", "The currency is missing. If the new schema says “if it is not there, put EUR”, it can be read.", { o2: R(440, 40, "= EUR", "gold", 110) }],
-    ["¿Y si no dice nada? Con BACKWARD, el esquema nuevo tiene que poder leer lo viejo. Probá cada cambio de la lista con esa regla.", "And if it says nothing? With BACKWARD, the new schema has to be able to read the old data. Test each change on the list with that rule.", { o2: R(440, 40, "?", "bad", 110) }],
+    ["Falta la moneda. Si el schema nuevo dice «si no viene, poné EUR», se puede leer.", "The currency is missing. If the new schema says “if it is not there, put EUR”, it can be read.", { o2: R(440, 40, "= EUR", "gold", 110) }],
+    ["¿Y si no dice nada? Con BACKWARD, el schema nuevo tiene que poder leer lo viejo. Probá cada cambio de la lista con esa regla.", "And if it says nothing? With BACKWARD, the new schema has to be able to read the old data. Test each change on the list with that rule.", { o2: R(440, 40, "?", "bad", 110) }],
     ["Agregar un campo sin valor por defecto se rechaza: no hay con qué llenarlo.", "Adding a field with no default is rejected: there is nothing to fill it with.", Q(["sin valor por defecto: rechazado", "no default: rejected"], "bad", 200)],
     ["Borrar un campo se acepta: el lector nuevo no lo mira.", "Deleting a field is accepted: the new reader does not look at it.", Q(["borrar un campo: aceptado", "delete a field: accepted"], "ok", 200)],
   ];
   D["who-first"] = [3,
-    ["BACKWARD promete una sola cosa: con el esquema nuevo se pueden leer datos viejos.", "BACKWARD promises one thing only: with the new schema you can read old data.", { ...chain([["datos viejos", "old data"], ["lector nuevo", "new reader", "ok"]], { y: 40 }) }],
+    ["BACKWARD promete una sola cosa: con el schema nuevo se pueden leer datos viejos.", "BACKWARD promises one thing only: with the new schema you can read old data.", { ...chain([["datos viejos", "old data"], ["lector nuevo", "new reader", "ok"]], { y: 40 }) }],
     ["De datos nuevos con un lector viejo no dice nada.", "About new data with an old reader it says nothing.", { d2: B(20, 130, 180, 54, ["datos nuevos", "new data"], "hot"), r2: B(440, 130, 180, 54, ["lector viejo", "old reader"], "bad"), x2: A(205, 157, 434, 157, "bad") }],
     ["Tenés que actualizar de a uno. Si cambiás primero a quien escribe, ¿qué par aparece? ¿Y si cambiás primero a quien lee?", "You have to upgrade one at a time. If you change the writer first, which pair appears? And if you change the reader first?", Q("?", "hot", 210)],
     ["Primero quienes leen: queda siempre el par que está prometido. Con FORWARD es al revés.", "The readers first: the pair that is left is always the promised one. With FORWARD it is the other way round.", { d2: null, r2: null, x2: null, ...Q(["BACKWARD: primero consumidores", "BACKWARD: consumers first"], "ok") }],
   ];
   D["subject-name"] = [2,
-    ["Un registro tiene dos partes que pueden llevar esquema: la clave y el valor. Cada una se guarda con su propio nombre.", "A record has two parts that can have a schema: the key and the value. Each one is kept under its own name.", { ...tray("r", 80, [["clave", "key", "gold"], ["valor", "value", "hot"]], { w: 200 }), ...H(["tópico: sales", "topic: sales"]) }],
+    ["Un registro tiene dos partes que pueden llevar schema: la clave y el valor. Cada una se guarda con su propio nombre.", "A record has two parts that can have a schema: the key and the value. Each one is kept under its own name.", { ...tray("r", 80, [["clave", "key", "gold"], ["valor", "value", "hot"]], { w: 200 }), ...H(["tópico: sales", "topic: sales"]) }],
     ["La clave de sales se guarda como sales-key: primero el tópico, después la parte. Seguí la misma regla para la pregunta.", "The key of sales is kept as sales-key: first the topic, then the part. Follow the same rule for the question.", { z: X(170, 150, "sales-key", "gold"), ...Q("?") }],
     ["orders-value. Es la estrategia TopicNameStrategy: un tipo de registro por tópico.", "orders-value. That is TopicNameStrategy: one type of record per topic.", { ...H(["tópico: orders", "topic: orders"]), z: X(375, 150, "orders-value", "ok"), q: null }],
   ];
   D["record-name"] = [2,
-    ["Un cajón por tópico. Adentro caen el esquema de «pedido creado» y el de «pedido pagado», y se comparan entre sí como si fueran versiones.", "One drawer per topic. The schemas of “order created” and “order paid” fall in it, and are compared as if they were versions.", { l: L(200, 60, 240, 90, "bad"), n: X(320, 50, "orders-value", "bad"), a: R(215, 75, ["creado", "created"], "hot", 210), b: R(215, 112, ["pagado", "paid"], "gold", 210) }],
+    ["Un cajón por tópico. Adentro caen el schema de «pedido creado» y el de «pedido pagado», y se comparan entre sí como si fueran versiones.", "One drawer per topic. The schemas of “order created” and “order paid” fall in it, and are compared as if they were versions.", { l: L(200, 60, 240, 90, "bad"), n: X(320, 50, "orders-value", "bad"), a: R(215, 75, ["creado", "created"], "hot", 210), b: R(215, 112, ["pagado", "paid"], "gold", 210) }],
     ["Cada tipo tendría que evolucionar por su cuenta. ¿Qué tendría que decir la etiqueta del cajón?", "Each type should evolve on its own. What would the label of the drawer have to say?", Q("?")],
     ["El nombre del registro: RecordNameStrategy, o TopicRecordNameStrategy, que suma el tópico.", "The name of the record: RecordNameStrategy, or TopicRecordNameStrategy, which adds the topic.", { l: L(60, 60, 240, 60, "ok"), n: X(180, 50, ["PedidoCreado", "OrderCreated"], "ok"), a: R(75, 77, ["creado", "created"], "hot", 210), l2: L(340, 60, 240, 60, "ok"), n2: X(460, 50, ["PedidoPagado", "OrderPaid"], "ok"), b: R(355, 77, ["pagado", "paid"], "gold", 210), q: null }],
   ];
@@ -261,33 +261,33 @@
   // The flashcards. pic: what the setting controls. Then, candidates around the value.
   const io = (a, b, c) => chain([a, b, c], { y: 22, h: 48 });
   D["c-retries"] = card(io([...PROD], ["falla", "fails", "bad"], ["otra vez", "again", "gold"]), ["0", "3", "100", "2147483647"], 3,
-    ["Cuántas veces puede insistir el productor con un lote que falla.", "How many times the producer may insist with a batch that fails."],
+    ["Cuántas veces puede insistir el productor con un batch que falla.", "How many times the producer may insist with a batch that fails."],
     ["El límite de verdad lo pone un reloj, delivery.timeout.ms. Entonces este número no tiene por qué frenar nada.", "The real limit is a clock, delivery.timeout.ms. So this number does not have to stop anything."],
     ["El entero más grande que entra: en la práctica, sin límite.", "The largest integer that fits: in practice, no limit."]);
   D["c-delivery"] = card(io([SEND, SEND], ["reintentos", "retries", "gold"], ["resultado", "outcome", "ok"]), ["5 s", "30 s", "2 min", "1 h"], 2,
     ["Todo el tiempo que tiene un registro, desde send() hasta el resultado.", "All the time a record has, from send() to the outcome."],
     ["Tiene que alcanzar para un cambio de líder y varios intentos de 30 segundos, sin dejar esperando una hora.", "It has to be enough for a change of leader and several attempts of 30 seconds, without waiting for an hour."],
     ["120000 ms, dos minutos.", "120000 ms, two minutes."]);
-  D["c-linger"] = card(io([...PROD], ["lote", "batch", "gold", ["¿cuánto espera?", "how long?"]], ["broker", "broker"]), ["0 ms", "5 ms", "100 ms", "1 s"], 1,
-    ["Cuánto espera un lote a que se sumen más registros antes de salir.", "How long a batch waits for more records before it leaves."],
-    ["Hasta Kafka 3 no esperaba nada. En Kafka 4 se vio que una espera que nadie nota llena mejor los lotes.", "Up to Kafka 3 it did not wait at all. In Kafka 4 a wait that nobody notices was found to fill the batches better."],
+  D["c-linger"] = card(io([...PROD], ["batch", "batch", "gold", ["¿cuánto espera?", "how long?"]], ["broker", "broker"]), ["0 ms", "5 ms", "100 ms", "1 s"], 1,
+    ["Cuánto espera un batch a que se sumen más registros antes de salir.", "How long a batch waits for more records before it leaves."],
+    ["Hasta Kafka 3 no esperaba nada. En Kafka 4 se vio que una espera que nadie nota llena mejor los batches.", "Up to Kafka 3 it did not wait at all. In Kafka 4 a wait that nobody notices was found to fill the batches better."],
     ["5 ms.", "5 ms."]);
-  D["c-batch"] = card(io([...PROD], ["lote", "batch", "gold", ["¿cuánto entra?", "how much fits?"]], ["broker", "broker"]), ["1 KB", "16 KB", "1 MB", "32 MB"], 1,
-    ["Cuánto entra en el lote de una partición antes de salir por lleno.", "How much fits in the batch of one partition before it leaves because it is full."],
+  D["c-batch"] = card(io([...PROD], ["batch", "batch", "gold", ["¿cuánto entra?", "how much fits?"]], ["broker", "broker"]), ["1 KB", "16 KB", "1 MB", "32 MB"], 1,
+    ["Cuánto entra en el batch de una partición antes de salir por lleno.", "How much fits in the batch of one partition before it leaves because it is full."],
     ["Entran decenas de registros chicos. Está muy lejos del tope de un pedido, que es de 1 MB.", "Dozens of small records fit. It is far from the limit of a request, which is 1 MB."],
     ["16384 bytes: 16 KB.", "16384 bytes: 16 KB."]);
   D["c-inflight"] = [2,
     ["Cuántos pedidos puede tener el productor en camino, sin respuesta, por conexión.", "How many requests the producer may have on their way, with no answer, per connection.", D["inflight"][1][2]],
-    ["Con idempotencia, el broker recuerda los últimos lotes de cada productor, y no son muchos. Contá los dedos de una mano.", "With idempotence, the broker remembers the last batches of each producer, and they are not many. Count the fingers of one hand.", Q("?")],
+    ["Con idempotencia, el broker recuerda los últimos batches de cada productor, y no son muchos. Contá los dedos de una mano.", "With idempotence, the broker remembers the last batches of each producer, and they are not many. Count the fingers of one hand.", Q("?")],
     ["5.", "5.", Q("5", "ok")],
   ];
-  D["c-compression-p"] = card(io([...PROD], ["lote", "batch", "gold", ["¿comprimido?", "compressed?"]], ["broker", "broker"]), ["none", "gzip", "lz4", "zstd"], 0,
-    ["Con qué comprime el productor sus lotes.", "What the producer compresses its batches with."],
+  D["c-compression-p"] = card(io([...PROD], ["batch", "batch", "gold", ["¿comprimido?", "compressed?"]], ["broker", "broker"]), ["none", "gzip", "lz4", "zstd"], 0,
+    ["Con qué comprime el productor sus batches.", "What the producer compresses its batches with."],
     ["Comprimir gasta procesador, y no todos los datos se achican. Un valor por defecto prudente no decide eso por vos.", "Compressing uses processor time, and not all data gets smaller. A careful default does not decide that for you."],
     ["none: no comprime, hasta que lo pidas.", "none: it does not compress until you ask."]);
   D["c-buffer"] = card(io([SEND, SEND], ["tanque", "tank", "gold", ["¿cuánto entra?", "how much fits?"]], ["broker", "broker"]), ["16 KB", "1 MB", "32 MB", "1 GB"], 2,
-    ["El tanque donde esperan todos los lotes de un productor.", "The tank where all the batches of a producer wait."],
-    ["Tiene que guardar lotes de 16 KB de muchas particiones, sin comerse la memoria de la aplicación.", "It has to hold batches of 16 KB of many partitions, without eating the memory of the application."],
+    ["El tanque donde esperan todos los batches de un productor.", "The tank where all the batches of a producer wait."],
+    ["Tiene que guardar batches de 16 KB de muchas particiones, sin comerse la memoria de la aplicación.", "It has to hold batches of 16 KB of many partitions, without eating the memory of the application."],
     ["33554432 bytes: 32 MB.", "33554432 bytes: 32 MB."]);
   D["c-block"] = card(io([SEND, SEND, "gold", ["bloqueado", "blocked"]], ["tanque", "tank", "bad", ["lleno", "full"]], ["broker", "broker"]), ["1 s", "10 s", "1 min", "10 min"], 2,
     ["Cuánto puede quedarse esperando send() cuando no hay lugar en el tanque.", "How long send() may wait when there is no room in the tank."],
@@ -295,11 +295,11 @@
     ["60000 ms, un minuto.", "60000 ms, one minute."]);
   D["c-request"] = card(io([...PROD], ["un pedido", "one request", "gold", ["¿cuánto pesa?", "how heavy?"]], ["broker", "broker"]), ["16 KB", "1 MB", "10 MB", "32 MB"], 1,
     ["Lo más grande que el productor acepta mandar en un pedido.", "The largest thing the producer agrees to send in one request."],
-    ["Del otro lado, el tópico acepta lotes de alrededor de lo mismo. No tendría sentido mandar algo mucho más grande.", "On the other side, the topic accepts batches of about the same size. It would make no sense to send something much larger."],
+    ["Del otro lado, el tópico acepta batches de alrededor de lo mismo. No tendría sentido mandar algo mucho más grande.", "On the other side, the topic accepts batches of about the same size. It would make no sense to send something much larger."],
     ["1048576 bytes: 1 MB justo.", "1048576 bytes: 1 MB exactly."]);
   D["c-txn-time"] = card(io(["begin", "begin"], ["abierta", "open", "gold", ["¿cuánto?", "how long?"]], ["cancelada", "aborted", "bad"]), ["10 s", "1 min", "15 min", "1 h"], 1,
     ["Cuánto puede quedar abierta una transacción antes de que el coordinador la cancele.", "How long a transaction may stay open before the coordinator cancels it."],
-    ["Mientras está abierta, los lectores de read_committed esperan detrás. Conviene que sea corta, pero no tanto que corte un lote normal.", "While it is open, read_committed readers wait behind it. It should be short, but not so short that it cuts a normal batch."],
+    ["Mientras está abierta, los lectores de read_committed esperan detrás. Conviene que sea corta, pero no tanto que corte un batch normal.", "While it is open, read_committed readers wait behind it. It should be short, but not so short that it cuts a normal batch."],
     ["60000 ms, un minuto.", "60000 ms, one minute."]);
   D["c-autocommit"] = card(io(["poll()", "poll()"], ["procesar", "process"], ["anotar", "note it", "gold", ["¿solo?", "by itself?"]]), ["true", "false"], 0,
     ["Si el consumidor anota por dónde va sin que se lo pidas.", "Whether the consumer notes how far it is without being asked."],
@@ -315,14 +315,14 @@
     ["500.", "500."]);
   D["c-poll-interval"] = card(io(["poll()", "poll()"], ["procesar", "process", "gold", ["¿cuánto?", "how long?"]], ["poll()", "poll()"]), ["45 s", "1 min", "5 min", "1 h"], 2,
     ["Cuánto puede pasar entre dos poll() antes de que el grupo lo saque.", "How long may pass between two poll() calls before the group removes it."],
-    ["Es para el trabajo, no para el latido: mucho más que los 45 segundos de la sesión, pero no tanto que una partición quede trabada una hora.", "It is for the work, not for the heartbeat: much more than the 45 seconds of the session, but not so much that a partition is stuck for an hour."],
+    ["Es para el trabajo, no para el heartbeat: mucho más que los 45 segundos de la sesión, pero no tanto que una partición quede trabada una hora.", "It is for the work, not for the heartbeat: much more than the 45 seconds of the session, but not so much that a partition is stuck for an hour."],
     ["300000 ms, cinco minutos.", "300000 ms, five minutes."]);
   D["c-session"] = card(io([...CONS], ["silencio", "silence", "gold", ["¿cuánto?", "how long?"]], [...COORD]), ["3 s", "10 s", "45 s", "5 min"], 2,
     ["Cuánto silencio aguanta el coordinador antes de dar a un miembro por muerto.", "How much silence the coordinator stands before taking a member for dead."],
-    ["Hay un latido cada 3 segundos, y quiere escuchar unos quince silencios seguidos antes de decidir.", "There is a heartbeat every 3 seconds, and it wants to hear about fifteen silences in a row before it decides."],
+    ["Hay un heartbeat cada 3 segundos, y quiere escuchar unos quince silencios seguidos antes de decidir.", "There is a heartbeat every 3 seconds, and it wants to hear about fifteen silences in a row before it decides."],
     ["45000 ms: 45 segundos.", "45000 ms: 45 seconds."]);
   D["c-heartbeat"] = card(io([...CONS], ["♥", "♥", "gold", ["¿cada cuánto?", "how often?"]], [...COORD]), ["100 ms", "3 s", "30 s", "1 min"], 1,
-    ["Cada cuánto manda un latido un miembro del grupo.", "How often a member of the group sends a heartbeat."],
+    ["Cada cuánto manda un heartbeat un miembro del grupo.", "How often a member of the group sends a heartbeat."],
     ["Tiene que entrar muchas veces en los 45 segundos de la sesión, para que perder uno o dos no importe.", "It has to fit many times in the 45 seconds of the session, so that losing one or two does not matter."],
     ["3000 ms: 3 segundos.", "3000 ms: 3 seconds."]);
   D["c-fetch-min"] = card(io([...CONS], ["pide", "asks", "", ["¿cuánto junta?", "how much?"]], ["broker", "broker", "gold"]), ["1", "1024", "65536", "1048576"], 0,

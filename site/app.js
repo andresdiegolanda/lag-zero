@@ -21,8 +21,8 @@
   const pc = n => t(n + " %", n + "%");
   const sep = () => t(" de ", " of ");
   const expl = q => t(q.e, q.x);
-  const OKS = [["Confirmado por todo el ISR.", "Acknowledged by the whole ISR."], ["Offset confirmado.", "Offset committed."], ["Entró al log.", "Appended to the log."], ["Líder y seguidores de acuerdo.", "Leader and followers agree."], ["Esta ya no suma lag.", "This one no longer adds lag."]];
-  const KOS = [["NotEnoughReplicas: esta no pasó.", "NotEnoughReplicas: this one did not make it."], ["Rebalanceo. A repasarla.", "Rebalance. Back to review."], ["Fue a la cola de mensajes muertos.", "Sent to the dead letter queue."], ["Reintento programado.", "Retry scheduled."]];
+  const OKS = [["Confirmado por todo el ISR.", "Acknowledged by the whole ISR."], ["Committed offset.", "Offset committed."], ["Entró al log.", "Appended to the log."], ["Líder y followers de acuerdo.", "Leader and followers agree."], ["Esta ya no suma lag.", "This one no longer adds lag."]];
+  const KOS = [["NotEnoughReplicas: esta no pasó.", "NotEnoughReplicas: this one did not make it."], ["Rebalance. A repasarla.", "Rebalance. Back to review."], ["Fue a la dead letter queue.", "Sent to the dead letter queue."], ["Reintento programado.", "Retry scheduled."]];
   const NAV = { inicio: ["Inicio", "Home"], casos: ["Casos", "Cases"], entrenar: ["Entrenar", "Train"], simulacro: ["Exámenes", "Exams"], labs: ["Labs", "Labs"], guia: ["Guía", "Guide"], repaso: ["Repaso", "Review"], modelos: ["Modelos", "Models"], fichas: ["Fichas", "Flashcards"], libro: ["Libro", "Book"], tiempo: ["Tiempo", "Time"] };
   const ACTS = { ronda: ["Rondas por sección", "Section rounds"], jefe: ["Jefes", "Bosses"], subita: ["Muerte súbita", "Sudden death"], diario: ["Desafío del día", "Daily challenge"], repaso: ["Repaso", "Review"], simulacro: ["Simulacros", "Mock exams"], modelos: ["Modelos", "Models"], fichas: ["Fichas", "Flashcards"], libro: ["Mapa del libro", "Book map"], casos: ["Casos", "Casebook"], labs: ["Laboratorio", "Lab bench"], guia: ["Guía de campo", "Field guide"], otros: ["Inicio y menús", "Home and menus"] };
   const fmt = x => { x = Math.round(x); if (x < 60) return x + " s"; const m = Math.floor(x / 60); return m < 60 ? m + " min" : Math.floor(m / 60) + " h " + String(m % 60).padStart(2, "0") + " min"; };
@@ -119,11 +119,16 @@
   const whatList = () => el("p", { class: "fine touch" }, el("b", {}, t("Entrenar", "Train") + ". "), WHAT.train(), el("br", {}), el("b", {}, t("Jefe", "Boss") + ". "), WHAT.boss());
 
   const pru = p => PRU + p + "?lang=" + window.LANG;
+  // The scene of the Prumathe course that explains an answer, from its place "lesson/scene".
+  function explained(at) {
+    const [slug, n] = at.split("/"), l = window.PRU_LESSONS[slug];
+    return el("a", { href: pru(slug) + "&view=learn&step=" + (n - 1), target: "_blank", rel: "noopener" }, t("Leelo en Prumathe: ", "Read it on Prumathe: ") + t(l[0][0], l[0][1]) + " › " + t(l[n][0], l[n][1]));
+  }
   function refs(q, withCase) {
-    const kids = [], cslug = withCase && (q.c || (window.CASE_BY_P || {})[q.p]);
+    const kids = [], cslug = withCase && (q.c || (window.CASE_BY_P || {})[q.p.split("/")[0]]);
     if (cslug && window.caseTitle) kids.push(el("a", { href: "#caso-" + cslug }, t("Caso: ", "Case: ") + window.caseTitle(cslug)));
     if (q.l) kids.push(el("span", {}, t("Libro: sección ", "Book: section ") + q.l));
-    if (q.p) kids.push(el("a", { href: pru(q.p), target: "_blank", rel: "noopener" }, t("Verlo en Prumathe: ", "See it on Prumathe: ") + q.p));
+    kids.push(explained(q.p));
     return kids.length ? el("p", { class: "refs" }, kids) : null;
   }
 
@@ -291,7 +296,7 @@
     const due = QS.filter(q => box(q.id) === 1 || box(q.id) === 2).length;
     return el("div", {},
       el("section", { class: "hero" }, el("h1", {}, "Lag Zero"), el("p", {}, t("El tópico ", "The "), el("code", {}, "ccdak"),
-          t(" tiene 6 particiones y " + QS.length + " registros. Cada pregunta que dominás es un offset confirmado. El examen se rinde con el lag en cero.", " topic has 6 partitions and " + QS.length + " records. Every question you master is a committed offset. You sit the exam with lag at zero.")),
+          t(" tiene 6 particiones y " + QS.length + " registros. Cada pregunta que dominás es un committed offset. El examen se rinde con el lag en cero.", " topic has 6 partitions and " + QS.length + " records. Every question you master is a committed offset. You sit the exam with lag at zero.")),
         el("div", { class: "row course" }, el("span", {}, t("Para aprender Kafka desde la base, el curso de Prumathe:", "To learn Kafka from the ground up, the Prumathe course:")),
           el("a", { class: "btn sm", href: PRUMATHE + "?lang=" + window.LANG, target: "_blank", rel: "noopener" }, t("Kafka desde cero", "Kafka from scratch")),
           el("a", { class: "btn ghost sm", href: PRUMATHE + "big-picture?lang=" + window.LANG, target: "_blank", rel: "noopener" }, t("Su panorama", "Its big picture"))),
@@ -347,7 +352,7 @@
   };
   V.repaso = () => { setTimeout(review, 0); return el("div", {}); };
   V.modelos = () => el("div", {}, el("section", { class: "panel" }, el("h2", {}, t("Modelos para tocar", "Hands-on models")), el("p", {}, t("Primero contestá la pregunta de cada modelo, mentalmente. Después mové las perillas y comprobalo.", "First answer the question of each model in your head. Then move the controls and check it."))),
-    LABS.map(l => { const b = el("div", { class: "lab" }); const s = el("section", { class: "panel", id: "m-" + l.id }, el("span", { class: "tag" }, sname(SEC[l.sec])), el("h3", {}, l.title()), el("p", { class: "reto" }, l.reto()), b); l.render(b); return s; }));
+    LABS.map(l => { const b = el("div", { class: "lab" }); const s = el("section", { class: "panel", id: "m-" + l.id }, el("span", { class: "tag" }, sname(SEC[l.sec])), el("h3", {}, l.title()), el("p", { class: "reto" }, l.reto()), b, el("p", { class: "refs" }, explained(window.PRU_AT.models[l.id]))); l.render(b); return s; }));
   V.fichas = () => {
     let f = "", idx = 0, shown = false, anim = null, tipped = false, of = ""; const wrap = el("div", {});
     const draw = () => {
@@ -363,6 +368,7 @@
         el("div", { class: "chips" }, [["", t("Todas", "All")], ...SECS.filter(s => CARDS.some(x => x[3] === s.id)).map(s => [s.id, sname(s)])].map(o => el("button", { class: "chip" + (f === o[0] ? " on" : ""), onclick: () => { f = o[0]; idx = 0; shown = false; draw(); } }, o[1]))),
         el("button", { class: "card" + (shown ? " shown" : ""), onclick: () => { shown = !shown; draw(); }, "aria-label": t("Dar vuelta la ficha", "Flip the card") }, el("code", {}, t(c[0], c[6] || c[0])),
           shown ? el("b", {}, t(c[1], c[5] || c[1])) : el("span", {}, t("¿Cuál es el valor por defecto? Tocá para ver.", "What is the default value? Tap to see.")), shown ? el("small", {}, t(c[2], c[4])) : null),
+        shown ? el("p", { class: "refs" }, explained(window.PRU_AT.cards[c[0]])) : null,
         el("div", { class: "row" }, el("button", { class: "btn", disabled: !shown, onclick: () => mark(1) }, t("La sabía", "I knew it")), el("button", { class: "btn ghost", disabled: !shown, onclick: () => mark(-1) }, t("No la sabía", "I did not know it")),
           animHas(v) && !shown && !anim ? el("button", { class: "btn ghost", onclick: () => { tipped = true; anim = animPlayer(v); draw(); } }, t("Pista (mitad de XP)", "Tip (half the XP)")) : null),
         anim ? anim.node : null));
@@ -376,7 +382,7 @@
       el("div", { class: "cols" }, el("div", {}, el("h4", {}, t("Qué entra", "What is covered")), el("ul", {}, t(s.obj, s.objEn).map(o => el("li", {}, o)))), el("div", {}, el("h4", {}, t("Qué leer en el libro", "What to read in the book")), el("ul", {}, t(s.libro, s.libroEn).map(o => el("li", {}, o))))),
       el("p", { class: "gap" }, el("b", {}, t("Ojo: ", "Watch out: ")), t(s.hueco, s.huecoEn)),
       el("p", { class: "refs" }, t("Verlo en movimiento, en los casos: ", "See it move, in the cases: "), window.casesOf(s.id).map((c, i) => [i ? " · " : "", el("a", { href: "#caso-" + c }, window.caseTitle(c))])),
-      el("p", { class: "refs" }, [...new Set(inSec(s.id).map(q => q.p).filter(Boolean))].map(p => el("a", { href: pru(p), target: "_blank", rel: "noopener" }, "Prumathe: " + p)))))));
+      el("p", { class: "refs" }, [...new Set(inSec(s.id).map(q => q.p.split("/")[0]))].map(p => el("a", { href: pru(p), target: "_blank", rel: "noopener" }, "Prumathe: " + t(window.PRU_LESSONS[p][0][0], window.PRU_LESSONS[p][0][1]))))))));
 
   // Time view: totals, columns for the last 14 days, bars by activity and pace by section.
   V.tiempo = () => {
@@ -460,7 +466,7 @@
   document.querySelectorAll("#lang button").forEach(b => b.addEventListener("click", () => setLang(b.dataset.l)));
   // A link to the view that is already open does not change the hash: it is drawn again by hand (it is how a round or a result is left).
   document.querySelectorAll("nav a, a.brand").forEach(a => a.addEventListener("click", () => { if (a.getAttribute("href") === location.hash) route(); }));
-  if (window.CASEBOOK) window.CASEBOOK({ V, st: () => S, save, go, toast, sname, SEC, train, pru, pc, day, addXp: n => { S.xp += n; touch(); }, setSec: x => { secNow = x || ""; }, redrawWith: f => { redraw = f; } });
+  if (window.CASEBOOK) window.CASEBOOK({ V, st: () => S, save, go, toast, sname, SEC, train, pru, pc, day, explained, addXp: n => { S.xp += n; touch(); }, setSec: x => { secNow = x || ""; }, redrawWith: f => { redraw = f; } });
   T = readTime() || tz();
   ["pointerdown", "pointermove", "keydown", "wheel", "touchstart", "scroll"].forEach(ev => window.addEventListener(ev, () => { lastInput = Date.now(); }, { passive: true, capture: true }));
   document.addEventListener("visibilitychange", () => { if (document.visibilityState === "hidden") saveTime(); else { lastTick = lastInput = Date.now(); } });

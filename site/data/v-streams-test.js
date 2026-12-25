@@ -23,7 +23,7 @@
     ["Los pedidos vienen por número de pedido. Querés contarlos por cliente.", "Orders come by order number. You want to count them by customer.", { t0: L(40, 30, 240, 60), t1: L(40, 120, 240, 60), n0: X(160, 24, TASK(0)), n1: X(160, 114, TASK(1)), r0: R(60, 47, ["pedido 1", "order 1"], "", 90), r1: R(60, 137, ["pedido 2", "order 2"], "", 90) }],
     ["Les cambiás la clave. Los dos son de Ana, pero están en tareas distintas.", "You change their key. Both are Ana's, but they are in different tasks.", { r0: R(60, 47, "Ana", "hot", 90), r1: R(60, 137, "Ana", "hot", 90) }],
     ["Cada tarea cuenta lo suyo: uno y uno, en vez de dos. ¿Qué tiene que pasar antes de contar?", "Each task counts its own: one and one, instead of two. What has to happen before counting?", { q: X(460, 110, "?", "big hot") }],
-    ["Que pasen por un tópico de reparto: cada clave nueva va a su partición, y las dos Ana a la misma tarea.", "They go through a repartition topic: each new key goes to its partition, and both Anas to the same task.", { q: X(460, 40, ["tópico de reparto", "repartition topic"], "ok"), l: L(350, 60, 250, 60, "ok"), r0: R(370, 77, "Ana", "ok", 90), r1: R(470, 77, "Ana", "ok", 90) }],
+    ["Que pasen por un repartition topic: cada clave nueva va a su partición, y las dos Ana a la misma tarea.", "They go through a repartition topic: each new key goes to its partition, and both Anas to the same task.", { q: X(460, 40, ["repartition topic", "repartition topic"], "ok"), l: L(350, 60, 250, 60, "ok"), r0: R(370, 77, "Ana", "ok", 90), r1: R(470, 77, "Ana", "ok", 90) }],
     ["mapValues() no toca la clave, así que no necesita ese paso.", "mapValues() does not touch the key, so it does not need that step.", { z: X(475, 160, ["mapValues(): sin reparto", "mapValues(): no repartition"], "") }],
   ];
   D["copartition"] = [3,
@@ -68,18 +68,18 @@
     ["Otra avanza de a poco, y se pisan. La última no tiene largo fijo: sigue mientras haya actividad. ¿En cuál un registro cae en dos a la vez?", "Another one advances little by little, and they overlap. The last one has no fixed length: it goes on while there is activity. In which one does a record fall in two at once?", { ...win(3, 60, 220, 82), ...win(4, 150, 220, 94), ...win(5, 240, 220, 106), n1: X(50, 110, "2", "big", "end"), ...win(6, 60, 260, 158), ...win(7, 420, 90, 158), n2: X(50, 180, "3", "big", "end"), g: X(370, 180, ["silencio", "silence"], "sm") }],
     ["En la segunda, hopping. La primera es tumbling, y la tercera, session.", "In the second, hopping. The first is tumbling, and the third, session.", { m0: X(600, 52, "tumbling", "", "middle"), m1: X(600, 110, "hopping", "ok", "middle"), m2: X(600, 180, "session", "", "middle"), n1: X(50, 110, "2", "big ok", "end") }],
   ];
-  const axis = (t, more) => ({ ax: L(60, 120, 520, 4), now: L(60 + t * 26 - 2, 60, 4, 70, "hot"), nw: X(60 + t * 26, 150, ["tiempo del flujo: " + t, "stream time: " + t], "hot"), w: L(60, 70, 260, 44, "ok"), wn: X(190, 60, ["ventana 0 a 10", "window 0 to 10"], "ok"), ...more });
+  const axis = (t, more) => ({ ax: L(60, 120, 520, 4), now: L(60 + t * 26 - 2, 60, 4, 70, "hot"), nw: X(60 + t * 26, 150, ["stream time: " + t, "stream time: " + t], "hot"), w: L(60, 70, 260, 44, "ok"), wn: X(190, 60, ["ventana 0 a 10", "window 0 to 10"], "ok"), ...more });
   D["grace"] = [3,
     ["Una ventana junta lo que pasó entre 0 y 10. Los registros traen su hora, y a veces llegan desordenados.", "A window gathers what happened between 0 and 10. Records bring their own time, and sometimes they arrive out of order.", axis(7, { r0: R(110, 79, "3", "", 34), r1: R(225, 79, "7", "", 34) })],
     ["Ya pasó uno de las 11, y recién ahora llega el de las 9.", "One from 11 already went by, and only now the one from 9 arrives.", axis(11, { r2: R(290, 20, "9", "hot", 34) })],
     ["Si la puerta se cerrara justo en el 10, quedaría afuera. ¿Qué le agregarías a la ventana?", "If the door closed exactly at 10, it would be left out. What would you add to the window?", Q("?", "hot", 200)],
-    ["Un rato más, medido en el tiempo del flujo: la gracia. Con 5, cierra cuando el flujo llega a 15.", "A little longer, measured in stream time: the grace period. With 5, it closes when the stream gets to 15.", { g: L(322, 70, 128, 44, "gold"), gn: X(386, 97, ["gracia: 5", "grace: 5"], "gold"), r2: R(270, 79, "9", "ok", 34), q: null }],
+    ["Un rato más, medido en el stream time: el grace period. Con 5, cierra cuando el flujo llega a 15.", "A little longer, measured in stream time: the grace period. With 5, it closes when the stream gets to 15.", { g: L(322, 70, 128, 44, "gold"), gn: X(386, 97, ["grace period: 5", "grace: 5"], "gold"), r2: R(270, 79, "9", "ok", 34), q: null }],
     ["Uno de las 8 que llegue cuando el flujo va por 16 ya no entra.", "One from 8 that arrives when the stream is at 16 does not get in.", axis(16, { r3: R(500, 20, "8", "bad", 34) })],
   ];
   D["suppress"] = [2,
     ["Una cuenta por ventana avisa cada vez que cambia: 1, 2, 3, 4. A quien lee solo le sirve el resultado final.", "A count per window reports each time it changes: 1, 2, 3, 4. The reader only needs the final result.", tray("r", 60, ["1", "2", "3", "4"], { w: 70 })],
     ["Para mandar uno solo hay que saber que ya no va a cambiar. ¿En qué momento se sabe?", "To send only one you have to know it will not change any more. At what moment do you know?", Q("?")],
-    ["Cuando la ventana cierra, con su gracia. suppress() guarda los avisos hasta entonces.", "When the window closes, grace included. suppress() holds the reports back until then.", { r0: R(70, 70, "1", "off", 70), r1: R(145, 70, "2", "off", 70), r2: R(220, 70, "3", "off", 70), r3: R(295, 70, "4", "ok", 70), ...Q("suppress(untilWindowCloses(…))", "ok") }],
+    ["Cuando la ventana cierra, con su grace period. suppress() guarda los avisos hasta entonces.", "When the window closes, grace included. suppress() holds the reports back until then.", { r0: R(70, 70, "1", "off", 70), r1: R(145, 70, "2", "off", 70), r2: R(220, 70, "3", "off", 70), r3: R(295, 70, "4", "ok", 70), ...Q("suppress(untilWindowCloses(…))", "ok") }],
   ];
   D["which-time"] = [2,
     ["Una venta pasa a las 9:58. El teléfono está sin señal, y el registro llega a las 10:20.", "A sale happens at 9:58. The phone has no signal, and the record arrives at 10:20.", chain([["pasa", "happens", "", "9:58"], ["viaja", "travels", "dim"], ["llega", "arrives", "", "10:20"]])],
@@ -87,14 +87,14 @@
     ["La hora que trae el registro: 9:58, y va con las de las 9. Se puede cambiar con un TimestampExtractor.", "The time the record brings: 9:58, and it goes with those of 9. A TimestampExtractor can change it.", { ...chain([["pasa", "happens", "ok", "9:58"], ["viaja", "travels", "dim"], ["llega", "arrives", "", "10:20"]]), ...Q(["ventana de las 9", "window of 9"], "ok") }],
   ];
   D["stream-time"] = [2,
-    ["Hay un reloj que no funciona solo: avanza con la hora de cada registro que llega.", "There is a clock that does not run by itself: it moves with the time of each record that arrives.", { ...tray("r", 60, ["10:00", "10:01", "10:03||hot"], { w: 80 }), c: B(420, 130, 180, 50, ["tiempo del flujo", "stream time"], "hot", "10:03") }],
-    ["Es de noche y no llega nada. En la pared ya son las 10:30. ¿Qué hora marca el otro?", "It is night and nothing arrives. On the wall it is 10:30 already. What time does the other one show?", { p: B(40, 130, 180, 50, ["reloj de pared", "wall clock"], "", "10:30"), c: B(420, 130, 180, 50, ["tiempo del flujo", "stream time"], "hot", "?") }],
-    ["10:03, quieto. Lo que dependa de él no se dispara. Para eso está WALL_CLOCK_TIME.", "10:03, still. Whatever depends on it does not fire. That is what WALL_CLOCK_TIME is for.", { c: B(420, 130, 180, 50, ["tiempo del flujo", "stream time"], "bad", ["10:03, parado", "10:03, stopped"]), p: B(40, 130, 180, 50, ["reloj de pared", "wall clock"], "ok", "WALL_CLOCK_TIME") }],
+    ["Hay un reloj que no funciona solo: avanza con la hora de cada registro que llega.", "There is a clock that does not run by itself: it moves with the time of each record that arrives.", { ...tray("r", 60, ["10:00", "10:01", "10:03||hot"], { w: 80 }), c: B(420, 130, 180, 50, ["stream time", "stream time"], "hot", "10:03") }],
+    ["Es de noche y no llega nada. En la pared ya son las 10:30. ¿Qué hora marca el otro?", "It is night and nothing arrives. On the wall it is 10:30 already. What time does the other one show?", { p: B(40, 130, 180, 50, ["reloj de pared", "wall clock"], "", "10:30"), c: B(420, 130, 180, 50, ["stream time", "stream time"], "hot", "?") }],
+    ["10:03, quieto. Lo que dependa de él no se dispara. Para eso está WALL_CLOCK_TIME.", "10:03, still. Whatever depends on it does not fire. That is what WALL_CLOCK_TIME is for.", { c: B(420, 130, 180, 50, ["stream time", "stream time"], "bad", ["10:03, parado", "10:03, stopped"]), p: B(40, 130, 180, 50, ["reloj de pared", "wall clock"], "ok", "WALL_CLOCK_TIME") }],
   ];
 
   // Running it
   D["eos-v2"] = [2,
-    ["Leer, cambiar el estado, escribir. Si se cae en el medio, por defecto repite: al menos una vez.", "Read, change the state, write. If it crashes in the middle, by default it repeats: at least once.", chain([["leer", "read"], ["estado", "state"], ["escribir", "write"]])],
+    ["Leer, cambiar el estado, escribir. Si se cae en el medio, por defecto repite: at-least-once.", "Read, change the state, write. If it crashes in the middle, by default it repeats: at least once.", chain([["leer", "read"], ["estado", "state"], ["escribir", "write"]])],
     ["Se pueden meter las tres en una transacción sin escribir código. El ajuste habla de la garantía de procesamiento. ¿Cómo se llamaría?", "The three can go in one transaction with no code to write. The setting is about the guarantee of processing. What would its name be?", { l: L(8, 66, 624, 82, "hot"), ...Q("?") }],
     ["processing.guarantee, y el valor es exactly_once_v2.", "processing.guarantee, and the value is exactly_once_v2.", { l: L(8, 66, 624, 82, "ok"), ...Q("processing.guarantee = exactly_once_v2", "ok") }],
   ];
@@ -127,8 +127,8 @@
     ["at_least_once.", "at_least_once."]);
   D["c-commit"] = card(chain([["procesar", "process"], ["anotar", "note it", "gold", ["¿cada cuánto?", "how often?"]], ["procesar", "process"]], { y: 22, h: 48 }), ["100 ms", "1 s", "30 s", "5 min"], 2,
     ["Cada cuánto confirma Kafka Streams lo que avanzó.", "How often Kafka Streams commits its progress."],
-    ["Si se puede repetir, no hay apuro. Con exactamente una vez, en cambio, los lectores esperan cada confirmación, y el valor baja muchísimo.", "If repeating is allowed, there is no hurry. With exactly once, readers wait for each commit instead, and the value drops a lot."],
-    ["30000 ms. Con exactamente una vez, 100 ms.", "30000 ms. With exactly once, 100 ms."]);
+    ["Si se puede repetir, no hay apuro. Con exactly-once, en cambio, los lectores esperan cada confirmación, y el valor baja muchísimo.", "If repeating is allowed, there is no hurry. With exactly once, readers wait for each commit instead, and the value drops a lot."],
+    ["30000 ms. Con exactly-once, 100 ms.", "30000 ms. With exactly once, 100 ms."]);
   D["c-threads"] = [2,
     ["Cuántos hilos trabajan en una instancia. Las tareas se reparten entre ellos.", "How many threads work in one instance. The tasks are shared among them.", D["tasks-count"][1][2]],
     ["El valor por defecto no supone nada sobre tu máquina: es lo mínimo para que ande.", "The default assumes nothing about your machine: it is the least that makes it run.", Q("num.stream.threads = ?")],
@@ -156,9 +156,9 @@
     ["kafka-streams-test-utils. MockProducer y MockConsumer, en cambio, vienen en kafka-clients.", "kafka-streams-test-utils. MockProducer and MockConsumer, instead, come in kafka-clients.", Q("kafka-streams-test-utils", "ok")],
   ];
   D["wall-clock"] = [2,
-    ["El driver tiene dos relojes. Uno avanza con la hora de los registros que metés.", "The driver has two clocks. One moves with the time of the records you feed.", opts([["tiempo del flujo", "stream time", "ok", ["lo mueven los registros", "moved by records"]], ["reloj de pared", "wall clock", "hot", "?"]], -1, 80, 56)],
+    ["El driver tiene dos relojes. Uno avanza con la hora de los registros que metés.", "The driver has two clocks. One moves with the time of the records you feed.", opts([["stream time", "stream time", "ok", ["lo mueven los registros", "moved by records"]], ["reloj de pared", "wall clock", "hot", "?"]], -1, 80, 56)],
     ["El otro es un reloj de juguete: no mira la hora de verdad, así que dormir el test no lo mueve. ¿Quién lo adelanta?", "The other is a toy clock: it does not look at the real time, so sleeping in the test does not move it. Who winds it on?", Q("?")],
-    ["El test, a mano: advanceWallClockTime().", "The test, by hand: advanceWallClockTime().", { ...opts([["tiempo del flujo", "stream time", "", ["lo mueven los registros", "moved by records"]], ["reloj de pared", "wall clock", "", ["lo mueve el test", "moved by the test"]]], 1, 80, 56), ...Q("advanceWallClockTime()", "ok") }],
+    ["El test, a mano: advanceWallClockTime().", "The test, by hand: advanceWallClockTime().", { ...opts([["stream time", "stream time", "", ["lo mueven los registros", "moved by records"]], ["reloj de pared", "wall clock", "", ["lo mueve el test", "moved by the test"]]], 1, 80, 56), ...Q("advanceWallClockTime()", "ok") }],
   ];
   D["mock-producer"] = [2,
     ["Tu código recibe un productor y le manda registros. En el test no hay broker, y querés saber qué mandó.", "Your code is given a producer and sends records to it. In the test there is no broker, and you want to know what it sent.", chain([["tu código", "your code"], ["productor", "producer", "gold", "?"], ["broker", "broker", "off"]])],
@@ -176,9 +176,9 @@
     ["No: hace falta uno de verdad. Testcontainers levanta un broker en un contenedor, y lo tira al terminar.", "No: you need a real one. Testcontainers starts a broker in a container, and throws it away at the end.", { ...chain([[...TEST], ["Testcontainers", "Testcontainers", "ok", ["un broker real", "a real broker"]]]), q: null }],
   ];
   D["mock-registry"] = [2,
-    ["El serializador necesita un registro de esquemas, y le das su dirección: http://registry:8081.", "The serializer needs a schema registry, and you give it the address: http://registry:8081.", chain([["serializador", "serializer"], ["registro", "registry", "dim", "http://…"]])],
+    ["El serializer necesita un schema registry, y le das su dirección: http://registry:8081.", "The serializer needs a schema registry, and you give it the address: http://registry:8081.", chain([["serializer", "serializer"], ["registro", "registry", "dim", "http://…"]])],
     ["En un test no querés levantar otro servicio. ¿Y si la dirección misma dijera que es de mentira?", "In a test you do not want to start another service. What if the address itself said it is make-believe?", Q("schema.registry.url = ?://test")],
-    ["mock://: los serializadores usan un registro en memoria, compartido por los que ponen el mismo nombre.", "mock://: the serializers use a registry in memory, shared by those that give the same name.", { ...chain([["serializador", "serializer"], ["registro", "registry", "ok", ["en memoria", "in memory"]]]), ...Q("schema.registry.url = mock://test", "ok") }],
+    ["mock://: los serializers usan un registro en memoria, compartido por los que ponen el mismo nombre.", "mock://: the serializers use a registry in memory, shared by those that give the same name.", { ...chain([["serializer", "serializer"], ["registro", "registry", "ok", ["en memoria", "in memory"]]]), ...Q("schema.registry.url = mock://test", "ok") }],
   ];
   D["mock-context"] = [2,
     ["Un procesador trabaja con lo que le da su contexto: ahí manda lo que produce y ahí programa sus alarmas.", "A processor works with what its context gives it: there it forwards what it produces and there it schedules its alarms.", chain([["registro", "record"], ["procesador", "processor", "hot"], ["contexto", "context", "gold", "forward() · schedule()"]])],
@@ -196,14 +196,14 @@
     ["El MockProducer: transactionCommitted(). Dice que lo llamaste, no que Kafka lo haya hecho atómico.", "MockProducer: transactionCommitted(). It says that you called it, not that Kafka made it atomic.", { ...chain([["begin", "begin", "ok"], ["send()", "send()", "ok"], ["commit", "commit", "ok"]]), ...Q("transactionCommitted() = true", "ok") }],
   ];
   D["compat-build"] = [2,
-    ["Un esquema nuevo rompe a quien lee. Se puede descubrir en producción, o antes.", "A new schema breaks whoever reads. You can find out in production, or before.", chain([["cambio", "change", "gold"], ["build", "build"], ["producción", "production"]])],
-    ["El registro ya tiene las versiones anteriores y sabe la regla. ¿En qué paso le preguntarías?", "The registry already has the earlier versions and knows the rule. At which step would you ask it?", { g: B(230, 150, 180, 44, ["registro de esquemas", "schema registry"], "hot"), y: A(320, 146, 320, 139, "hot") }],
+    ["Un schema nuevo rompe a quien lee. Se puede descubrir en producción, o antes.", "A new schema breaks whoever reads. You can find out in production, or before.", chain([["cambio", "change", "gold"], ["build", "build"], ["producción", "production"]])],
+    ["El registro ya tiene las versiones anteriores y sabe la regla. ¿En qué paso le preguntarías?", "The registry already has the earlier versions and knows the rule. At which step would you ask it?", { g: B(230, 150, 180, 44, ["schema registry", "schema registry"], "hot"), y: A(320, 146, 320, 139, "hot") }],
     ["En el build: se le consulta la compatibilidad, por ejemplo con el plugin de Maven. Si no pasa, no se despliega.", "In the build: you ask it about compatibility, for example with the Maven plugin. If it does not pass, it is not deployed.", { ...chain([["cambio", "change", "gold"], ["build", "build", "ok", ["¿es compatible?", "is it compatible?"]], ["producción", "production", "ok"]]) }],
   ];
   D["unit-or-not"] = [2,
     ["Un test rápido corre en memoria. Le alcanza cuando lo que se prueba es tuyo: recibe algo y devuelve algo.", "A fast test runs in memory. That is enough when what you test is yours: it takes something and returns something.", opts([["código tuyo", "your code", "", ["en memoria", "in memory"]], ["comportamiento del broker", "behavior of the broker", "", ["un broker de verdad", "a real broker"]]], -1, 80, 56)],
     ["Con cada opción, preguntate quién la hace: ¿tu código, o Kafka?", "With each option, ask who does it: your code, or Kafka?", Q("?")],
-    ["La lógica de una topología y un particionador propio son tuyos. Un rebalanceo y la replicación son de Kafka.", "The logic of a topology and a custom partitioner are yours. A rebalance and replication are Kafka's.", { ...opts([["topología · particionador", "topology · partitioner", "ok", ["en memoria", "in memory"]], ["rebalanceo · replicación", "rebalance · replication", "gold", ["un broker de verdad", "a real broker"]]], -1, 80, 56), q: null }],
+    ["La lógica de una topología y un partitioner propio son tuyos. Un rebalance y la replicación son de Kafka.", "The logic of a topology and a custom partitioner are yours. A rebalance and replication are Kafka's.", { ...opts([["topología · partitioner", "topology · partitioner", "ok", ["en memoria", "in memory"]], ["rebalance · replicación", "rebalance · replication", "gold", ["un broker de verdad", "a real broker"]]], -1, 80, 56), q: null }],
   ];
 
   Object.assign(window.CARD_ANIM, { "processing.guarantee": "c-guarantee", "commit.interval.ms": "c-commit", "num.stream.threads": "c-threads", "num.standby.replicas": "standby", "statestore.cache.max.bytes": "c-cache" });

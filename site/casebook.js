@@ -10,14 +10,15 @@
   const es = l => t(ES.cases[l.slug], l);
   window.casesOf = sid => L.filter(l => DOM[l.domain] === sid).map(l => l.slug);
   window.caseTitle = slug => bySlug[slug] ? es(bySlug[slug]).title : slug;
-  window.CASE_BY_P = Object.fromEntries(L.filter(l => l.foundation).map(l => [l.foundation, l.slug]));
+  // The case of each lesson of Prumathe: its foundation lesson, and the ones that go on with the same subject.
+  window.CASE_BY_P = Object.assign(Object.fromEntries(L.filter(l => l.foundation).map(l => [l.foundation, l.slug])), { "producer-java": "producer", "errors-retries": "producer", "consumer-loop": "groups", "connect-deploy": "connect", "streams-state": "streams", "streams-internals": "streams", testing: "tests" });
 
   // Forms A and B: from the row "case | question | four options | explanation" to the format of the question bank.
   // Single choice: the first option is the right one. TWO: the first two. MATCH and ORDER: the four entries go in the order of the key.
   function form(raw, esx, id) {
     return raw.trim().split("\n").map((line, i) => {
       const f = line.split("|"), p = f[1], l = bySlug[f[0]];
-      const q = { id: "F" + id + (i + 1), s: DOM[l.domain], c: f[0], p: l.foundation || "", q: p, o: f.slice(2, 6), e: esx[i], x: f[6], v: window.FORM_ANIM[id][i] };
+      const q = { id: "F" + id + (i + 1), s: DOM[l.domain], c: f[0], p: window.PRU_AT.forms[id][i], q: p, o: f.slice(2, 6), e: esx[i], x: f[6], v: window.FORM_ANIM[id][i] };
       if (p.startsWith("MATCH ")) { q.t = "x"; q.q = "Match " + p.slice(6); q.lab = p.slice(p.lastIndexOf(":") + 1).replace(/\.$/, "").split("/").map(s => s.trim()); }
       else if (p.startsWith("ORDER ")) { q.t = "o"; q.q = "Order " + p.slice(6); }
       else if (/\bTWO\b/.test(p)) { q.t = "m"; q.a = [0, 1]; }
@@ -27,7 +28,7 @@
   }
   window.FORMS = { A: form(window.EXAM_A, ES.examA, "A"), B: form(window.EXAM_B, ES.examB, "B") };
 
-  const MODEL = { keys: "claves", replicas: "acks", groups: "grupo", commits: "frontera", transactions: "entrega", schemas: "esquemas", windows: "ventanas", cdc: "connect", metrics: "lag" };
+  const MODEL = { keys: "claves", replicas: "acks", groups: "grupo", commits: "frontera", transactions: "entrega", schemas: "schemas", windows: "ventanas", cdc: "connect", metrics: "lag" };
   const ROUTE = [
     ["Modelá el log.", "Model the log.", "Casos 1 a 4. Dibujá adónde va una butaca, quién es dueño de su orden y cuándo puede desaparecer su historia.", "Work through cases 1 to 4. Draw where a seat goes, who owns its order and when its history can disappear."],
     ["Construí el cliente.", "Build the client.", "Casos 5 a 10. Corré las pruebas del recibo transaccional y de Avro. Explicá de memoria la frontera de caída.", "Cases 5 to 10. Run the transactional receipt and Avro tests. Explain the crash boundary from memory."],
@@ -35,7 +36,7 @@
     ["Probalo y operalo.", "Prove and operate it.", "Casos 15 a 17. Diagnosticá los tres síntomas de la noche de estreno antes de abrir la resolución.", "Cases 15 to 17. Diagnose the three opening-night symptoms before opening the debrief."]];
 
   window.CASEBOOK = api => {
-    const { V, st, save, go, toast, sname, SEC, train, pru, pc, day } = api;
+    const { V, st, save, go, toast, sname, SEC, train, pru, pc, day, explained } = api;
     const S = () => { const s = st(); s.cs = s.cs || {}; s.inv = s.inv || {}; return s; };
     const isClosed = l => !!(S().cs[l.slug] || {}).d;
     const ext = (url, txt) => el("a", { href: url, target: "_blank", rel: "noopener" }, txt);
@@ -46,12 +47,13 @@
     const moving = (sum, id) => el("details", { class: "what", ontoggle: e => { const d = e.currentTarget; if (d.open && !d.querySelector(".anim")) d.append(window.animPlayer(id, { full: true }).node); } }, el("summary", {}, sum));
 
     // Quick check: three options and feedback at once. The question stays in English, the explanation follows the language.
-    const quick = (items, esx) => el("div", {}, items.map((q, i) => {
+    const quick = (items, esx, at) => el("div", {}, items.map((q, i) => {
       const fb = el("p", { class: "fine", "aria-live": "polite" }), opts = el("div", { class: "opts" });
       q.options.forEach((o, k) => opts.append(el("button", { class: "opt", onclick: e => {
         [...opts.children].forEach((b, j) => { b.disabled = true; if (j === q.correct) b.classList.add("right"); });
         if (k !== q.correct) e.currentTarget.classList.add("wrong");
         fb.textContent = (k === q.correct ? t("Correcto. ", "Correct. ") : t("No. ", "No. ")) + t(esx[i], q.explanation);
+        fb.after(el("p", { class: "refs" }, explained(at[i])));
       } }, el("span", { class: "key" }, String.fromCharCode(97 + k)), el("span", { class: "otxt" }, o))));
       return el("div", { class: "qk" }, el("p", { class: "qq" }, q.question), opts, fb);
     }));
@@ -93,14 +95,14 @@
           panel(el("h3", {}, t("Leé la evidencia", "Read the evidence")), el("pre", { class: "trace" }, l.trace),
             el("h3", {}, t("Cambiá una condición", "Change one condition")), el("p", { class: "fine" }, t("Antes de abrir cada una, decí qué va a pasar.", "Before opening each one, say what will happen.")),
             e.choices.map(c => details("what", c[0], el("p", {}, c[1])))),
-          lab ? panel(el("span", { class: "tag" }, t("Modelo", "Model")), el("h3", {}, lab.title()), el("p", { class: "reto" }, lab.reto()), box) : null,
+          lab ? panel(el("span", { class: "tag" }, t("Modelo", "Model")), el("h3", {}, lab.title()), el("p", { class: "reto" }, lab.reto()), box, el("p", { class: "refs" }, explained(window.PRU_AT.models[lab.id]))) : null,
           kit ? panel(el("span", { class: "tag" }, t("Laboratorio local", "Local laboratory")), el("h3", {}, t("Probá el mecanismo", "Test the mechanism")), kitBlock(kit, true)) : null,
           note ? panel(el("span", { class: "tag" }, t("Nota de campo", "Field note")), noteBlock(note)) : null,
-          panel(el("h3", {}, t("Desafío", "Challenge")), el("p", { class: "reto" }, e.challenge), details("what", t("Ver la decisión resuelta", "Read the worked decision"), el("p", {}, e.finding)),
+          panel(el("h3", {}, t("Desafío", "Challenge")), el("p", { class: "reto" }, e.challenge), details("what", t("Ver la decisión resuelta", "Read the worked decision"), el("p", {}, e.finding), el("p", { class: "refs" }, explained(window.PRU_AT.cases[slug]))),
             window.CASE_ANIM[slug].map((id, i) => moving(t("Verlo en movimiento, ", "See it move, ") + (i + 1) + t(" de ", " of ") + window.CASE_ANIM[slug].length, id))),
-          quiz[0] ? panel(el("h3", {}, t("Comprobá tu razonamiento", "Check your reasoning")), quick(quiz[0], quiz[1])) : null,
+          quiz[0] ? panel(el("h3", {}, t("Comprobá tu razonamiento", "Check your reasoning")), quick(quiz[0], quiz[1], l.foundation ? window.PRU_AT.recall[l.foundation].map(n => l.foundation + "/" + n) : window.PRU_AT.extra)) : null,
           panel(el("h3", {}, t("Referencias primarias", "Primary references")), srcs(l.refs),
-            l.foundation ? el("p", { class: "refs" }, ext(pru(l.foundation), t("Lección de base en Prumathe: ", "Foundation lesson on Prumathe: ") + l.foundation)) : null),
+            l.foundation ? el("p", { class: "refs" }, ext(pru(l.foundation), t("Lección de base en Prumathe: ", "Foundation lesson on Prumathe: ") + t(window.PRU_LESSONS[l.foundation][0][0], window.PRU_LESSONS[l.foundation][0][1]))) : null),
           el("div", { class: "row" },
             el("button", { class: "btn", onclick: () => { const s = S(), first = !s.cs[slug]; if (isClosed(l)) delete s.cs[slug].d; else { s.cs[slug] = Object.assign(s.cs[slug] || {}, { d: day() }); if (first) { api.addXp(40); toast(t("Caso cerrado: +40 XP", "Case closed: +40 XP")); } } save(); draw(); } },
               isClosed(l) ? t("Reabrir el caso", "Reopen the case") : t("Marcar caso cerrado", "Mark case closed")),
@@ -122,7 +124,7 @@
               e.evidence.map(ev => details("what", ev[0], el("p", {}, ev[1]))),
               el("div", { class: "opts" }, e.decisions.map((d, j) => el("button", { class: "opt" + (k === j ? (j === inv.answer ? " right" : " wrong") : ""), onclick: () => { pickd[i] = j; if (j === inv.answer && !s.inv[i]) { s.inv[i] = day(); api.addXp(50); save(); } draw(); } },
                 el("span", { class: "key" }, String.fromCharCode(97 + j)), el("span", { class: "otxt" }, d[0])))),
-              k != null ? el("div", { class: "verdict " + (k === inv.answer ? "ok" : "bad"), "aria-live": "polite" }, el("b", {}, k === inv.answer ? t("Esa es la recuperación.", "That is the recovery.") : t("Todavía no.", "Not yet.")), el("span", {}, e.decisions[k][1])) : null); }),
+              k != null ? el("div", { class: "verdict " + (k === inv.answer ? "ok" : "bad"), "aria-live": "polite" }, el("b", {}, k === inv.answer ? t("Esa es la recuperación.", "That is the recovery.") : t("Todavía no.", "Not yet.")), el("span", {}, e.decisions[k][1]), el("p", { class: "refs" }, explained(window.PRU_AT.incidents[i]))) : null); }),
           all ? el("div", { class: "verdict ok" }, el("b", {}, t("Incidente resuelto", "Incident resolved")), el("span", {}, t("Se concilió un ID de evento, se recuperó un reembolso que no se podía decodificar y se verificó con una venta nueva el total restaurado de una sala.", "One event ID was reconciled, one undecodable refund was recovered, and a restored venue total was verified with a new sale."))) : null,
           el("div", { class: "row" }, el("button", { class: "btn ghost", onclick: () => go("casos") }, t("Todos los casos", "All cases")), el("button", { class: "btn ghost", onclick: () => go("simulacro") }, t("Ir a la sala de examen", "Enter the exam room")))));
       };
@@ -138,7 +140,7 @@
         el("p", {}, t("Abrí una terminal en la carpeta labs del kit. Usá Docker con Compose v2 y contenedores Linux para los ejercicios con broker. La primera corrida baja la imagen de Apache Kafka 4.1.2. El ejercicio de réplicas necesita además Node.js 20 o posterior. Los ejercicios de Java necesitan JDK 17 o posterior y Maven 3.9. La primera corrida baja de internet las dependencias de Maven.",
           "Extract the ZIP and open a terminal in its labs folder. Use Docker with Compose v2 and Linux containers for the broker drills. The first run downloads the Apache Kafka 4.1.2 image. The replica drill also needs Node.js 20 or later. Java exercises need JDK 17 or later and Maven 3.9. Internet access supplies Maven dependencies on the first run.")),
         el("pre", { class: "trace" }, "docker compose up -d --wait broker"),
-        el("p", {}, t("El broker escucha en el puerto 18119 de loopback. El seguidor opcional usa el 18120. Los ejercicios de grupo, tópico y conector usan tópicos únicos. El ejercicio de réplicas interrumpe por un rato a su propio seguidor: corrélo solo.",
+        el("p", {}, t("El broker escucha en el puerto 18119 de loopback. El follower opcional usa el 18120. Los ejercicios de grupo, tópico y connector usan tópicos únicos. El ejercicio de réplicas interrumpe por un rato a su propio follower: corrélo solo.",
           "The broker listens on loopback port 18119. The optional follower uses 18120. The group, topic and connector experiments use unique topics. The replica exercise temporarily interrupts its own follower; run that exercise on its own.")),
         el("p", {}, t("Los ejercicios de Streams, Avro y conciliación corren con el broker apagado. La prueba de transacciones en Java necesita el broker andando. Cada ejercicio de shell que sale bien imprime PASS. Maven informa las aserciones bajo Tests run.",
           "The Streams, Avro and reconciliation exercises can run with the broker stopped. The Java transaction test needs the broker running. Each successful shell drill prints PASS. Maven reports the assertions under Tests run."))),
@@ -156,7 +158,7 @@
         el("h3", {}, t("Lista de objetivos", "Objective checklist")),
         el("ul", {}, window.WORKBOOK.objectives.map((o, i) => el("li", {}, t(ES.objectives[i], o[0]) + " · ", o.slice(1).map((sl, j) => [j ? " / " : "", el("a", { href: "#caso-" + sl }, window.caseTitle(sl))])))),
         el("h3", {}, t("Mantené claro el límite del examen", "Keep the exam boundary clear")),
-        el("p", {}, t("El temario pone el acento en el despliegue de aplicaciones, la seguridad del cliente y el comportamiento genérico de Connect. Deja afuera la administración y el aprovisionamiento del cluster, los conectores y extensiones específicos, las redes y componentes de Confluent como ksqlDB, RBAC y CFK. El conector de archivos del lab muestra la mecánica de una fuente. La base del lab y de los casos es Kafka 4.1.2; las preguntas de Entrenar y las fichas se verificaron contra la documentación de Kafka 4.3.1. El temario de Confluent no ata el examen a una versión.",
+        el("p", {}, t("El temario pone el acento en el despliegue de aplicaciones, la seguridad del cliente y el comportamiento genérico de Connect. Deja afuera la administración y el aprovisionamiento del cluster, los connectors y extensiones específicos, las redes y componentes de Confluent como ksqlDB, RBAC y CFK. El connector de archivos del lab muestra la mecánica de un source. La base del lab y de los casos es Kafka 4.1.2; las preguntas de Entrenar y las fichas se verificaron contra la documentación de Kafka 4.3.1. El temario de Confluent no ata el examen a una versión.",
           "The outline emphasizes application deployment, client security and generic Connect behavior. It excludes cluster administration and provisioning, specific connectors and extensions, networking, and Confluent components such as ksqlDB, RBAC and CFK. The lab's file connector demonstrates source mechanics. Kafka 4.1.2 is the baseline of the lab and the cases; the Train questions and the flashcards were checked against the Kafka 4.3.1 documentation. Confluent's outline does not pin the exam to a release.")),
         details("what", t("Lectura opcional: ksqlDB y RBAC", "Optional reading: ksqlDB and RBAC"),
           el("p", {}, t("Un stream de ksqlDB representa una secuencia de eventos. Una tabla representa estado que cambia por clave. Una consulta push produce cambios continuos, muchas veces con EMIT CHANGES. Una consulta pull pide el estado materializado actual. Para un tablero de butacas, usá push mientras alguien mira y pull cuando un empleado abre el detalle de una butaca.",

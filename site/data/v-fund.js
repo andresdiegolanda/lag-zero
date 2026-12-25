@@ -62,17 +62,17 @@
     ["Leer sigue funcionando. El mínimo solo frena las escrituras con acks=all.", "Reading still works. The minimum only stops writes with acks=all.", { r: X(320, 165, ["escribir: no · leer: sí", "writing: no · reading: yes"], "big") }],
   ];
   // F7
-  const pair = (lead, foll) => ({ p: B(15, 84, 105, 50, PROD), lb: B(215, 20, 110, 46, ["líder", "leader"], lead), fb: B(215, 150, 110, 46, ["seguidor", "follower"], foll), ll: L(345, 20, 280, 46), fl: L(345, 150, 280, 46) });
+  const pair = (lead, foll) => ({ p: B(15, 84, 105, 50, PROD), lb: B(215, 20, 110, 46, ["líder", "leader"], lead), fb: B(215, 150, 110, 46, ["follower", "follower"], foll), ll: L(345, 20, 280, 46), fl: L(345, 150, 280, 46) });
   D["acks-one"] = [3,
     ["El productor manda un registro al líder, que lo escribe en su log.", "The producer sends a record to the leader, which writes it to its log.", { ...pair("", ""), ...row("a", 355, 30, ["0", "1"]), ...row("b", 355, 160, ["0", "1"]), n: R(437, 30, "2", "hot"), x: A(125, 95, 208, 50) }],
     ["Con acks=1 el líder contesta en ese momento. El productor ya tiene su confirmación.", "With acks=1 the leader answers right then. The producer already has its acknowledgment.", { x: A(208, 58, 125, 103, "ok"), ok: X(160, 45, "ack", "ok") }],
-    ["El seguidor todavía no pidió ese registro. ¿Qué tendría que pasar justo ahora para que se pierda?", "The follower has not asked for that record yet. What would have to happen right now for it to be lost?", { q: X(455, 184, "?", "big hot") }],
+    ["El follower todavía no pidió ese registro. ¿Qué tendría que pasar justo ahora para que se pierda?", "The follower has not asked for that record yet. What would have to happen right now for it to be lost?", { q: X(455, 184, "?", "big hot") }],
     ["Que se caiga el líder. El registro confirmado estaba solo ahí.", "The leader has to fail. The acknowledged record was only there.", { lb: B(215, 20, 110, 46, ["líder", "leader"], "off", ["caído", "down"]), n: R(437, 30, "2", "bad"), x: null, ok: null }],
-    ["El seguidor pasa a ser el líder, y nunca lo tuvo. Se perdió algo que el productor daba por guardado.", "The follower becomes the leader, and it never had it. Something the producer took for stored is lost.", { fb: B(215, 150, 110, 46, ["líder nuevo", "new leader"], "ok"), q: null }],
+    ["El follower pasa a ser el líder, y nunca lo tuvo. Se perdió algo que el productor daba por guardado.", "The follower becomes the leader, and it never had it. Something the producer took for stored is lost.", { fb: B(215, 150, 110, 46, ["líder nuevo", "new leader"], "ok"), q: null }],
   ];
   // F8, F9 and F10 share the drawing of three copies.
   const copies = (n, extra = {}) => {
-    const out = {}; ["A", "B", "C"].forEach((c, k) => { const y = 14 + k * 70; Object.assign(out, { ["b" + c]: B(15, y, 150, 46, (k ? ["seguidor ", "follower "] : ["líder ", "leader "]).map(s => s + c), (extra[c] || "")), ["w" + c]: L(180, y, 300, 46) }); for (let i = 0; i < 6; i++) out[c + i] = i < n[k] ? R(190 + i * 41, y + 10, i, extra["r" + c] || "") : null; }); return out;
+    const out = {}; ["A", "B", "C"].forEach((c, k) => { const y = 14 + k * 70; Object.assign(out, { ["b" + c]: B(15, y, 150, 46, (k ? ["follower ", "follower "] : ["líder ", "leader "]).map(s => s + c), (extra[c] || "")), ["w" + c]: L(180, y, 300, 46) }); for (let i = 0; i < 6; i++) out[c + i] = i < n[k] ? R(190 + i * 41, y + 10, i, extra["r" + c] || "") : null; }); return out;
   };
   D["in-sync"] = [3,
     ["Tres copias de una partición. El líder tiene seis registros, y los otros dos le van pidiendo.", "Three copies of a partition. The leader has six records, and the other two keep asking it for them.", copies([6, 5, 5])],
@@ -129,10 +129,10 @@
   // F14
   const segs = (c1, c2, c3) => ({ s1: L(20, 60, 190, 46, c1), s2: L(225, 60, 190, 46, c2), s3: L(430, 60, 190, 46, c3), ...row("a", 30, 70, ["5h", "5h", "4h"], "", 52), ...row("b", 235, 70, ["4h", "4h", "4h"], "", 52), ...row("d", 440, 70, ["3h", "1h"], "", 52) });
   D["segments"] = [3,
-    ["Un log está hecho de tramos, los segmentos. Solo en el último se escribe: es el activo.", "A log is made of stretches, the segments. Only the last one is written to: it is the active one.", { ...segs("", "", "hot"), n3: X(525, 48, ["activo", "active"], "hot"), n1: X(115, 48, ["cerrado", "closed"], "dim"), n2: X(320, 48, ["cerrado", "closed"], "dim") }],
-    ["La retención es de dos horas. La limpieza no saca registros sueltos: saca segmentos cerrados enteros.", "Retention is two hours. Cleaning does not take out single records: it takes out whole closed segments.", { s1: L(20, 60, 190, 46, "bad"), s2: L(225, 60, 190, 46, "bad") }],
+    ["Un log está hecho de tramos, los segments. Solo en el último se escribe: es el activo.", "A log is made of stretches, the segments. Only the last one is written to: it is the active one.", { ...segs("", "", "hot"), n3: X(525, 48, ["activo", "active"], "hot"), n1: X(115, 48, ["cerrado", "closed"], "dim"), n2: X(320, 48, ["cerrado", "closed"], "dim") }],
+    ["La retention es de dos horas. La limpieza no saca registros sueltos: saca segments cerrados enteros.", "Retention is two hours. Cleaning does not take out single records: it takes out whole closed segments.", { s1: L(20, 60, 190, 46, "bad"), s2: L(225, 60, 190, 46, "bad") }],
     ["En el activo hay un registro de hace 3 horas. ¿Lo puede sacar?", "In the active one there is a record from 3 hours ago. Can it take it out?", { s1: null, s2: null, a0: null, a1: null, a2: null, b0: null, b1: null, b2: null, n1: null, n2: null, d0: R(440, 70, "3h", "gold", 52) }],
-    ["No, mientras el segmento siga abierto. Por eso se leen registros más viejos que el límite.", "Not while the segment is still open. That is why you can read records older than the limit.", { q: X(525, 135, ["sigue ahí", "still there"], "gold") }],
+    ["No, mientras el segment siga abierto. Por eso se leen registros más viejos que el límite.", "Not while the segment is still open. That is why you can read records older than the limit.", { q: X(525, 135, ["sigue ahí", "still there"], "gold") }],
     ["Cuando se cierra y todo lo que tiene es viejo, se va entero.", "When it closes and all it holds is old, it goes as a whole.", { s3: L(430, 60, 190, 46, "bad"), n3: X(525, 48, ["cerrado", "closed"], "dim"), q: null }],
   ];
   // F15 and the card of retention.ms
@@ -171,7 +171,7 @@
     ["Un registro es un sobre que se escribe una sola vez. Después nadie lo cambia.", "A record is an envelope that is written only once. Nobody changes it afterwards.", { p: B(15, 85, 110, 50, PROD), e: L(165, 30, 190, 160), et: X(260, 50, REC, "hot") }],
     ["Más tarde lo lee la caja. Al otro día lo lee la cocina, que ni existía cuando se escribió.", "Later the till reads it. The next day the kitchen reads it, and it did not even exist when it was written.", { g1: B(480, 30, 140, 46, ["grupo caja", "group till"]), g2: B(480, 144, 140, 46, ["grupo cocina", "group kitchen"]), x1: A(475, 53, 362, 90), x2: A(475, 167, 362, 130) }],
     ["Pensá qué puede saber el sobre cuando se cierra. ¿Qué cosa de la lista solo se sabe después?", "Think what the envelope can know when it is closed. Which thing on the list is only known later?", { q: X(260, 120, "?", "big hot") }],
-    ["Clave, valor, cabeceras y hora van adentro. El grupo no: es de quien lee, y cada grupo lleva su propia cuenta.", "Key, value, headers and time go inside. The group does not: it belongs to the reader, and each group keeps its own count.", { q: null, f0: R(180, 62, ["clave", "key"], "ok", 160), f1: R(180, 92, ["valor", "value"], "ok", 160), f2: R(180, 122, ["cabeceras", "headers"], "ok", 160), f3: R(180, 152, "timestamp", "ok", 160), g1: B(480, 30, 140, 46, ["grupo caja", "group till"], "bad"), g2: B(480, 144, 140, 46, ["grupo cocina", "group kitchen"], "bad") }],
+    ["Clave, valor, headers y hora van adentro. El grupo no: es de quien lee, y cada grupo lleva su propia cuenta.", "Key, value, headers and time go inside. The group does not: it belongs to the reader, and each group keeps its own count.", { q: null, f0: R(180, 62, ["clave", "key"], "ok", 160), f1: R(180, 92, ["valor", "value"], "ok", 160), f2: R(180, 122, ["headers", "headers"], "ok", 160), f3: R(180, 152, "timestamp", "ok", 160), g1: B(480, 30, 140, 46, ["grupo caja", "group till"], "bad"), g2: B(480, 144, 140, 46, ["grupo cocina", "group kitchen"], "bad") }],
   ];
   // F20 and the card of message.timestamp.type
   D["clocks"] = [3,
@@ -221,9 +221,9 @@
   D["pull"] = [3,
     ["Mirá a un consumidor: es él quien pide. «Dame desde el 3», y el broker le contesta.", "Look at a consumer: it is the one that asks. “Give me from 3”, and the broker answers.", { l: B(250, 85, 140, 50, ["líder", "leader"], "", ["tiene hasta el 5", "has up to 5"]), c: B(20, 85, 140, 50, ["consumidor", "consumer"], "", ["va por el 3", "is at 3"]), x: A(165, 98, 243, 98, "hot"), y: A(243, 122, 165, 122) }],
     ["Así cada uno va a su ritmo, y el broker no tiene que perseguir a nadie.", "That way each one goes at its own pace, and the broker does not have to chase anyone.", { c: B(20, 85, 140, 50, ["consumidor", "consumer"], "ok", ["va por el 6", "is at 6"]) }],
-    ["Del otro lado, un seguidor también necesita los registros del líder, y le falta desde el 4. ¿Quién empieza la conversación?", "On the other side, a follower needs the records of the leader too, and it lacks from 4 on. Who starts the conversation?", { f: B(480, 85, 140, 50, ["seguidor", "follower"], "hot", ["le falta el 4", "lacks 4"]), q: X(435, 75, "?", "big hot") }],
-    ["El seguidor, igual que un consumidor: manda un pedido de fetch desde el 4 y agrega lo que recibe.", "The follower, just like a consumer: it sends a fetch request from 4 and appends what it gets.", { q: null, z: X(435, 75, "fetch", "ok"), x2: A(475, 98, 397, 98, "ok"), y2: A(397, 122, 475, 122) }],
-    ["Con esos pedidos el líder sabe por dónde va cada copia, y con eso lleva el ISR.", "From those requests the leader knows how far each copy is, and that is how it keeps the ISR.", { f: B(480, 85, 140, 50, ["seguidor", "follower"], "ok", ["al día", "up to date"]) }],
+    ["Del otro lado, un follower también necesita los registros del líder, y le falta desde el 4. ¿Quién empieza la conversación?", "On the other side, a follower needs the records of the leader too, and it lacks from 4 on. Who starts the conversation?", { f: B(480, 85, 140, 50, ["follower", "follower"], "hot", ["le falta el 4", "lacks 4"]), q: X(435, 75, "?", "big hot") }],
+    ["El follower, igual que un consumidor: manda un pedido de fetch desde el 4 y agrega lo que recibe.", "The follower, just like a consumer: it sends a fetch request from 4 and appends what it gets.", { q: null, z: X(435, 75, "fetch", "ok"), x2: A(475, 98, 397, 98, "ok"), y2: A(397, 122, 475, 122) }],
+    ["Con esos pedidos el líder sabe por dónde va cada copia, y con eso lleva el ISR.", "From those requests the leader knows how far each copy is, and that is how it keeps the ISR.", { f: B(480, 85, 140, 50, ["follower", "follower"], "ok", ["al día", "up to date"]) }],
   ];
   // F27
   D["doors"] = [3,
@@ -242,13 +242,13 @@
     ["Nada: espera. La cantidad de particiones es el máximo que lee en paralelo; con cuatro particiones, cuatro.", "Nothing: it waits. The number of partitions is the most that can read in parallel; with four partitions, four.", { c3: B(60, 165, 150, 42, ["consumidor 4", "consumer 4"], "dim"), q: X(300, 190, ["espera", "waits"], "dim") }],
   ];
   // F29
-  const trip = { p: B(15, 84, 105, 50, PROD), lb: B(215, 20, 110, 46, ["líder", "leader"]), fb: B(215, 150, 110, 46, ["seguidores", "followers"]), ll: L(345, 20, 280, 46), fl: L(345, 150, 280, 46), ...row("a", 355, 30, ["0", "1"]), ...row("b", 355, 160, ["0", "1"]) };
+  const trip = { p: B(15, 84, 105, 50, PROD), lb: B(215, 20, 110, 46, ["líder", "leader"]), fb: B(215, 150, 110, 46, ["followers", "followers"]), ll: L(345, 20, 280, 46), fl: L(345, 150, 280, 46), ...row("a", 355, 30, ["0", "1"]), ...row("b", 355, 160, ["0", "1"]) };
   D["acks-all"] = [3,
-    ["Tres personajes: el productor, el líder y los seguidores que están al día. Ordenalos con dos preguntas.", "Three characters: the producer, the leader and the followers that are up to date. Put them in order with two questions.", trip],
-    ["Primera: los seguidores copian del líder. ¿Pueden copiar algo que el líder todavía no escribió?", "First: the followers copy from the leader. Can they copy something the leader has not written yet?", { x: A(270, 145, 270, 72, "hot"), q: X(300, 115, "?", "big hot") }],
-    ["Segunda: con acks=all, el líder promete que el lote está en todos ellos. ¿Puede contestar antes de saberlo?", "Second: with acks=all, the leader promises that all of them have the batch. Can it answer before it knows?", { x: A(208, 58, 125, 95, "hot"), q: X(150, 60, "?", "big hot") }],
-    ["1. El productor manda el lote al líder. 2. El líder lo escribe en su log.", "1. The producer sends the batch to the leader. 2. The leader appends it to its log.", { x: A(125, 95, 208, 58, "ok"), q: X(150, 60, "1", "big ok"), n: R(437, 30, "2", "ok"), z2: X(500, 48, "2", "big ok") }],
-    ["3. Los seguidores lo piden y lo agregan. 4. Ya lo tienen todos: avanza el high watermark.", "3. The followers fetch it and append it. 4. All of them have it: the high watermark advances.", { x3: A(270, 145, 270, 72, "ok"), z3: X(290, 115, "3", "big ok"), m: R(437, 160, "2", "ok"), h: L(476, 12, 4, 192, "ok"), z4: X(500, 115, "4", "big ok") }],
+    ["Tres personajes: el productor, el líder y los followers que están al día. Ordenalos con dos preguntas.", "Three characters: the producer, the leader and the followers that are up to date. Put them in order with two questions.", trip],
+    ["Primera: los followers copian del líder. ¿Pueden copiar algo que el líder todavía no escribió?", "First: the followers copy from the leader. Can they copy something the leader has not written yet?", { x: A(270, 145, 270, 72, "hot"), q: X(300, 115, "?", "big hot") }],
+    ["Segunda: con acks=all, el líder promete que el batch está en todos ellos. ¿Puede contestar antes de saberlo?", "Second: with acks=all, the leader promises that all of them have the batch. Can it answer before it knows?", { x: A(208, 58, 125, 95, "hot"), q: X(150, 60, "?", "big hot") }],
+    ["1. El productor manda el batch al líder. 2. El líder lo escribe en su log.", "1. The producer sends the batch to the leader. 2. The leader appends it to its log.", { x: A(125, 95, 208, 58, "ok"), q: X(150, 60, "1", "big ok"), n: R(437, 30, "2", "ok"), z2: X(500, 48, "2", "big ok") }],
+    ["3. Los followers lo piden y lo agregan. 4. Ya lo tienen todos: avanza el high watermark.", "3. The followers fetch it and append it. 4. All of them have it: the high watermark advances.", { x3: A(270, 145, 270, 72, "ok"), z3: X(290, 115, "3", "big ok"), m: R(437, 160, "2", "ok"), h: L(476, 12, 4, 192, "ok"), z4: X(500, 115, "4", "big ok") }],
     ["5. Recién ahí el líder le contesta al productor.", "5. Only then does the leader answer the producer.", { x: A(208, 66, 125, 103, "ok"), q: X(150, 60, "5", "big ok") }],
   ];
 
@@ -259,8 +259,8 @@
     ["Un gigabyte: 1073741824 bytes.", "One gigabyte: 1073741824 bytes.", { q: X(525, 140, "1 GiB", "big ok"), s3: L(430, 60, 190, 46, "ok") }],
   ];
   D["c-min-isr"] = [2,
-    ["Con acks=all, este número dice cuántas copias al día hacen falta para aceptar una escritura. El líder cuenta.", "With acks=all, this number says how many up to date copies it takes to accept a write. The leader counts.", { b0: B(60, 70, 150, 56, ["líder", "leader"], "ok", ["al día", "up to date"]), b1: B(245, 70, 150, 56, ["seguidor", "follower"], "ok", ["al día", "up to date"]), b2: B(430, 70, 150, 56, ["seguidor", "follower"], "ok", ["al día", "up to date"]) }],
-    ["Se caen los dos seguidores. Con el valor por defecto, el líder solo sigue aceptando. ¿Cuánto vale?", "Both followers go down. With the default, the leader alone keeps accepting. What is its value?", { b1: B(245, 70, 150, 56, ["seguidor", "follower"], "off", ["caído", "down"]), b2: B(430, 70, 150, 56, ["seguidor", "follower"], "off", ["caído", "down"]), q: X(320, 170, "?", "big hot") }],
+    ["Con acks=all, este número dice cuántas copias al día hacen falta para aceptar una escritura. El líder cuenta.", "With acks=all, this number says how many up to date copies it takes to accept a write. The leader counts.", { b0: B(60, 70, 150, 56, ["líder", "leader"], "ok", ["al día", "up to date"]), b1: B(245, 70, 150, 56, ["follower", "follower"], "ok", ["al día", "up to date"]), b2: B(430, 70, 150, 56, ["follower", "follower"], "ok", ["al día", "up to date"]) }],
+    ["Se caen los dos followers. Con el valor por defecto, el líder solo sigue aceptando. ¿Cuánto vale?", "Both followers go down. With the default, the leader alone keeps accepting. What is its value?", { b1: B(245, 70, 150, 56, ["follower", "follower"], "off", ["caído", "down"]), b2: B(430, 70, 150, 56, ["follower", "follower"], "off", ["caído", "down"]), q: X(320, 170, "?", "big hot") }],
     ["1. Por eso, con tres copias, conviene subirlo a 2.", "1. That is why, with three copies, it is better to raise it to 2.", { q: X(320, 170, "min.insync.replicas = 1", "big ok") }],
   ];
   D["c-tombstone-time"] = [2,
@@ -269,7 +269,7 @@
     ["Un día: 86400000 ms.", "One day: 86400000 ms.", { z: X(480, 165, "24 × 60 × 60 × 1000", "ok") }],
   ];
   D["c-compression"] = [2,
-    ["El productor puede mandar sus lotes comprimidos. El broker los recibe así, ya apretados.", "The producer can send its batches compressed. The broker gets them like that, already packed.", { p: B(20, 85, 130, 50, PROD), b: B(400, 60, 210, 100, "broker"), r: R(200, 97, "zip", "hot", 60), x: A(270, 110, 393, 110) }],
+    ["El productor puede mandar sus batches comprimidos. El broker los recibe así, ya apretados.", "The producer can send its batches compressed. The broker gets them like that, already packed.", { p: B(20, 85, 130, 50, PROD), b: B(400, 60, 210, 100, "broker"), r: R(200, 97, "zip", "hot", 60), x: A(270, 110, 393, 110) }],
     ["Podría abrirlos y comprimirlos de nuevo a su manera, o guardarlos como vinieron. ¿Qué le cuesta menos? ¿Y de quién sería entonces la decisión?", "It could open them and compress them again its own way, or store them as they came. Which costs less? And whose decision would it be then?", { r: R(475, 128, "zip", "hot", 60), x: null }],
     ["Los guarda como vinieron: el valor es producer, porque manda lo que eligió el productor.", "It stores them as they came: the value is producer, because what the producer chose rules.", { p: B(20, 85, 130, 50, PROD, "ok"), z: X(260, 116, "compression.type = producer", "ok") }],
   ];

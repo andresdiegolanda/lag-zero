@@ -42,9 +42,18 @@ Q.forEach((q, i) => {
   }
 });
 if (new Set(Q.map(q => q.q)).size !== Q.length) bad("the bank: a question is repeated");
-// The lessons of "Kafka from scratch" that a question may link to: one that was merged into another gives a page not found.
-const LESSONS = "before-you-start start event-log record partitions keys-order producer producer-java consumer-groups offsets consumer-loop rebalances replication durability errors-retries retention compaction delivery idempotence transactions schemas connect connect-deploy cdc-outbox streams streams-state time-windows streams-internals security operations admin-console admin-cli testing deploy-clients capstone spring-java".split(" ");
-Q.forEach((q, i) => { if (q.p && !LESSONS.includes(q.p)) bad("question " + (i + 1) + ": the lesson " + q.p + " is not in the course"); });
+// Every answer names the scene of "Kafka from scratch" that explains it, as "lesson/scene", and that scene exists.
+const PL = box.PRU_LESSONS || {}, AT = box.PRU_AT || { forms: {}, cards: {}, recall: {}, extra: [], incidents: [], cases: {}, models: {} };
+const place = (what, at) => { const [slug, n, more] = String(at || "").split("/"); if (more || !PL[slug] || !["1", "2", "3"].includes(n)) bad(what + ": it does not name a scene of Prumathe that explains it (" + at + ")"); };
+for (const [slug, l] of Object.entries(PL)) if (l.length !== 4 || l.some(x => x.length !== 2 || !x[0] || !x[1] || SPANISH.test(x[1]))) bad("PRU_LESSONS, " + slug + ": it needs its title and three scenes, in the two languages");
+Q.forEach((q, i) => place("question " + (i + 1), q.p));
+for (const f of ["A", "B"]) { count("places of form " + f, (AT.forms[f] || []).length, COUNTS.formRows); (AT.forms[f] || []).forEach((x, i) => place("form " + f + ", row " + (i + 1), x)); }
+(box.CARDS || []).forEach(c => place("flashcard " + c[0], AT.cards[c[0]]));
+for (const [k, items] of Object.entries((box.RECALL || { quiz: {} }).quiz)) items.forEach((_, i) => place("check question " + (i + 1) + " of " + k, k + "/" + (AT.recall[k] || [])[i]));
+((box.WORKBOOK || {}).extraQuiz || []).forEach((_, i) => place("extra check question " + (i + 1), AT.extra[i]));
+(box.INVESTIGATION || []).forEach((_, i) => place("incident " + (i + 1), AT.incidents[i]));
+(box.CCDAK_COURSE || { lessons: [] }).lessons.forEach(l => place("the decision of case " + l.slug, AT.cases[l.slug]));
+for (const m of fs.readFileSync(path.join(SITE, "labs.js"), "utf8").matchAll(/LABS\.push\(\{\s*id: "([^"]+)"/g)) place("model " + m[1], AT.models[m[1]]);
 
 // The animations: one for each question, flashcard, question of a form and term of the vocabulary, and one or more for each case.
 const ANIM = box.ANIM || {}, FA = box.FORM_ANIM || {}, KA = box.CASE_ANIM || {}, GA = box.GLOSS_ANIM || [];

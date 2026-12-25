@@ -61,30 +61,30 @@ window.el = (t, a = {}, ...k) => {
       const draw = () => {
         const isr = up.filter(Boolean).length, leader = up.indexOf(true), spare = isr - min;
         let v;
-        if (leader < 0) v = out("bad", t("Partición sin líder", "Partition without a leader"), t("No se puede leer ni escribir hasta que vuelva una réplica en sincronía.", "It cannot be read or written until an in-sync replica comes back."));
+        if (leader < 0) v = out("bad", t("Partición sin líder", "Partition without a leader"), t("No se puede leer ni escribir hasta que vuelva una réplica in-sync.", "It cannot be read or written until an in-sync replica comes back."));
         else if (acks === "all" && isr < min) v = out("bad", "NotEnoughReplicasException", t("El ISR tiene " + isr + " y el mínimo es " + min + ". Escribir con acks=all falla; leer todavía se puede.", "The ISR has " + isr + " and the minimum is " + min + ". Writing with acks=all fails; reading still works."));
         else if (acks === "all") v = out("ok", t("Escritura confirmada por " + isr + " réplica" + (isr > 1 ? "s" : ""), "Write acknowledged by " + isr + " replica" + (isr > 1 ? "s" : "")),
           spare > 1 ? t("Todavía pueden caer " + spare + " brokers más sin frenar la escritura.", spare + " more brokers can still fail without stopping writes.")
             : spare === 1 ? t("Todavía puede caer 1 broker más sin frenar la escritura.", "1 more broker can still fail without stopping writes.")
             : t("Estás en el límite: si cae uno más, la escritura se frena.", "You are at the limit: if one more fails, writes stop."));
-        else if (acks === "1") v = out("warn", t("Confirmado solo por el líder", "Acknowledged by the leader only"), t("Si el broker " + leader + " cae antes de que los seguidores copien el registro, se pierde aunque el productor recibió el visto bueno.", "If broker " + leader + " fails before the followers copy the record, it is lost even though the producer got the acknowledgement."));
+        else if (acks === "1") v = out("warn", t("Confirmado solo por el líder", "Acknowledged by the leader only"), t("Si el broker " + leader + " cae antes de que los followers copien el registro, se pierde aunque el productor recibió el visto bueno.", "If broker " + leader + " fails before the followers copy the record, it is lost even though the producer got the acknowledgement."));
         else v = out("warn", t("Sin confirmación", "No acknowledgement"), t("El productor no espera nada: no se entera si el registro llegó.", "The producer waits for nothing: it never learns whether the record arrived."));
         box.replaceChildren(
           el("div", { class: "ctls" },
             pick("acks", [["0"], ["1"], ["all"]], acks, x => { acks = x; draw(); }),
             pick("min.insync.replicas", [[1], [2], [3]], min, x => { min = +x; draw(); })),
           el("div", { class: "brokers" }, up.map((u, i) => el("button", { class: "broker " + (u ? "up" : "down") + (i === leader ? " leader" : ""), onclick: () => { up[i] = !up[i]; draw(); }, "aria-pressed": String(!u) },
-            el("b", {}, "Broker " + i), el("span", {}, !u ? t("caído", "down") : i === leader ? t("líder", "leader") : t("seguidor en el ISR", "follower in the ISR")),
+            el("b", {}, "Broker " + i), el("span", {}, !u ? t("caído", "down") : i === leader ? t("líder", "leader") : t("follower en el ISR", "follower in the ISR")),
             el("small", {}, u ? t("tocar para tirarlo", "tap to take it down") : t("tocar para levantarlo", "tap to bring it back"))))),
           v,
-          el("p", { class: "note" }, t("Regla para recordar: factor de replicación 3, min.insync.replicas 2 y acks=all toleran la caída de un broker sin perder datos ni dejar de escribir.",
+          el("p", { class: "note" }, t("Regla para recordar: replication factor 3, min.insync.replicas 2 y acks=all toleran la caída de un broker sin perder datos ni dejar de escribir.",
             "Rule to remember: replication factor 3, min.insync.replicas 2 and acks=all tolerate one broker failure without losing data or stopping writes.")));
       };
       draw();
     } });
 
   // 3. Consumer group
-  LABS.push({ id: "grupo", sec: "A", title: () => t("Grupo de consumidores y rebalanceo", "Consumer group and rebalance"),
+  LABS.push({ id: "grupo", sec: "A", title: () => t("Consumer group y rebalance", "Consumer group and rebalance"),
     reto: () => pre() + t("con 4 particiones y 6 consumidores en el grupo, ¿cuántos trabajan?", "with 4 partitions and 6 consumers in the group, how many of them do any work?"),
     render(box) {
       let P = 6, C = 3, dead = -1;
@@ -107,7 +107,7 @@ window.el = (t, a = {}, ...k) => {
           el("div", { class: "group" }, cs.map(c => el("div", { class: "cons" + (c === dead ? " down" : "") + (!(view[c] || []).length && c !== dead ? " idle" : "") },
             el("b", {}, t("Consumidor ", "Consumer ") + c), el("div", { class: "cells" }, (view[c] || []).map(p => el("span", { class: "rec" + (moved && !base[c].includes(p) ? " new" : "") }, "P" + p))),
             el("small", {}, c === dead ? t("caído", "down") : (view[c] || []).length ? "" : t("ocioso: no hay partición para él", "idle: there is no partition for it"))))),
-          moved ? out("ok", t("Rebalanceo", "Rebalance"), t("Rebalanceo eager: los " + C + " consumidores sueltan sus " + P + " particiones y frenan. Cooperativo: " + coop + ", y el resto sigue leyendo.",
+          moved ? out("ok", t("Rebalance", "Rebalance"), t("Rebalance eager: los " + C + " consumidores sueltan sus " + P + " particiones y frenan. Cooperativo: " + coop + ", y el resto sigue leyendo.",
               "Eager rebalance: the " + C + " consumers give up their " + P + " partitions and stop. Cooperative: " + coop + ", and the rest keep reading."))
             : out(over > 0 ? "warn" : "ok",
               over > 0 ? t(over + " consumidor" + (over > 1 ? "es" : "") + " de más", over + " extra consumer" + (over > 1 ? "s" : "")) : t("Todas las particiones tienen dueño", "Every partition has an owner"),
@@ -121,7 +121,7 @@ window.el = (t, a = {}, ...k) => {
 
   // 4. Commit before or after
   LABS.push({ id: "entrega", sec: "A", title: () => t("Confirmar antes o después de procesar", "Commit before or after processing"),
-    reto: () => pre() + t("si confirmás el offset antes de procesar y el consumidor se cae a mitad del lote, ¿se pierde o se repite?", "if you commit the offset before processing and the consumer crashes halfway through the batch, is data lost or repeated?"),
+    reto: () => pre() + t("si confirmás el offset antes de procesar y el consumidor se cae a mitad del batch, ¿se pierde o se repite?", "if you commit the offset before processing and the consumer crashes halfway through the batch, is data lost or repeated?"),
     render(box) {
       let mode = "despues", crash = 2;
       const draw = () => {
@@ -132,9 +132,9 @@ window.el = (t, a = {}, ...k) => {
           return 1;
         });
         const v = crash === 3 ? out("ok", t("Sin caída", "No crash"), t("Cada registro se procesa una vez con cualquiera de las tres estrategias. La diferencia aparece cuando algo falla.", "Every record is processed once with any of the three strategies. The difference shows up when something fails."))
-          : mode === "antes" ? out("bad", t("A lo sumo una vez", "At most once"), t("El offset 13 ya estaba confirmado: al volver se arranca de ahí y lo que faltaba procesar se pierde.", "Offset 13 was already committed: on restart the consumer resumes from there and whatever was left to process is lost."))
-          : mode === "despues" ? out("warn", t("Al menos una vez", "At least once"), t("No se llegó a confirmar: al volver se relee desde el offset 10 y lo ya procesado se repite. El procesamiento tiene que tolerar duplicados.", "The commit never happened: on restart the consumer reads again from offset 10 and what was already processed is repeated. Processing has to tolerate duplicates."))
-          : out("ok", t("Exactamente una vez, dentro de Kafka", "Exactly once, inside Kafka"), t("La transacción se aborta: las salidas a medio escribir no las ve un consumidor read_committed y los offsets no avanzan. Al volver se reprocesa y se confirma todo junto. Un efecto externo, como una llamada REST, sí se puede repetir.",
+          : mode === "antes" ? out("bad", t("At-most-once", "At most once"), t("El offset 13 ya estaba confirmado: al volver se arranca de ahí y lo que faltaba procesar se pierde.", "Offset 13 was already committed: on restart the consumer resumes from there and whatever was left to process is lost."))
+          : mode === "despues" ? out("warn", t("At-least-once", "At least once"), t("No se llegó a confirmar: al volver se relee desde el offset 10 y lo ya procesado se repite. El procesamiento tiene que tolerar duplicados.", "The commit never happened: on restart the consumer reads again from offset 10 and what was already processed is repeated. Processing has to tolerate duplicates."))
+          : out("ok", t("Exactly-once, dentro de Kafka", "Exactly once, inside Kafka"), t("La transacción se aborta: las salidas a medio escribir no las ve un consumidor read_committed y los offsets no avanzan. Al volver se reprocesa y se confirma todo junto. Un efecto externo, como una llamada REST, sí se puede repetir.",
             "The transaction aborts: a read_committed consumer does not see the half-written outputs and the offsets do not advance. On restart everything is reprocessed and committed together. An external effect, such as a REST call, can still be repeated."));
         box.replaceChildren(
           el("div", { class: "ctls" },
@@ -179,20 +179,20 @@ window.el = (t, a = {}, ...k) => {
             type === "hopping" && pick(t("Avance", "Advance"), [[5, "5 s"], [10, "10 s"]], adv, x => { adv = +x; draw(); }),
             type === "session" && pick(t("Hueco de inactividad", "Inactivity gap"), [[5, "5 s"], [10, "10 s"], [15, "15 s"]], gap, x => { gap = +x; draw(); })),
           el("div", { class: "scroll" }, svg), out("ok", wins.length + t(" ventana", " window") + (wins.length > 1 ? "s" : "") + t(" con datos", " with data"), text),
-          el("p", { class: "note" }, t("La gracia decide hasta cuándo se acepta un evento atrasado: mientras el tiempo del stream no pase el fin de la ventana más la gracia. Después se descarta.",
+          el("p", { class: "note" }, t("El grace period decide hasta cuándo se acepta un evento atrasado: mientras el tiempo del stream no pase el fin de la ventana más el grace period. Después se descarta.",
             "The grace period decides how long a late event is still accepted: as long as stream time has not passed the window end plus the grace period. After that it is dropped.")));
       };
       draw();
     } });
 
   // 6. Schema compatibility
-  LABS.push({ id: "esquemas", sec: "A", title: () => t("Compatibilidad de esquemas", "Schema compatibility"),
+  LABS.push({ id: "schemas", sec: "A", title: () => t("Compatibilidad de schemas", "Schema compatibility"),
     reto: () => pre() + t("con BACKWARD, ¿podés agregar un campo sin valor por defecto?", "with BACKWARD, can you add a field without a default value?"),
     render(box) {
       let mode = "BACKWARD", chg = "add-nd";
       const ok = { BACKWARD: { "add-d": 1, "add-nd": 0, "del-d": 1, "del-nd": 1 }, FORWARD: { "add-d": 1, "add-nd": 1, "del-d": 1, "del-nd": 0 }, FULL: { "add-d": 1, "add-nd": 0, "del-d": 1, "del-nd": 0 }, NONE: { "add-d": 1, "add-nd": 1, "del-d": 1, "del-nd": 1 } };
-      const why = () => ({ BACKWARD: t("El esquema nuevo tiene que poder leer datos escritos con el anterior.", "The new schema must be able to read data written with the previous one."),
-        FORWARD: t("El esquema anterior tiene que poder leer datos escritos con el nuevo.", "The previous schema must be able to read data written with the new one."),
+      const why = () => ({ BACKWARD: t("El schema nuevo tiene que poder leer datos escritos con el anterior.", "The new schema must be able to read data written with the previous one."),
+        FORWARD: t("El schema anterior tiene que poder leer datos escritos con el nuevo.", "The previous schema must be able to read data written with the new one."),
         FULL: t("Tiene que valer en los dos sentidos.", "It must hold in both directions."), NONE: t("No se verifica nada: el riesgo es todo tuyo.", "Nothing is checked: the risk is all yours.") });
       const first = () => ({ BACKWARD: t("Primero se actualizan los consumidores.", "Upgrade the consumers first."), FORWARD: t("Primero se actualizan los productores.", "Upgrade the producers first."),
         FULL: t("Productores y consumidores se actualizan en cualquier orden.", "Producers and consumers can be upgraded in any order."), NONE: t("Hay que coordinar el cambio a mano.", "The change has to be coordinated by hand.") });
@@ -211,24 +211,24 @@ window.el = (t, a = {}, ...k) => {
 
   // 7. Errors in Connect
   LABS.push({ id: "connect", sec: "C", title: () => t("Un registro falla en Kafka Connect", "A record fails in Kafka Connect"),
-    reto: () => pre() + t("¿un conector fuente puede mandar sus registros fallados a una cola de mensajes muertos?", "can a source connector send its failed records to a dead letter queue?"),
+    reto: () => pre() + t("¿un source connector puede mandar sus registros fallados a una dead letter queue?", "can a source connector send its failed records to a dead letter queue?"),
     render(box) {
       let kind = "sink", tol = "none", dlq = "si";
       const draw = () => {
         let v;
-        if (tol === "none") v = out("bad", t("La tarea queda en FAILED", "The task ends up FAILED"), t("Con errors.tolerance=none, el primer registro que falla en el convertidor o en un transform detiene la tarea. Hay que arreglar la causa y reiniciarla por la API REST.",
+        if (tol === "none") v = out("bad", t("La tarea queda en FAILED", "The task ends up FAILED"), t("Con errors.tolerance=none, el primer registro que falla en el converter o en un transform detiene la tarea. Hay que arreglar la causa y reiniciarla por la API REST.",
           "With errors.tolerance=none, the first record that fails in the converter or in a transform stops the task. You have to fix the cause and restart it through the REST API."));
-        else if (kind === "sink" && dlq === "si") v = out("ok", t("El registro va a la cola de mensajes muertos", "The record goes to the dead letter queue"), t("La tarea sigue. Con errors.deadletterqueue.context.headers.enable=true el registro lleva encabezados que dicen qué falló y dónde.",
+        else if (kind === "sink" && dlq === "si") v = out("ok", t("El registro va a la dead letter queue", "The record goes to the dead letter queue"), t("La tarea sigue. Con errors.deadletterqueue.context.headers.enable=true el registro lleva headers que dicen qué falló y dónde.",
           "The task carries on. With errors.deadletterqueue.context.headers.enable=true the record carries headers that say what failed and where."));
-        else if (kind === "source" && dlq === "si") v = out("warn", t("El registro se saltea, y la cola no aplica", "The record is skipped, and the queue does not apply"), t("La cola de mensajes muertos es solo para sumideros. En una fuente el registro fallado se saltea; para enterarte hace falta errors.log.enable=true.",
+        else if (kind === "source" && dlq === "si") v = out("warn", t("El registro se saltea, y la cola no aplica", "The record is skipped, and the queue does not apply"), t("La dead letter queue es solo para sinks. En un source el registro fallado se saltea; para enterarte hace falta errors.log.enable=true.",
           "The dead letter queue is for sinks only. In a source the failed record is skipped; to find out you need errors.log.enable=true."));
         else v = out("warn", t("El registro se saltea en silencio", "The record is skipped silently"), t("La tarea sigue, pero nadie se entera salvo que esté errors.log.enable=true. Tolerar todo sin cola ni log es perder datos sin saberlo.",
           "The task carries on, but nobody notices unless errors.log.enable=true is set. Tolerating everything with no queue and no log means losing data without knowing it."));
-        const stages = kind === "sink" ? [t("Tópico", "Topic"), t("Convertidor", "Converter"), "Transforms", t("Conector", "Connector"), t("Destino", "Destination")]
-          : [t("Origen", "Origin"), t("Conector", "Connector"), "Transforms", t("Convertidor", "Converter"), t("Tópico", "Topic")];
+        const stages = kind === "sink" ? [t("Tópico", "Topic"), t("Converter", "Converter"), "Transforms", t("Connector", "Connector"), t("Destino", "Destination")]
+          : [t("Origen", "Origin"), t("Connector", "Connector"), "Transforms", t("Converter", "Converter"), t("Tópico", "Topic")];
         box.replaceChildren(
           el("div", { class: "ctls" },
-            pick(t("Conector", "Connector"), [["sink", t("Sumidero (de Kafka hacia afuera)", "Sink (from Kafka outwards)")], ["source", t("Fuente (de afuera hacia Kafka)", "Source (from outside into Kafka)")]], kind, x => { kind = x; draw(); }),
+            pick(t("Connector", "Connector"), [["sink", t("Sink (de Kafka hacia afuera)", "Sink (from Kafka outwards)")], ["source", t("Source (de afuera hacia Kafka)", "Source (from outside into Kafka)")]], kind, x => { kind = x; draw(); }),
             pick("errors.tolerance", [["none", t("none (por defecto)", "none (default)")], ["all"]], tol, x => { tol = x; draw(); }),
             pick("errors.deadletterqueue.topic.name", [["si", t("configurado", "set")], ["no", t("sin configurar", "not set")]], dlq, x => { dlq = x; draw(); })),
           el("div", { class: "pipe" }, stages.map((s, i) => el("span", { class: "stage" + ((kind === "sink" ? i === 1 : i === 3) ? " fail" : "") }, s))),
@@ -250,7 +250,7 @@ window.el = (t, a = {}, ...k) => {
           out(first < 0 ? "ok" : "warn", t("Confirmá ", "Commit ") + safe, first < 0 ? t("Todo terminado. El grupo retoma en 73.", "All settled. The group resumes at 73.")
             : t("El primer registro sin terminar es el " + safe + ". Confirmar más adelante lo saltearía en una caída." + (rep ? " Al retomar se repite también lo ya terminado después de él: protegelo con un ID de evento." : ""),
               "The first unfinished record is " + safe + ". Committing further ahead would skip it on a crash." + (rep ? " On restart, what was already finished after it runs again too: protect it with an event ID." : ""))),
-          el("p", { class: "note" }, t("El offset confirmado es el próximo a leer. Con trabajo en paralelo, la frontera segura es el primer registro sin terminar de cada partición.", "The committed offset is the next one to read. With parallel work, the safe frontier is the first unfinished record of each partition.")));
+          el("p", { class: "note" }, t("El committed offset es el próximo a leer. Con trabajo en paralelo, la frontera segura es el primer registro sin terminar de cada partición.", "The committed offset is the next one to read. With parallel work, the safe frontier is the first unfinished record of each partition.")));
       };
       draw();
     } });
