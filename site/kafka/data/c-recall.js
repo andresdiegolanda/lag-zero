@@ -340,7 +340,7 @@ window.RECALL = {
           "In the consumer group of the sink"
         ],
         "correct": 0,
-        "explanation": "Standalone mode uses local files, which is what this lab runs. Distributed workers coordinate through Kafka itself."
+        "explanation": "Standalone mode uses local files, which is what this lab runs. Distributed Connect workers coordinate through Kafka itself."
       },
       {
         "question": "What does a converter do?",
@@ -510,7 +510,7 @@ window.RECALL = {
           "Reduce the lag on the busiest partition"
         ],
         "correct": 0,
-        "explanation": "Find the constraint before scaling. More workers waiting on the same dependency wait together."
+        "explanation": "Find the constraint before scaling. More consumers waiting on the same dependency wait together."
       }
     ]
   },

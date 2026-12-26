@@ -54,7 +54,7 @@
     ["Si el relevo se cae después de publicar, publica otra vez. Quien recibe tiene que reconocer el ID.", "If the relay crashes after publishing, it publishes again. The receiver has to recognize the ID.", { k: B(380, 75, 200, 60, "Kafka", "gold", ["quizás dos veces", "maybe twice"]) }],
   ];
   D["reconcile"] = [2,
-    ["Todo está en verde: los workers andan y el lag es cero. Pero salieron cuatro ventas y llegaron tres.", "Everything is green: the workers run and lag is zero. But four sales went out and three arrived.", { ...tray("a", 30, ["E1", "E2", "E3", "E4"], { w: 80 }), ...tray("b", 125, ["E1", "E2", "E4"], { w: 80 }), n: X(520, 58, ["salieron", "sent"], "", "middle"), m: X(520, 153, ["llegaron", "arrived"], "", "middle") }],
+    ["Todo está en verde: los Connect workers andan y el lag es cero. Pero salieron cuatro ventas y llegaron tres.", "Everything is green: the Connect workers run and lag is zero. But four sales went out and three arrived.", { ...tray("a", 30, ["E1", "E2", "E3", "E4"], { w: 80 }), ...tray("b", 125, ["E1", "E2", "E4"], { w: 80 }), n: X(520, 58, ["salieron", "sent"], "", "middle"), m: X(520, 153, ["llegaron", "arrived"], "", "middle") }],
     ["¿Qué indicador de esos te dice cuál falta? Si ninguno, ¿qué compararías?", "Which of those gauges tells you which one is missing? If none does, what would you compare?", { q: X(320, 105, "?", "big hot") }],
     ["Las dos listas, ID por ID. Falta E3: se recupera, y se vuelve a mirar que haya llegado.", "The two lists, ID by ID. E3 is missing: you recover it, and look again that it arrived.", { a2: R(240, 40, "E3", "bad", 80), q: X(320, 105, ["¿dónde está E3?", "where is E3?"], "big bad") }],
   ];

@@ -11,15 +11,15 @@
   ];
   D["connect-parts"] = [2,
     ["Cuatro piezas: una define qué copiar, otra lo copia, otra es el proceso donde corren, y la última traduce a bytes.", "Four pieces: one defines what to copy, another copies it, another is the process where they run, and the last one translates to bytes.", { w: L(20, 50, 600, 110), b0: B(40, 80, 160, 54, ["define qué", "defines what"]), b1: B(240, 80, 160, 54, ["mueve datos", "moves data"]), b2: B(440, 80, 160, 54, ["traduce", "translates"]) }],
-    ["Pensá cuál es cada una antes de seguir: connector, tarea, worker y converter.", "Work out which is which before you go on: connector, task, worker and converter.", Q("?")],
-    ["El worker es el recuadro. Adentro, el connector define, la tarea mueve y el converter traduce.", "The worker is the frame. Inside it, the connector defines, the task moves and the converter translates.", { n: X(320, 40, "worker", "ok"), b0: B(40, 80, 160, 54, CONN, "ok", ["define qué", "defines what"]), b1: B(240, 80, 160, 54, TASK, "ok", ["mueve datos", "moves data"]), b2: B(440, 80, 160, 54, CONV, "ok", ["traduce", "translates"]), q: null }],
+    ["Pensá cuál es cada una antes de seguir: connector, tarea, Connect worker y converter.", "Work out which is which before you go on: connector, task, Connect worker and converter.", Q("?")],
+    ["El Connect worker es el recuadro. Adentro, el connector define, la tarea mueve y el converter traduce.", "The Connect worker is the frame. Inside it, the connector defines, the task moves and the converter translates.", { n: X(320, 40, "Connect worker", "ok"), b0: B(40, 80, 160, 54, CONN, "ok", ["define qué", "defines what"]), b1: B(240, 80, 160, 54, TASK, "ok", ["mueve datos", "moves data"]), b2: B(440, 80, 160, 54, CONV, "ok", ["traduce", "translates"]), q: null }],
   ];
   const three = cls => ({ t0: B(230, 24, 200, 42, ["configuración", "configuration"], cls), t1: B(230, 80, 200, 42, ["posición en el origen", "position in the source"], cls), t2: B(230, 136, 200, 42, ["estado", "status"], cls) });
   D["connect-state"] = [3,
-    ["Un worker lleva sus apuntes: qué connectors tiene, por dónde va cada uno y cómo están.", "A worker keeps its notes: which connectors it has, how far each one is and how they are.", { w1: B(20, 80, 150, 50, "worker 1", "ok"), ...three("") }],
-    ["Se cae. Otro tiene que seguir desde el mismo lugar.", "It goes down. Another one has to carry on from the same place.", { w1: B(20, 80, 150, 50, "worker 1", "off"), w2: B(470, 80, 150, 50, "worker 2", "hot") }],
+    ["Un Connect worker lleva sus apuntes: qué connectors tiene, por dónde va cada uno y cómo están.", "A Connect worker keeps its notes: which connectors it has, how far each one is and how they are.", { w1: B(20, 80, 150, 50, "Connect worker 1", "ok"), ...three("") }],
+    ["Se cae. Otro tiene que seguir desde el mismo lugar.", "It goes down. Another one has to carry on from the same place.", { w1: B(20, 80, 150, 50, "Connect worker 1", "off"), w2: B(470, 80, 150, 50, "Connect worker 2", "hot") }],
     ["Si los apuntes estaban en su disco, se fueron con él. ¿Dónde los pondrías, para que cualquiera los lea?", "If the notes were on its disk, they went with it. Where would you put them, so that anyone can read them?", { ...three("bad"), ...Q("?", "hot", 210) }],
-    ["En Kafka: tres tópicos internos. En modo standalone la posición queda en un archivo local.", "In Kafka: three internal topics. In standalone mode the position stays in a local file.", { ...three("ok"), w2: B(470, 80, 150, 50, "worker 2", "ok", ["sigue", "carries on"]), ...Q(["tres tópicos de Kafka", "three Kafka topics"], "ok", 210) }],
+    ["En Kafka: tres tópicos internos. En modo standalone la posición queda en un archivo local.", "In Kafka: three internal topics. In standalone mode the position stays in a local file.", { ...three("ok"), w2: B(470, 80, 150, 50, "Connect worker 2", "ok", ["sigue", "carries on"]), ...Q(["tres tópicos de Kafka", "three Kafka topics"], "ok", 210) }],
   ];
   D["connect-topics"] = [2,
     ["Un clúster de Connect anota tres cosas: qué le pidieron, hasta dónde leyó y cómo está cada tarea.", "A Connect cluster notes three things: what it was asked for, how far it has read and how each task is.", three("")],
@@ -27,8 +27,8 @@
     ["config, offset y status. Los schemas no son de Connect: son del schema registry.", "config, offset and status. Schemas do not belong to Connect: they belong to the schema registry.", { t0: B(230, 24, 200, 42, "config.storage.topic", "ok"), t1: B(230, 80, 200, 42, "offset.storage.topic", "ok"), t2: B(230, 136, 200, 42, "status.storage.topic", "ok"), q: null }],
   ];
   D["connect-failover"] = [3,
-    ["Tres tareas repartidas entre dos workers. Los apuntes de cada una están en Kafka.", "Three tasks shared between two workers. The notes of each one are in Kafka.", { w1: L(30, 40, 270, 80), w2: L(340, 40, 270, 80), n1: X(165, 30, "worker 1"), n2: X(475, 30, "worker 2"), t0: R(45, 67, ["tarea 0", "task 0"], "hot", 75), t1: R(125, 67, ["tarea 1", "task 1"], "hot", 75), t2: R(355, 67, ["tarea 2", "task 2"], "", 75), k: B(230, 150, 180, 44, ["apuntes en Kafka", "notes in Kafka"], "gold") }],
-    ["Se cae el worker 1.", "Worker 1 goes down.", { w1: L(30, 40, 270, 80, "bad"), n1: X(165, 30, ["worker 1, caído", "worker 1, down"], "bad"), t0: R(45, 67, ["tarea 0", "task 0"], "bad", 75), t1: R(125, 67, ["tarea 1", "task 1"], "bad", 75) }],
+    ["Tres tareas repartidas entre dos Connect workers. Los apuntes de cada una están en Kafka.", "Three tasks shared between two Connect workers. The notes of each one are in Kafka.", { w1: L(30, 40, 270, 80), w2: L(340, 40, 270, 80), n1: X(165, 30, "Connect worker 1"), n2: X(475, 30, "Connect worker 2"), t0: R(45, 67, ["tarea 0", "task 0"], "hot", 75), t1: R(125, 67, ["tarea 1", "task 1"], "hot", 75), t2: R(355, 67, ["tarea 2", "task 2"], "", 75), k: B(230, 150, 180, 44, ["apuntes en Kafka", "notes in Kafka"], "gold") }],
+    ["Se cae el Connect worker 1.", "Connect worker 1 goes down.", { w1: L(30, 40, 270, 80, "bad"), n1: X(165, 30, ["Connect worker 1, caído", "Connect worker 1, down"], "bad"), t0: R(45, 67, ["tarea 0", "task 0"], "bad", 75), t1: R(125, 67, ["tarea 1", "task 1"], "bad", 75) }],
     ["El otro sigue vivo, y puede leer los apuntes. ¿Hace falta que alguien haga algo?", "The other is alive, and can read the notes. Does anyone have to do anything?", { q: X(560, 175, "?", "big hot") }],
     ["No. El grupo nota la caída y le pasa las tareas, que siguen desde donde estaban.", "No. The group notices the failure and hands it the tasks, which carry on where they were.", { t0: R(435, 67, ["tarea 0", "task 0"], "ok", 75), t1: R(515, 67, ["tarea 1", "task 1"], "ok", 75), q: null }],
   ];
@@ -40,8 +40,8 @@
   ];
   D["connect-cluster"] = [2,
     ["Varios consumidores se encuentran porque llevan el mismo group.id. Nadie los presenta.", "Several consumers find each other because they carry the same group.id. Nobody introduces them.", chain([[...CONS, "", "group.id = A"], ["Kafka", "Kafka", "gold", ["coordina", "coordinates"]], [...CONS, "", "group.id = A"]])],
-    ["Los workers de Connect usan ese mismo mecanismo. Y además comparten apuntes. ¿Qué tienen que tener igual?", "Connect workers use that same mechanism. And they share notes too. What do they need to have the same?", { ...chain([["worker 1", "worker 1", "hot"], ["Kafka", "Kafka", "gold"], ["worker 2", "worker 2", "hot"]]), ...Q("?") }],
-    ["El group.id y los tres tópicos internos. No hay ningún nodo maestro.", "The group.id and the three internal topics. There is no master node.", { ...chain([["worker 1", "worker 1", "ok", "group.id = X"], ["Kafka", "Kafka", "gold", ["3 tópicos", "3 topics"]], ["worker 2", "worker 2", "ok", "group.id = X"]]), q: null }],
+    ["Los Connect workers usan ese mismo mecanismo. Y además comparten apuntes. ¿Qué tienen que tener igual?", "Connect workers use that same mechanism. And they share notes too. What do they need to have the same?", { ...chain([["Connect worker 1", "Connect worker 1", "hot"], ["Kafka", "Kafka", "gold"], ["Connect worker 2", "Connect worker 2", "hot"]]), ...Q("?") }],
+    ["El group.id y los tres tópicos internos. No hay ningún nodo maestro.", "The group.id and the three internal topics. There is no master node.", { ...chain([["Connect worker 1", "Connect worker 1", "ok", "group.id = X"], ["Kafka", "Kafka", "gold", ["3 tópicos", "3 topics"]], ["Connect worker 2", "Connect worker 2", "ok", "group.id = X"]]), q: null }],
   ];
   const tasks = (n, cls) => Object.fromEntries([0, 1, 2, 3].map(i => ["t" + i, B(380, 14 + i * 48, 200, 40, i < n ? ["tarea " + i, "task " + i] : ["lugar libre", "free slot"], i < n ? cls : "off")]));
   D["tasks-max"] = [3,
@@ -65,7 +65,7 @@
 
   // Transforms
   D["smt"] = [2,
-    ["Una cinta con un operario. Ve una pieza por vez y no se acuerda de la anterior.", "A conveyor with one worker. It sees one piece at a time and does not remember the one before.", { ...tray("r", 40, ["r1", "r2", "r3|r3|hot", "r4"], { w: 70 }), o: B(200, 120, 170, 50, ["operario", "worker"], "gold", ["sin memoria", "no memory"]) }],
+    ["Una cinta con un operario. Ve una pieza por vez y no se acuerda de la anterior.", "A conveyor with one operator. It sees one piece at a time and does not remember the one before.", { ...tray("r", 40, ["r1", "r2", "r3|r3|hot", "r4"], { w: 70 }), o: B(200, 120, 170, 50, ["operario", "operator"], "gold", ["sin memoria", "no memory"]) }],
     ["¿Podría cambiarle el nombre a un campo? ¿Y tapar un número de tarjeta? ¿Y sumar los pedidos del día?", "Could it rename a field? And hide a card number? And add up the orders of the day?", Q("?", "hot", 205)],
     ["Lo primero y lo segundo, sí. Sumar pide memoria: eso es para Kafka Streams.", "The first two, yes. Adding up needs memory: that is for Kafka Streams.", { o: B(200, 120, 170, 50, ["un SMT", "an SMT"], "ok", ["un registro por vez", "one record at a time"]), q: null }],
   ];
@@ -128,7 +128,7 @@
   D["source-eos"] = [2,
     ["Un source escribe el registro y después anota por dónde va. Se cae en el medio, y al volver escribe lo mismo otra vez.", "A source writes the record and then notes how far it is. It crashes in between, and when it comes back it writes the same again.", chain([["origen", "source"], ["registro", "record", "ok"], ["posición", "position", "bad", ["sin anotar", "not noted"]]])],
     ["Las dos cosas van a Kafka, así que una transacción las puede unir. ¿Quién tendría que abrirla: el connector, o el proceso que lo corre?", "Both things go to Kafka, so a transaction can join them. Who should open it: the connector, or the process that runs it?", Q("?")],
-    ["El worker, en modo distribuido: exactly.once.source.support=enabled. El connector lo tiene que soportar.", "The worker, in distributed mode: exactly.once.source.support=enabled. The connector has to support it.", { ...chain([["origen", "source"], ["registro", "record", "ok"], ["posición", "position", "ok"]]), w: L(222, 66, 408, 82, "ok"), ...Q("exactly.once.source.support = enabled", "ok") }],
+    ["El Connect worker, en modo distribuido: exactly.once.source.support=enabled. El connector lo tiene que soportar.", "The Connect worker, in distributed mode: exactly.once.source.support=enabled. The connector has to support it.", { ...chain([["origen", "source"], ["registro", "record", "ok"], ["posición", "position", "ok"]]), w: L(222, 66, 408, 82, "ok"), ...Q("exactly.once.source.support = enabled", "ok") }],
   ];
   D["cdc-log"] = [3,
     ["Cada minuto alguien le pregunta a la tabla: «¿qué cambió?».", "Every minute someone asks the table: “what changed?”.", { ...chain([["12:00", "12:00", "", ["pregunta", "asks"]], ["12:01", "12:01", "", ["pregunta", "asks"]]]) }],
@@ -138,8 +138,8 @@
   ];
   D["plugin-path"] = [2,
     ["Dos connectors usan la misma biblioteca, en versiones que no se llevan bien. Si comparten cuarto, uno rompe al otro.", "Two connectors use the same library, in versions that do not get along. If they share a room, one breaks the other.", { l: L(130, 60, 380, 80, "bad"), a: B(150, 75, 160, 50, [CONN[0] + " A", CONN[1] + " A"], "", "lib 1.0"), b: B(330, 75, 160, 50, [CONN[0] + " B", CONN[1] + " B"], "", "lib 2.0") }],
-    ["Entonces cada uno tiene su cuarto. ¿Cómo sabe el worker dónde están los cuartos?", "So each one has its own room. How does the worker know where the rooms are?", { l: L(60, 60, 240, 80, "ok"), l2: L(340, 60, 240, 80, "ok"), a: B(100, 75, 160, 50, [CONN[0] + " A", CONN[1] + " A"], "", "lib 1.0"), b: B(380, 75, 160, 50, [CONN[0] + " B", CONN[1] + " B"], "", "lib 2.0"), ...Q("?") }],
-    ["Con plugin.path: la lista de carpetas. Carga cada plugin aparte, con sus propias dependencias. Cada worker tiene que tenerlos.", "With plugin.path: the list of folders. It loads each plugin on its own, with its own dependencies. Every worker has to have them.", Q("plugin.path = /plugins", "ok")],
+    ["Entonces cada uno tiene su cuarto. ¿Cómo sabe el Connect worker dónde están los cuartos?", "So each one has its own room. How does the Connect worker know where the rooms are?", { l: L(60, 60, 240, 80, "ok"), l2: L(340, 60, 240, 80, "ok"), a: B(100, 75, 160, 50, [CONN[0] + " A", CONN[1] + " A"], "", "lib 1.0"), b: B(380, 75, 160, 50, [CONN[0] + " B", CONN[1] + " B"], "", "lib 2.0"), ...Q("?") }],
+    ["Con plugin.path: la lista de carpetas. Carga cada plugin aparte, con sus propias dependencias. Cada Connect worker tiene que tenerlos.", "With plugin.path: the list of folders. It loads each plugin on its own, with its own dependencies. Every Connect worker has to have them.", Q("plugin.path = /plugins", "ok")],
   ];
 
   // Observability: lag
@@ -202,7 +202,7 @@
   D["client-id"] = [2,
     ["Tres copias de la aplicación. En el log del broker, las tres son una dirección y un puerto.", "Three copies of the application. In the log of the broker, all three are an address and a port.", opts(["10.0.0.7:51022", "10.0.0.7:51040", "10.0.0.9:40118"])],
     ["Una está pidiendo demasiado. ¿Qué te gustaría leer ahí en lugar de esos números?", "One of them is asking for too much. What would you like to read there instead of those numbers?", Q("?")],
-    ["Un nombre: client.id. Sale en los logs, las métricas y las cuotas. No autentica ni arma grupos.", "A name: client.id. It shows in the logs, the metrics and the quotas. It does not authenticate or form groups.", { ...opts(["worker-1", "worker-2", "worker-3"]), ...Q("client.id", "ok") }],
+    ["Un nombre: client.id. Sale en los logs, las métricas y las cuotas. No autentica ni arma grupos.", "A name: client.id. It shows in the logs, the metrics and the quotas. It does not authenticate or form groups.", { ...opts(["kitchen-1", "kitchen-2", "kitchen-3"]), ...Q("client.id", "ok") }],
   ];
   D["trace-header"] = [2,
     ["Un pedido pasa por tres servicios, y en cada salto es un registro distinto. Querés seguirlo de punta a punta.", "An order goes through three services, and on each hop it is a different record. You want to follow it from end to end.", chain([["tienda", "shop"], ["cobro", "billing"], ["envío", "shipping"]])],

@@ -2,6 +2,10 @@
 
 Each entry says what changed, where, and links to the document that holds the reason. The newest go first.
 
+## 2026-12-26
+
+- The Kafka course says "Connect worker", and never "worker" alone, in its explanations, its cases and its animations, and keeps it apart from the connector and its tasks. The questions and their options stay as the exam words them ([docs/site-contract.md](docs/site-contract.md)).
+
 ## 2026-12-25
 
 - Lag Zero is the place to prepare for more than one exam, and each exam is a course. The decision is record [0006](docs/adr/0006-more-than-one-exam-each-one-a-course.md), and what is taken for Spring is record [0007](docs/adr/0007-the-content-the-project-takes-for-spring.md) (T15). `README.md`, `AGENTS.md` and [onboarding/project.md](onboarding/project.md) say it.

@@ -10,9 +10,9 @@ window.INVESTIGATION = [
   },
   {
     symptom:'The archive is one refund short after a rolling upgrade.',
-    evidence:[['Worker status','The connector is RUNNING. Task 2 is FAILED in the value converter.'],['Payload trace','The producer wrote a new wire format at tickets/2/19. The old converter expects plain JSON.'],['Destination receipt','The refund event ID is absent in both the archive and quarantine.']],
+    evidence:[['Connect worker status','The connector is RUNNING. Task 2 is FAILED in the value converter.'],['Payload trace','The producer wrote a new wire format at tickets/2/19. The old converter expects plain JSON.'],['Destination receipt','The refund event ID is absent in both the archive and quarantine.']],
     decisions:[
-      ['Increase the number of tasks and resume every sink.','Another worker using the same converter encounters the same retained bytes.'],
+      ['Increase the number of tasks and resume every sink.','Another Connect worker using the same converter encounters the same retained bytes.'],
       ['Deploy a reader for both retained formats, recover the affected work and check the missing ID at the destination.','The error happened before the sink could apply the record. A narrow replay plus ID reconciliation verifies recovery.'],
       ['Advance the affected offset and close the incident once lag is zero.','Skipping the offset would preserve the missing refund. Prove a durable outcome first.']
     ],answer:1

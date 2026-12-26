@@ -1,5 +1,5 @@
 // Where the course "Kafka from scratch" of Prumathe explains each answer. A place is "lesson/scene", with the scene from 1 to 3.
-// The bank names its own place in p. The rest is here. The titles are those of the course, version 2.18.0: when a lesson
+// The bank names its own place in p. The rest is here. The titles are those of the course, version 2.19.0: when a lesson
 // or a scene changes its title, or a scene moves, this file changes too.
 
 // Each lesson: its title and the titles of its three scenes, each one in Spanish and in English.
@@ -24,9 +24,9 @@ window.PRU_LESSONS = {
   "delivery": [["La caída entre dos acciones","The crash between two actions"], ["Confirmá antes del efecto","Commit before the effect"], ["Confirmá después del efecto","Commit after the effect"], ["Prepará un plan para los eventos venenosos","Plan for poison events"]],
   "idempotence": [["Dos clases distintas de duplicado","Two different kinds of duplicate"], ["Hacé seguros los reintentos del productor","Make producer retries safe"], ["Dos llamadas a send son dos escrituras","Two send calls are two writes"], ["Elegí una identidad de negocio","Choose a business identity"]],
   "transactions": [["Hacé atómico el límite","Make the boundary atomic"], ["Abrir, escribir, confirmar o abortar","Begin, write, commit or abort"], ["Confirmá avance junto con salida","Commit progress with output"], ["Nombrá lo que queda afuera","Name what is outside"]],
-  "schemas": [["Un contrato que puede evolucionar","A contract that can evolve"], ["Separá almacenamiento de significado","Separate storage from meaning"], ["Preguntá quién tiene que leer qué","Ask who must read whose data"], ["Evolucioná a propósito","Evolve deliberately"]],
+  "schemas": [["Un contrato que puede evolucionar","A contract that can evolve"], ["Separá almacenamiento de significado","Separate storage from meaning"], ["Preguntá quién puede llegar a leer qué","Ask who may have to read whose data"], ["Evolucioná a propósito","Evolve deliberately"]],
   "connect": [["Mové datos sin escribir otro loop","Move data without a custom loop"], ["Cuatro piezas, cuatro funciones","Four pieces, four roles"], ["Hacé durable la coordinación","Keep coordination durable"], ["Inspeccioná también las tareas","Inspect the tasks too"]],
-  "connect-deploy": [["Configurá y desplegá un conector","Configure and deploy a connector"], ["Varios workers, un clúster","Many workers, one cluster"], ["Un connector es una configuración","A connector is a configuration"], ["Decidí qué hace un mensaje que falla","Decide what a failed record does"]],
+  "connect-deploy": [["Configurá y desplegá un conector","Configure and deploy a connector"], ["Varios Connect workers, un clúster","Many Connect workers, one cluster"], ["Un connector es una configuración","A connector is a configuration"], ["Decidí qué hace un mensaje que falla","Decide what a failed record does"]],
   "cdc-outbox": [["De una base de datos a un evento","From a database to an event"], ["Capturá el log de la base","Capture the database’s log"], ["Evitá el hueco de la doble escritura","Avoid the dual-write gap"], ["Conservá la identidad al reintentar","Preserve identity across retries"]],
   "streams": [["Un flujo se convierte en tabla","A stream becomes a table"], ["Describí una topología","Describe a topology"], ["Respaldá el estado local","Back up local state"], ["Cambiar claves cambia el plan","Changing keys changes the plan"]],
   "streams-state": [["Estado, agregaciones y joins","State, aggregations and joins"], ["Agregá en un store","Aggregate into a store"], ["Tres joins, tres reglas","Three joins, three rules"], ["Preguntale a la aplicación","Ask the application"]],
