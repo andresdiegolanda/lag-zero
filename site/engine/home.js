@@ -25,7 +25,7 @@
   }
   function card(c) {
     const S = saved(c), n = c.counts.questions || 0, done = Object.values(S.q || {}).filter(q => q.b >= 3).length, lag = Math.max(0, n - done), started = Object.keys(S.q || {}).length > 0;
-    const parts = [[c.counts.cases, "casos", "cases"], [c.counts.flashcards, "fichas", "flashcards"], [c.counts.forms, "formas de examen", "exam forms"], [c.counts.exercises, "ejercicios de lab", "lab exercises"], [c.counts.objectives, "objetivos del examen", "exam objectives"]].filter(x => x[0]);
+    const parts = [[c.counts.cases, "casos", "cases"], [c.counts.flashcards, "fichas", "flashcards"], [c.counts.forms, "formas de examen", "exam forms"], [c.counts.exercises, "ejercicios de lab", "lab exercises"], [c.counts.objectives, "objetivos del examen", "exam objectives"]].filter(x => x[0] && (c.open || x[2] === "exam objectives"));
     return el("article", { class: "panel hcard", id: "course-" + c.id },
       el("div", { class: "hhead" }, el("div", {}, el("h2", {}, c.name), el("p", { class: "note", lang: "en" }, c.exam.name)), el("span", { class: "tag" }, c.exam.code)),
       el("p", {}, t(...c.about)),

@@ -9,7 +9,8 @@
   // PACE: the seconds for each question in the exam.
   const PACE = Math.round(C.exam.minutes * 60 / C.exam.questions);
   const QS = window.KQ || [], cnt = {};
-  QS.forEach(q => { cnt[q.s] = (cnt[q.s] || 0) + 1; q.id = q.s + cnt[q.s]; });
+  // The id of a question is its section and its number. A bank written in several files gives the id in each question; otherwise it is its place.
+  QS.forEach(q => { cnt[q.s] = (cnt[q.s] || 0) + 1; q.id = q.id || q.s + cnt[q.s]; });
   const SEC = Object.fromEntries(SECS.map(s => [s.id, s]));
   let S = { v: 1, ts: 0, xp: 0, q: {}, streak: 0, last: "", best: 0, mocks: [], boss: {}, cards: {}, daily: "" };
   // redraw draws the current screen again without losing its state: it is what a change of language calls.
@@ -25,8 +26,21 @@
   const pc = n => t(n + " %", n + "%");
   const sep = () => t(" de ", " of ");
   const expl = q => t(q.e, q.x);
-  const OKS = [["Confirmado por todo el ISR.", "Acknowledged by the whole ISR."], ["Committed offset.", "Offset committed."], ["Entró al log.", "Appended to the log."], ["Líder y followers de acuerdo.", "Leader and followers agree."], ["Esta ya no suma lag.", "This one no longer adds lag."]];
-  const KOS = [["NotEnoughReplicas: esta no pasó.", "NotEnoughReplicas: this one did not make it."], ["Rebalance. A repasarla.", "Rebalance. Back to review."], ["Fue a la dead letter queue.", "Sent to the dead letter queue."], ["Reintento programado.", "Retry scheduled."]];
+  // What a section counts for. An exam that publishes no weight has no s.w: there it is the share that this site gives it in a random mock,
+  // and what the page shows is how many objectives it has in the guide.
+  const goals = s => window.GUIDE.sections[s.id].reduce((n, g) => n + (g[2].length || 1), 0);
+  const weight = s => s.w || s.mock;
+  const shareOf = s => s.w ? pc(s.w) + t(" del examen", " of the exam") : t(goals(s) + " objetivos", goals(s) + " objectives");
+  const topics = s => s.obj ? t(s.obj, s.objEn) : window.GUIDE.sections[s.id].map(g => t(...g[1]));
+  // The boss of a section: 10 questions, or all of them in a section that has fewer, and 8 of each 10 to win. A section still being written has none.
+  const bossN = sid => Math.min(10, inSec(sid).length), bossMin = sid => Math.ceil(bossN(sid) * .8), hasBoss = sid => inSec(sid).length >= 8;
+  const bossTen = SECS.every(s => inSec(s.id).length >= 10);
+  // How many questions a random mock has: fewer than the exam only while the bank is being written.
+  const mockN = () => SECS.reduce((a, s) => a + Math.min(s.mock, inSec(s.id).length), 0);
+  const isWhole = f => !!(window.FORMS && window.FORMS[f]) && window.FORMS[f].length === C.exam.questions;
+  const SAYS = window.SAYS || {};
+  const OKS = SAYS.ok || [["Confirmado por todo el ISR.", "Acknowledged by the whole ISR."], ["Committed offset.", "Offset committed."], ["Entró al log.", "Appended to the log."], ["Líder y followers de acuerdo.", "Leader and followers agree."], ["Esta ya no suma lag.", "This one no longer adds lag."]];
+  const KOS = SAYS.ko || [["NotEnoughReplicas: esta no pasó.", "NotEnoughReplicas: this one did not make it."], ["Rebalance. A repasarla.", "Rebalance. Back to review."], ["Fue a la dead letter queue.", "Sent to the dead letter queue."], ["Reintento programado.", "Retry scheduled."]];
   const NAV = { inicio: ["Inicio", "Home"], casos: ["Casos", "Cases"], entrenar: ["Entrenar", "Train"], simulacro: ["Exámenes", "Exams"], labs: ["Labs", "Labs"], guia: ["Guía", "Guide"], repaso: ["Repaso", "Review"], modelos: ["Modelos", "Models"], fichas: ["Fichas", "Flashcards"], libro: ["Libro", "Book"], tiempo: ["Tiempo", "Time"] };
   const ACTS = { ronda: ["Rondas por sección", "Section rounds"], jefe: ["Jefes", "Bosses"], subita: ["Muerte súbita", "Sudden death"], diario: ["Desafío del día", "Daily challenge"], repaso: ["Repaso", "Review"], simulacro: ["Simulacros", "Mock exams"], modelos: ["Modelos", "Models"], fichas: ["Fichas", "Flashcards"], libro: ["Mapa del libro", "Book map"], casos: ["Casos", "Casebook"], labs: ["Laboratorio", "Lab bench"], guia: ["Guía de campo", "Field guide"], otros: ["Inicio y menús", "Home and menus"] };
   const fmt = x => { x = Math.round(x); if (x < 60) return x + " s"; const m = Math.floor(x / 60); return m < 60 ? m + " min" : Math.floor(m / 60) + " h " + String(m % 60).padStart(2, "0") + " min"; };
@@ -113,7 +127,8 @@
   // mouse nor keyboard: there the same words are written above the list (what).
   const WHAT = {
     train: () => t("Para aprender: 8 preguntas, primero las que fallaste. Sin límite de errores.", "To learn: 8 questions, first the ones you missed. No limit of mistakes."),
-    boss: () => t("Para comprobar que ya sabés: 10 al azar, con 3 vidas. Se gana con 8.", "To prove you know it: 10 at random, with 3 lives. You win with 8."),
+    boss: () => bossTen ? t("Para comprobar que ya sabés: 10 al azar, con 3 vidas. Se gana con 8.", "To prove you know it: 10 at random, with 3 lives. You win with 8.")
+      : t("Para comprobar que ya sabés: hasta 10 al azar, con 3 vidas. Se gana con 8 de cada 10.", "To prove you know it: up to 10 at random, with 3 lives. You win with 8 out of every 10."),
   };
   let hintN = 0;
   function hinted(kind, btn) { const id = "h" + (++hintN); btn.setAttribute("aria-describedby", id); return el("span", { class: "hinted" }, btn, el("span", { class: "tipbox", role: "tooltip", id }, WHAT[kind]())); }
@@ -185,12 +200,12 @@
     }
     const end = () => {
       cur = null; secNow = ""; let extra = 0, win = false; const shown = cfg.sudden ? okN + (done ? 1 : 0) : total;
-      if (cfg.kind === "jefe") { win = okN >= 8 && lives > 0; if (win && !S.boss[cfg.sid]) { S.boss[cfg.sid] = day(); extra = 100; } }
+      if (cfg.kind === "jefe") { win = okN >= bossMin(cfg.sid) && lives > 0; if (win && !S.boss[cfg.sid]) { S.boss[cfg.sid] = day(); extra = 100; } }
       if (cfg.kind === "subita" && okN > S.best) { S.best = okN; extra = 5 * okN; }
       if (cfg.kind === "diario" && S.daily !== day()) { S.daily = day(); extra = 50; }
       S.xp += extra; save();
       const d = lag0 - totalLag(), best = S.best;
-      const msg = () => cfg.kind === "jefe" ? (win ? t("Jefe vencido. La partición " + SEC[cfg.sid].n + " es tuya.", "Boss defeated. The " + SEC[cfg.sid].en + " partition is yours.") : t("El jefe aguantó: hacen falta 8 de 10 sin perder las 3 vidas.", "The boss held: you need 8 out of 10 without losing all 3 lives."))
+      const msg = () => cfg.kind === "jefe" ? (win ? t("Jefe vencido. La partición " + SEC[cfg.sid].n + " es tuya.", "Boss defeated. The " + SEC[cfg.sid].en + " partition is yours.") : t("El jefe aguantó: hacen falta " + bossMin(cfg.sid) + " de " + bossN(cfg.sid) + " sin perder las 3 vidas.", "The boss held: you need " + bossMin(cfg.sid) + " out of " + bossN(cfg.sid) + " without losing all 3 lives."))
         : cfg.kind === "subita" ? t("Aguantaste " + okN + " seguidas. Tu mejor marca: " + best + ".", "You lasted " + okN + " in a row. Your best: " + best + ".")
         : t(okN + " de " + shown + " correctas.", okN + " of " + shown + " correct.");
       redraw = () => view.replaceChildren(el("div", { class: "panel center" }, el("h2", {}, cfg.title() + t(": resultado", ": result")), el("p", { class: "big" }, msg()),
@@ -246,7 +261,8 @@
   const review = () => runRound({ act: "repaso", tips: true, title: () => t("Repaso", "Review"), qs: sh(QS.filter(q => box(q.id) === 1)).concat(sh(QS.filter(q => box(q.id) === 2))).slice(0, 10), again: review });
   const daily = () => { let s = 0; for (const c of day()) s = (s * 31 + c.charCodeAt(0)) % 9973; const qs = []; for (let k = 0; k < 5; k++) qs.push(QS[(s + k * 37) % QS.length]); runRound({ act: "diario", tips: true, title: () => t("Desafío del día", "Daily challenge"), qs, kind: "diario", again: daily }); };
 
-  // Mock exam: as many questions and minutes as the course says, with the weight of each section, and no feedback until it is submitted.
+  // Mock exam: as many questions and minutes as the course says, with the share of each section, and no feedback until it is submitted.
+  // A random one that the bank cannot fill yet is only practice: it passes nothing and says so.
   function mock(form) {
     const F = form && window.FORMS && window.FORMS[form], name = () => F ? t("Forma ", "Form ") + form : t("Simulacro aleatorio", "Random mock");
     const list = F ? sh(F) : sh(SECS.flatMap(s => sh(inSec(s.id)).slice(0, s.mock))), ws = list.map(q => qWidget(q, () => paint())), flags = {}, view = $("#view");
@@ -274,17 +290,18 @@
       const used = C.exam.minutes * 60 - left, answered = ws.filter(w => w.ready()).length;
       const by = {}; let ok = 0; const wrong = [];
       list.forEach((q, k) => { const good = ws[k].ready() && ws[k].check(); if (!F) grade(q, good, 1); by[q.s] = by[q.s] || [0, 0]; by[q.s][1]++; if (good) { ok++; by[q.s][0]++; } else wrong.push(q); });
-      const pct = Math.round(100 * ok / list.length), pass = pct >= C.exam.line;
+      const whole = list.length === C.exam.questions;
+      const pct = Math.round(100 * ok / list.length), pass = whole && pct >= C.exam.line;
       if (F) touch();
       S.mocks.push({ d: day(), p: pct, s: by, u: used, k: answered, f: form || "" }); if (pass) S.xp += 300; save();
       redraw = () => view.replaceChildren(el("div", { class: "panel" }, el("h2", {}, name() + ": " + pc(pct)),
-        el("p", { class: "big" }, pass ? t("Pasaste la línea de " + C.exam.line + " %. ", "You cleared the " + C.exam.line + "% line. ") + (pct >= 85 ? t("Con este margen ya podés reservar fecha.", "With this margin you can book a date.") : t("Repetilo hasta tener margen.", "Repeat it until you have a margin.")) : t("Todavía no. Las secciones flojas están abajo.", "Not yet. The weak sections are below.")),
+        el("p", { class: "big" }, !whole ? t("Este simulacro tuvo " + list.length + " de las " + C.exam.questions + " preguntas del examen: el banco todavía se está escribiendo, y el resultado no dice si estás listo.", "This mock had " + list.length + " of the " + C.exam.questions + " questions of the exam: the bank is still being written, and the result does not say whether you are ready.") : pass ? t("Pasaste la línea de " + C.exam.line + " %. ", "You cleared the " + C.exam.line + "% line. ") + (pct >= 85 ? t("Con este margen ya podés reservar fecha.", "With this margin you can book a date.") : t("Repetilo hasta tener margen.", "Repeat it until you have a margin.")) : t("Todavía no. Las secciones flojas están abajo.", "Not yet. The weak sections are below.")),
         el("p", { class: "fine" }, t(...C.exam.lineNote)),
         answered ? el("p", {}, t("Usaste " + fmt(used) + " de los " + C.exam.minutes + " minutos: " + Math.round(used / answered) + " s por pregunta respondida.", "You used " + fmt(used) + " of the " + C.exam.minutes + " minutes: " + Math.round(used / answered) + " s per answered question.")) : null,
         el("div", { class: "bysec" }, SECS.map(s => { const b = by[s.id] || [0, 0], p = b[1] ? Math.round(100 * b[0] / b[1]) : 0; return el("div", { class: "srow" }, el("span", {}, sname(s)), el("div", { class: "bar" }, el("i", { class: p < C.exam.line ? "lowb" : "", style: "width:" + p + "%" })), el("b", {}, b[0] + sep() + b[1])); })),
         el("h3", {}, wrong.length ? t("Las " + wrong.length + " que fallaste", "The " + wrong.length + " you missed") : t("Ninguna fallada", "None missed")),
         wrong.map(q => el("details", { class: "wr", ontoggle: e => { const d = e.currentTarget; if (d.open && animHas(q.v) && !d.querySelector(".anim")) d.append(animPlayer(q.v, { full: true }).node); } }, el("summary", {}, q.q), el("p", {}, el("b", {}, t("Respuesta: ", "Answer: ")), q.t === "x" ? q.lab.map((lb, n) => lb + " = " + q.o[n]).join(" · ") : q.t === "o" ? q.o.join(" → ") : q.a.map(x => q.o[x]).join(" · ")), el("p", {}, expl(q)), refs(q, true) || "")),
-        el("div", { class: "row" }, F ? el("button", { class: "btn", onclick: () => go("casos") }, t("Volver a los casos", "Back to the cases")) : el("button", { class: "btn", onclick: () => go("repaso") }, t("Repasar las falladas", "Review the missed ones")), el("button", { class: "btn ghost", onclick: () => go("simulacro") }, t("Sala de examen", "Exam room")))));
+        el("div", { class: "row" }, F ? has("casos") && el("button", { class: "btn", onclick: () => go("casos") }, t("Volver a los casos", "Back to the cases")) : el("button", { class: "btn", onclick: () => go("repaso") }, t("Repasar las falladas", "Review the missed ones")), el("button", { class: "btn ghost", onclick: () => go("simulacro") }, t("Sala de examen", "Exam room")))));
       redraw(); window.scrollTo(0, 0);
     };
     redraw = paint; paint();
@@ -293,33 +310,34 @@
   const V = {};
   V.inicio = () => {
     const lag = totalLag(), last = S.mocks[S.mocks.length - 1];
-    const ready = Math.round(SECS.reduce((a, s) => a + s.w * (1 - lagOf(s.id) / inSec(s.id).length), 0) / SECS.reduce((a, s) => a + s.w, 0) * 100);
+    const ready = Math.round(SECS.reduce((a, s) => a + (inSec(s.id).length ? weight(s) * (1 - lagOf(s.id) / inSec(s.id).length) : 0), 0) / SECS.reduce((a, s) => a + weight(s), 0) * 100);
     const due = QS.filter(q => box(q.id) === 1 || box(q.id) === 2).length;
     return el("div", {},
       el("section", { class: "hero" }, el("h1", {}, "Lag Zero"), el("p", {}, t("El tópico ", "The "), el("code", {}, C.exam.topic),
           t(" tiene " + SECS.length + " particiones y " + QS.length + " registros. Cada pregunta que dominás es un committed offset. El examen se rinde con el lag en cero.", " topic has " + SECS.length + " partitions and " + QS.length + " records. Every question you master is a committed offset. You sit the exam with lag at zero.")),
+        !C.open && el("p", {}, el("b", {}, t("Curso en preparación. ", "Course in preparation. ")), t(...window.GUIDE.coming)),
         C.prumathe.open && el("div", { class: "row course" }, el("span", {}, t(...C.prumathe.lead)),
           el("a", { class: "btn sm", href: C.prumathe.url + "?lang=" + window.LANG, target: "_blank", rel: "noopener" }, t(...C.prumathe.name)),
           el("a", { class: "btn ghost sm", href: C.prumathe.url + "big-picture?lang=" + window.LANG, target: "_blank", rel: "noopener" }, t("Su panorama", "Its big picture"))),
         el("div", { class: "tiles" },
           el("div", { class: "tile" }, el("b", { class: lag ? "" : "zero" }, lag), el("small", {}, t("registros de lag", "records of lag"))),
-          el("div", { class: "tile" }, el("b", {}, pc(ready)), el("small", {}, t("preparación, pesada por sección", "readiness, weighted by section"))),
+          el("div", { class: "tile" }, el("b", {}, pc(ready)), el("small", {}, SECS[0].w ? t("preparación, pesada por sección", "readiness, weighted by section") : t("preparación, según los objetivos de cada sección", "readiness, by the objectives of each section"))),
           el("div", { class: "tile" }, el("b", {}, last ? pc(last.p) : t("sin rendir", "not taken")), el("small", {}, t("último simulacro", "last mock exam"))),
           el("div", { class: "tile" }, el("b", {}, S.best), el("small", {}, t("récord en muerte súbita", "sudden death record"))))),
       el("section", { class: "panel" }, el("h2", {}, t("El tópico, partición por partición", "The topic, partition by partition")),
         el("p", { class: "fine" }, t("Gris: sin ver. Rojo: fallada. Verde claro: acertada una vez. Verde: dominada, dos aciertos seguidos.", "Grey: not seen. Red: missed. Light green: right once. Green: mastered, two right answers in a row.")),
         whatList(),
         SECS.map(s => el("div", { class: "prow" },
-          el("div", { class: "pname" }, el("b", {}, sname(s)), el("small", {}, pc(s.w) + t(" del examen", " of the exam") + (S.boss[s.id] ? t(" · jefe vencido", " · boss defeated") : ""))),
+          el("div", { class: "pname" }, el("b", {}, sname(s)), el("small", {}, shareOf(s) + (S.boss[s.id] ? t(" · jefe vencido", " · boss defeated") : ""))),
           el("div", { class: "cells" }, inSec(s.id).map(q => el("span", { class: "rec b" + box(q.id), title: q.id }))),
           el("div", { class: "plag" }, el("b", { class: lagOf(s.id) ? "" : "zero" }, lagOf(s.id)), el("small", {}, "lag")),
-          el("div", { class: "pact" }, hinted("train", el("button", { class: "btn sm", onclick: () => train(s.id) }, t("Entrenar", "Train"))), hinted("boss", el("button", { class: "btn ghost sm", onclick: () => boss(s.id) }, t("Jefe", "Boss"))))))),
+          el("div", { class: "pact" }, hinted("train", el("button", { class: "btn sm", onclick: () => train(s.id) }, t("Entrenar", "Train"))), hasBoss(s.id) && hinted("boss", el("button", { class: "btn ghost sm", onclick: () => boss(s.id) }, t("Jefe", "Boss"))))))),
       el("section", { class: "modes" },
         has("casos") ? mode(t("Libro de casos", "Casebook"), t(C.counts.cases + " " + C.casebook[0] + " Llevás " + Object.values(S.cs || {}).filter(x => x.d).length + " cerrados.", C.counts.cases + " " + C.casebook[1] + " You have closed " + Object.values(S.cs || {}).filter(x => x.d).length + "."), t("Abrir los casos", "Open the cases"), () => go("casos")) : null,
         mode(t("Desafío del día", "Daily challenge"), S.daily === day() ? t("Hecho por hoy. Mañana hay otro.", "Done for today. There is another one tomorrow.") : t("Cinco preguntas, 50 XP de regalo y la racha sigue viva.", "Five questions, 50 bonus XP and the streak stays alive."), t("Jugar", "Play"), daily),
         mode(t("Repaso", "Review"), due ? t(due + " preguntas esperan consolidarse.", due + " questions are waiting to settle.") : t("Nada pendiente de repaso.", "Nothing pending for review."), t("Repasar", "Review"), review),
         mode(t("Muerte súbita", "Sudden death"), t("Todas las secciones mezcladas. Se termina con el primer error.", "All sections mixed. It ends at the first mistake."), t("A ver cuánto aguanto", "See how long I last"), sudden),
-        mode(t("Sala de examen", "Exam room"), t("Formas A y B y un simulacro aleatorio: " + C.exam.questions + " preguntas en " + C.exam.minutes + " minutos.", "Forms A and B and a random mock: " + C.exam.questions + " questions in " + C.exam.minutes + " minutes."), t("Entrar", "Enter"), () => go("simulacro"))),
+        mode(t("Sala de examen", "Exam room"), isWhole("A") && isWhole("B") ? t("Formas A y B y un simulacro aleatorio: " + C.exam.questions + " preguntas en " + C.exam.minutes + " minutos.", "Forms A and B and a random mock: " + C.exam.questions + " questions in " + C.exam.minutes + " minutes.") : t("Un simulacro aleatorio, con " + C.exam.minutes + " minutos. Las formas A y B se están escribiendo.", "A random mock, with " + C.exam.minutes + " minutes. Forms A and B are being written."), t("Entrar", "Enter"), () => go("simulacro"))),
       el("details", { class: "panel" }, el("summary", {}, t("Copia del progreso", "Progress backup")), backup()));
   };
   const mode = (h, d, b, fn) => el("div", { class: "mode" }, el("h3", {}, h), el("p", {}, d), el("button", { class: "btn", onclick: fn }, b));
@@ -331,22 +349,26 @@
         el("button", { class: "btn ghost sm", onclick: () => { try { const o = JSON.parse(ta.value); if (o && o.v === 1) { S = Object.assign(S, o); save(); route(); toast(t("Progreso restaurado", "Progress restored")); } } catch (e) { toast(t("Ese texto no es una copia válida", "That text is not a valid backup")); } } }, t("Restaurar desde el texto", "Restore from the text")), rst));
   }
   V.entrenar = () => el("div", {}, el("section", { class: "panel" }, el("h2", {}, t("Entrenar por sección", "Train by section")),
-    el("p", {}, t("Una ronda son 8 preguntas: primero las que fallaste, después las nuevas. El jefe son 10 al azar con 3 vidas; se vence con 8.", "A round is 8 questions: first the ones you missed, then the new ones. The boss is 10 at random with 3 lives; you beat it with 8.")),
-    SECS.map(s => el("div", { class: "prow" }, el("div", { class: "pname" }, el("b", {}, sname(s)), el("small", {}, t(s.en + " · " + s.w + " %", s.w + "% of the exam"))),
-      el("ul", { class: "obj" }, t(s.obj, s.objEn).map(o => el("li", {}, o))),
+    el("p", {}, t("Una ronda son 8 preguntas: primero las que fallaste, después las nuevas. " + (bossTen ? "El jefe son 10 al azar con 3 vidas; se vence con 8." : "El jefe son hasta 10 al azar con 3 vidas; se vence con 8 de cada 10."), "A round is 8 questions: first the ones you missed, then the new ones. " + (bossTen ? "The boss is 10 at random with 3 lives; you beat it with 8." : "The boss is up to 10 at random with 3 lives; you beat it with 8 out of every 10."))),
+    SECS.map(s => el("div", { class: "prow" }, el("div", { class: "pname" }, el("b", {}, sname(s)), el("small", {}, s.w ? t(s.en + " · " + s.w + " %", s.w + "% of the exam") : t(s.en + " · ", "") + shareOf(s))),
+      el("ul", { class: "obj" }, topics(s).map(o => el("li", {}, o))),
       el("div", { class: "plag" }, el("b", { class: lagOf(s.id) ? "" : "zero" }, lagOf(s.id)), el("small", {}, t("de ", "of ") + inSec(s.id).length)),
-      el("div", { class: "pact" }, hinted("train", el("button", { class: "btn sm", onclick: () => train(s.id) }, t("Ronda de 8", "Round of 8"))), hinted("boss", el("button", { class: "btn ghost sm", onclick: () => boss(s.id) }, S.boss[s.id] ? t("Jefe (vencido)", "Boss (defeated)") : t("Jefe", "Boss"))))))));
+      el("div", { class: "pact" }, hinted("train", el("button", { class: "btn sm", onclick: () => train(s.id) }, t("Ronda de 8", "Round of 8"))), hasBoss(s.id) && hinted("boss", el("button", { class: "btn ghost sm", onclick: () => boss(s.id) }, S.boss[s.id] ? t("Jefe (vencido)", "Boss (defeated)") : t("Jefe", "Boss"))))))));
   V.simulacro = () => {
     const last = f => { const m = S.mocks.filter(x => (x.f || "") === f).pop(); return m ? t("Último: ", "Last: ") + pc(m.p) : t("Sin rendir", "Not taken"); };
     const card = (h, d, f) => el("div", { class: "mode" }, el("h3", {}, h), el("p", {}, d), el("p", { class: "fine" }, last(f)), el("button", { class: "btn", onclick: () => mock(f) }, t("Empezar", "Start")));
-    const forms = !!window.FORMS;
+    // A fixed form is offered when it is whole. Until then its card says how much is written, and shows none of its questions.
+    const fixed = (f, d) => isWhole(f) ? card(t("Forma ", "Form ") + f, d, f)
+      : (window.FORMS || {})[f] ? el("div", { class: "mode" }, el("h3", {}, t("Forma ", "Form ") + f), el("p", {}, t("En preparación: " + window.FORMS[f].length + " de " + C.exam.questions + " preguntas escritas.", "In preparation: " + window.FORMS[f].length + " of " + C.exam.questions + " questions written."))) : null;
     return el("div", {}, el("section", { class: "panel" }, el("h2", {}, t("Sala de examen", "Exam room")),
       el("p", {}, t("Exámenes de " + C.exam.questions + " preguntas en " + C.exam.minutes + " minutos, sin corrección hasta entregar. Las formas A y B son fijas: guardalas sin ver hasta haber estudiado. El simulacro aleatorio se arma cada vez con el banco de Entrenar.", "Exams of " + C.exam.questions + " questions in " + C.exam.minutes + " minutes, with no feedback until you submit. Forms A and B are fixed: keep them unseen until you have studied. The random mock is built each time from the Train bank.")),
       el("p", { class: "fine" }, t(...C.exam.note))),
       el("section", { class: "modes" },
-        forms ? card(t("Forma A", "Form A"), t("Fija. Rendila de una sentada y después reproducí en el lab tus decisiones más flojas.", "Fixed. Take it in one sitting, then reproduce your weakest decisions in the lab."), "A") : null,
-        forms ? card(t("Forma B", "Form B"), t("Fija. Rendila otro día y sin apuntes.", "Fixed. Take it on another day, without notes."), "B") : null,
-        card(t("Simulacro aleatorio", "Random mock"), t("Del banco de " + QS.length + " preguntas, con el peso de cada sección: " + SECS.map(s => s.mock + " de " + s.n).join(", ") + ".", "From the bank of " + QS.length + " questions, weighted by section: " + SECS.map(s => s.mock + " from " + s.en).join(", ") + "."), "")),
+        fixed("A", has("labs") ? t("Fija. Rendila de una sentada y después reproducí en el lab tus decisiones más flojas.", "Fixed. Take it in one sitting, then reproduce your weakest decisions in the lab.") : t("Fija. Rendila de una sentada y sin apuntes, y después leé en Prumathe lo que fallaste.", "Fixed. Take it in one sitting, without notes, then read on Prumathe what you missed.")),
+        fixed("B", t("Fija. Rendila otro día y sin apuntes.", "Fixed. Take it on another day, without notes.")),
+        card(t("Simulacro aleatorio", "Random mock"), t("Del banco de " + QS.length + " preguntas, " + (SECS[0].w ? "con el peso de cada sección: " : "según los objetivos de cada sección: ") + SECS.map(s => s.mock + " de " + s.n).join(", ") + ".", "From the bank of " + QS.length + " questions, " + (SECS[0].w ? "weighted by section: " : "by the objectives of each section: ") + SECS.map(s => s.mock + " from " + s.en).join(", ") + ".")
+          + (mockN() < C.exam.questions ? t(" Hoy el banco alcanza para " + mockN() + " de " + C.exam.questions + ".", " Today the bank is enough for " + mockN() + " of " + C.exam.questions + ".") : ""), "")),
+      C.exam.mockNote ? el("p", { class: "fine" }, t(...C.exam.mockNote)) : null,
       el("section", { class: "panel" }, el("h3", {}, t("Historial", "History")), S.mocks.length ? el("div", { class: "scroll" }, el("table", { class: "mini" }, el("tr", {}, el("th", {}, t("Fecha", "Date")), el("th", {}, t("Examen", "Exam")), el("th", {}, t("Puntaje", "Score")), el("th", {}, t("Tiempo", "Time")), SECS.map(s => el("th", {}, s.id))),
         S.mocks.slice().reverse().map(m => el("tr", {}, el("td", {}, m.d), el("td", {}, m.f ? t("Forma ", "Form ") + m.f : t("Aleatorio", "Random")), el("td", { class: m.p >= C.exam.line ? "y" : "n" }, pc(m.p)), el("td", {}, m.u != null ? fmt(m.u) : ""), SECS.map(s => el("td", {}, m.s[s.id] ? m.s[s.id][0] + "/" + m.s[s.id][1] : "")))))) : el("p", { class: "fine" }, t("Todavía no rendiste ninguno.", "You have not taken one yet."))));
   };
