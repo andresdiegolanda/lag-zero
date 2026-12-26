@@ -133,7 +133,7 @@
   const list = s => s.trim().split(/\s+/);
   // One animation for each question of the two forms, in their order.
   window.FORM_ANIM = {
-    A: list(`segments offset-place key-bytes group-share all-isr two-roles offset-stays tombstone order-scope offset-place
+    A: list(`segments offset-place key-bytes key-order all-isr two-roles offset-stays tombstone order-scope offset-place
       compact-keep in-sync mod-change business-id send-receipt truck retry-which two-sends poll-late next-offset
       reset-when txn-order txn-limit backward-field who-first doors admin-each new-group fencing commit-first
       timeout-doubt stream-table rekey rekey changelog grace join-triggers windows-kinds source-sink tasks-max

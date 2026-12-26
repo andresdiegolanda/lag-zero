@@ -46,7 +46,7 @@ window.PRU_AT = {
   // The two exam forms, in the order of their rows.
   forms: {
     A: [
-      "retention/1", "record/3", "keys-order/1", "consumer-groups/2", "durability/2",
+      "retention/1", "record/3", "keys-order/1", "keys-order/1", "durability/2",
       "start/3", "compaction/3", "compaction/2", "partitions/3", "partitions/1",
       "retention/3", "replication/2", "keys-order/3", "record/3", "producer/1",
       "producer/2", "errors-retries/1", "idempotence/2", "consumer-loop/2", "offsets/1",

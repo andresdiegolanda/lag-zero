@@ -5,31 +5,31 @@ window.RECALL = {
       {
         "question": "What happens to a record after a consumer reads it?",
         "options": [
-          "It is deleted immediately",
           "It stays until the cleanup policy removes it",
-          "It moves to another topic"
+          "It is deleted as soon as the group commits its offset",
+          "It moves to another topic for the consumers that remain"
         ],
-        "correct": 1,
+        "correct": 0,
         "explanation": "The broker cleans data according to retention and compaction policies, independently of an ordinary consumer reading it."
       },
       {
         "question": "Which of these names is an event, in the sense this lesson uses?",
         "options": [
-          "OrderPlaced",
           "ShipOrder",
-          "GetOrderStatus"
+          "GetOrderStatus",
+          "OrderPlaced"
         ],
-        "correct": 0,
+        "correct": 2,
         "explanation": "An event states a fact in the past tense. ShipOrder is a command; GetOrderStatus is a query."
       },
       {
         "question": "A new consumer group starts reading a topic from the beginning. What can it see?",
         "options": [
+          "Every record ever written, since the topic was created",
           "Only the records still retained; what retention removed is gone",
-          "Every record ever written to the topic",
-          "Only the records written after the group was created"
+          "Only the records written after the group was created, nothing older"
         ],
-        "correct": 0,
+        "correct": 1,
         "explanation": "Replay reaches back to the earliest retained offset, not to the first record ever written."
       }
     ],
@@ -37,11 +37,11 @@ window.RECALL = {
       {
         "question": "You add partitions. What happens to existing records?",
         "options": [
-          "They are automatically rehashed",
-          "They stay in their original partitions",
-          "They lose their offsets"
+          "They stay in their original partitions, with their offsets",
+          "They are rehashed and moved to the partitions their keys now map to",
+          "They lose their offsets and are numbered again"
         ],
-        "correct": 1,
+        "correct": 0,
         "explanation": "Only subsequent partition choices use the new count. Old data does not move to preserve key ordering for you."
       },
       {
@@ -57,11 +57,11 @@ window.RECALL = {
       {
         "question": "You want all the events of one order to stay ordered, and you also want to spread load. Which key?",
         "options": [
-          "The order ID: the smallest entity whose events need ordering",
-          "The store ID: it groups more events together",
-          "A null key: the client spreads it best"
+          "The store ID: it groups more events of one place under a single key",
+          "A null key: the client spreads those records best of all",
+          "The order ID: the smallest entity whose events need ordering"
         ],
-        "correct": 0,
+        "correct": 2,
         "explanation": "A larger entity concentrates load on one partition; a null key gives up ordering altogether."
       }
     ],
@@ -69,8 +69,8 @@ window.RECALL = {
       {
         "question": "send() returned without an immediate error. What does that guarantee?",
         "options": [
-          "The record is already replicated",
-          "The consumer processed it",
+          "That the record is already replicated to every in-sync replica",
+          "That the consumer has already received and processed it",
           "Only that the asynchronous send was accepted; inspect completion"
         ],
         "correct": 2,
@@ -89,11 +89,11 @@ window.RECALL = {
       {
         "question": "A send fails after delivery.timeout.ms. What do you know about that record?",
         "options": [
-          "The outcome is uncertain: it may or may not have reached Kafka",
-          "It was certainly not written",
-          "It was written exactly once, so a retry would duplicate it"
+          "It was certainly not written, so retrying it is always safe",
+          "It was written exactly once, so a retry would duplicate it",
+          "The outcome is uncertain: it may or may not have reached Kafka"
         ],
-        "correct": 0,
+        "correct": 2,
         "explanation": "A timeout is the absence of an answer, not a negative answer. The retry strategy has to live with duplicates."
       }
     ],
@@ -111,21 +111,21 @@ window.RECALL = {
       {
         "question": "What does lag measure for an ordinary consumer group?",
         "options": [
-          "The distance in offsets between the log end and the committed position",
-          "The seconds since the last commit",
-          "The exact number of unprocessed business events"
+          "The seconds that went by since the group last committed",
+          "The exact number of business events that are still waiting to be processed",
+          "The distance in offsets between the log end and the committed position"
         ],
-        "correct": 0,
+        "correct": 2,
         "explanation": "Lag counts offsets, and offsets can have gaps from compaction or transaction markers. It is not time and not business completion."
       },
       {
         "question": "A group has valid committed offsets and auto.offset.reset=earliest. On restart it...",
         "options": [
-          "Resumes from the committed offset; earliest applies only without a valid bookmark",
-          "Starts again from offset 0",
-          "Skips to the latest offset"
+          "Starts again from offset 0, because earliest always means the beginning",
+          "Skips to the latest offset and ignores the one the group committed",
+          "Resumes from its committed offset; earliest applies only without one"
         ],
-        "correct": 0,
+        "correct": 2,
         "explanation": "The reset policy answers \"where do I start when there is no bookmark\". A valid bookmark wins."
       }
     ],
@@ -134,30 +134,30 @@ window.RECALL = {
         "question": "A consumer processes one batch for too long. What can happen?",
         "options": [
           "Kafka adds partitions automatically",
-          "Its assignment can be revoked",
-          "Its records are deleted"
+          "Its records are deleted from the partition",
+          "Its assignment can be revoked"
         ],
-        "correct": 1,
+        "correct": 2,
         "explanation": "Exceeding max.poll.interval.ms can remove a member from active ownership. Work and offset commits must account for that."
       },
       {
         "question": "Who tracks membership and triggers a rebalance for a consumer group?",
         "options": [
-          "The group coordinator, a broker",
           "The producer that writes the topic",
+          "The group coordinator, a broker",
           "The consumer with the lowest member ID"
         ],
-        "correct": 0,
+        "correct": 1,
         "explanation": "Each group has a coordinator broker. Members heartbeat to it and it drives reassignment."
       },
       {
         "question": "The lab sets group.protocol=classic. What does the newer protocol (group.protocol=consumer) change?",
         "options": [
+          "Several members of one group can read the same partition at once",
           "Assignment moves to the server side; clients opt in explicitly",
-          "Several members of one group can share a partition",
-          "Offsets stop being committed to Kafka"
+          "Offsets stop being committed to Kafka and move to the client"
         ],
-        "correct": 0,
+        "correct": 1,
         "explanation": "The server-side protocol reduces disruptive rebalances. Sharing a partition is what share groups do, a different model."
       }
     ],
@@ -165,19 +165,19 @@ window.RECALL = {
       {
         "question": "ISR has one member, min ISR is 2, acks=all. What happens?",
         "options": [
-          "The write succeeds on one copy",
-          "The write is rejected or retries until timeout",
-          "The write succeeds as soon as the leader has it"
+          "The write succeeds on the one copy that is left",
+          "The write succeeds as soon as the leader has it",
+          "The write is rejected or retries until timeout"
         ],
-        "correct": 1,
+        "correct": 2,
         "explanation": "The current ISR cannot meet the configured minimum. The producer must handle the error."
       },
       {
         "question": "acks=1, min.insync.replicas=2 and the ISR has one member. What happens to the write?",
         "options": [
           "It is accepted: with acks=1 only the leader has to acknowledge",
-          "It is rejected with NotEnoughReplicas",
-          "It waits until a second replica joins the ISR"
+          "It is rejected with NotEnoughReplicas, the same as with acks=all",
+          "It waits until a second replica joins the ISR again"
         ],
         "correct": 0,
         "explanation": "min.insync.replicas is enforced for acks=all writes. With acks=1 the setting does not protect the write."
@@ -185,11 +185,11 @@ window.RECALL = {
       {
         "question": "What does a successful acks=all acknowledgment tell you?",
         "options": [
+          "A consumer of the topic already processed and committed the record",
           "The required in-sync replicas stored the record",
-          "A consumer processed the record",
-          "The record can never be lost, whatever happens"
+          "The record can never be lost now, whatever happens next"
         ],
-        "correct": 0,
+        "correct": 1,
         "explanation": "It is a storage guarantee bounded by the ISR and the minimum you configured. Not a business receipt, not an absolute."
       }
     ],
@@ -207,11 +207,11 @@ window.RECALL = {
       {
         "question": "When does compaction remove an older value for a key?",
         "options": [
-          "Asynchronously, when the cleaner runs over closed segments",
-          "At write time, as soon as the newer value arrives",
-          "When a consumer reads past it"
+          "At write time, as soon as the newer value for the key arrives",
+          "When a consumer of the topic reads past it",
+          "Asynchronously, when the cleaner runs over closed segments"
         ],
-        "correct": 0,
+        "correct": 2,
         "explanation": "Compaction is cleanup, not an upsert. Until it runs, a reader applying the log in order still gets the right table."
       },
       {
@@ -219,7 +219,7 @@ window.RECALL = {
         "options": [
           "Yes: retention can delete segments, including a key’s latest value",
           "No: compaction always preserves the latest value",
-          "Only if that value is a tombstone"
+          "Only if that latest value is a tombstone; never in any other case"
         ],
         "correct": 0,
         "explanation": "With both policies, time or size retention still applies to segments. Compaction alone keeps the latest value; the combination does not promise it."
@@ -229,11 +229,11 @@ window.RECALL = {
       {
         "question": "An effect succeeds, then the process crashes before committing. What is the risk?",
         "options": [
-          "The input may be processed again",
-          "Kafka deletes the input",
-          "The broker rolls back the external effect"
+          "Kafka deletes the input record to avoid repeating it",
+          "The broker rolls back the external effect",
+          "The input may be processed again"
         ],
-        "correct": 0,
+        "correct": 2,
         "explanation": "The durable bookmark still points before that record. The external effect is outside Kafka’s offset transaction."
       },
       {
@@ -247,13 +247,13 @@ window.RECALL = {
         "explanation": "The bookmark already points past the record, so nobody comes back for it. Committing first trades duplicates for loss."
       },
       {
-        "question": "Why is a dead-letter topic not a complete answer to poison events?",
+        "question": "Why is a dead letter topic not a complete answer to poison events?",
         "options": [
-          "Routing around an event can break per-entity ordering, and the topic needs an owner and a replay procedure",
-          "Kafka cannot write to two topics from one application",
-          "Dead-letter topics are not retained"
+          "Kafka cannot write to two different topics from one and the same application",
+          "Dead letter topics are not retained, so their events are lost a while after they arrive",
+          "Skipping it can break per-key order, and someone must own and replay that topic"
         ],
-        "correct": 0,
+        "correct": 2,
         "explanation": "The mechanism is easy; the policy is the work: what to skip, who looks, how it comes back."
       }
     ],
@@ -261,31 +261,31 @@ window.RECALL = {
       {
         "question": "What can a Kafka transaction atomically include?",
         "options": [
-          "Kafka output records and consumer offsets",
           "Any external payment automatically",
-          "All HTTP calls in the application"
+          "Kafka output records and consumer offsets",
+          "All the HTTP calls that the application makes"
         ],
-        "correct": 0,
+        "correct": 1,
         "explanation": "External effects require a separate coordination pattern. Kafka’s atomic boundary covers Kafka records and transactional offset commits."
       },
       {
         "question": "A read_committed consumer reaches an open transaction. What does it see?",
         "options": [
-          "It stops at the last stable offset until the transaction commits or aborts",
-          "The uncommitted records, flagged as pending",
-          "Only the aborted records"
+          "The uncommitted records, each one flagged as still pending",
+          "Only the records of the transactions that were aborted before",
+          "It waits at the last stable offset until the transaction ends"
         ],
-        "correct": 0,
+        "correct": 2,
         "explanation": "That waiting is why read_committed can show more apparent lag and latency than read_uncommitted."
       },
       {
         "question": "What does a stable transactional.id give you across restarts?",
         "options": [
-          "Fencing: an older instance with the same ID is rejected",
           "Automatic deduplication of business requests",
-          "Exactly-once delivery to any external system"
+          "Exactly-once delivery to any external system that it calls",
+          "Fencing: an older instance with the same ID is rejected"
         ],
-        "correct": 0,
+        "correct": 2,
         "explanation": "Fencing protects the Kafka boundary from a zombie writer. Business deduplication and external effects remain your design."
       }
     ],
@@ -298,14 +298,14 @@ window.RECALL = {
           "The broker can parse JSON"
         ],
         "correct": 1,
-        "explanation": "Backward: new reader, old writer data. The lab uses Avro’s compatibility checker directly so no registry account is needed."
+        "explanation": "Backward: new reader, old writer data. The lab asks the checker that comes with Avro, so it needs no schema registry."
       },
       {
-        "question": "You add a field with a default to an Avro record. Can the new reader read old data?",
+        "question": "You add a field with a default to an Avro schema. Can the new reader read old data?",
         "options": [
-          "Yes: the default fills the missing field, so the change is backward compatible",
-          "No: any new field breaks compatibility",
-          "Only if the registry is in FORWARD mode"
+          "Yes: the default fills the field that old data lack",
+          "No: any new field breaks compatibility with old data",
+          "Only if the registry is in FORWARD compatibility mode"
         ],
         "correct": 0,
         "explanation": "That is the classic safe evolution. Removing the default, or changing a type, is where it breaks."
@@ -313,21 +313,21 @@ window.RECALL = {
       {
         "question": "You produce bytes that do not match the schema straight to a topic. What does the broker do?",
         "options": [
-          "It stores them: enforcement lives in serializers, consumers and governance",
-          "It rejects them with a schema error",
-          "It converts them to the registered schema"
+          "It stores them: the checks live in serializers and consumers",
+          "It rejects them with a schema error before writing",
+          "It converts them to the schema registered for that topic first"
         ],
         "correct": 0,
-        "explanation": "The broker stores bytes. A registry and validating serializers are ecosystem components, not the broker."
+        "explanation": "The broker stores bytes. A schema registry and validating serializers are ecosystem components, not the broker."
       }
     ],
     "connect": [
       {
         "question": "The connector status is RUNNING. Is the pipeline healthy?",
         "options": [
-          "Always",
+          "Always: RUNNING means that records are flowing through it",
           "Not necessarily; inspect tasks and data progress",
-          "Only if there is one worker"
+          "Only if the cluster has a single Connect worker"
         ],
         "correct": 1,
         "explanation": "Connector lifecycle and task execution have separate status. Real data progress is the end-to-end check."
@@ -335,22 +335,22 @@ window.RECALL = {
       {
         "question": "Where does a distributed Connect cluster keep connector configurations and source progress?",
         "options": [
-          "In internal Kafka topics",
-          "In a local file on each worker",
-          "In the consumer group of the sink"
+          "In a local file on each Connect worker",
+          "In the consumer group of the sink",
+          "In internal Kafka topics"
         ],
-        "correct": 0,
+        "correct": 2,
         "explanation": "Standalone mode uses local files, which is what this lab runs. Distributed Connect workers coordinate through Kafka itself."
       },
       {
         "question": "What does a converter do?",
         "options": [
+          "Splits a connector into tasks that run on the Connect workers",
           "Translates between Connect’s data representation and Kafka bytes",
-          "Splits a connector into tasks",
-          "Reads lines from the source file"
+          "Reads lines from the source file and sends each one as a record"
         ],
-        "correct": 0,
-        "explanation": "Connector, task and converter are three roles. Mixing them up is the usual source of debugging confusion."
+        "correct": 1,
+        "explanation": "Connect worker, connector, task and converter are four roles. Mixing them up is the usual reason to look for a failure in the wrong place."
       }
     ],
     "cdc-outbox": [
@@ -358,7 +358,7 @@ window.RECALL = {
         "question": "What must be in one database transaction for an outbox?",
         "options": [
           "The business change and the outbox row",
-          "Every downstream consumer",
+          "Every consumer downstream of the topic",
           "The Kafka broker’s entire log"
         ],
         "correct": 0,
@@ -367,21 +367,21 @@ window.RECALL = {
       {
         "question": "Why does writing a row and then publishing to Kafka need an outbox?",
         "options": [
-          "A crash between the two writes loses the event or the row; the outbox makes creation atomic",
-          "Kafka cannot be called from a database transaction",
-          "To make publishing faster"
+          "Kafka cannot be called from inside a transaction of the database",
+          "A crash between the two writes loses one of them; the outbox makes it atomic",
+          "To make publishing faster, by writing to Kafka in batches from the table"
         ],
-        "correct": 0,
+        "correct": 1,
         "explanation": "The dual-write gap is a crash window. The outbox closes it by making the event a row in the same transaction."
       },
       {
         "question": "The relay crashed after Kafka acknowledged and before marking the row sent. What happens next?",
         "options": [
+          "Kafka notices the duplicate and deletes the first copy of the event",
           "The retry publishes the event again; consumers deduplicate by event ID",
-          "Kafka deletes the first copy",
-          "The database rolls back the order"
+          "The database rolls back the order, so the event was never published"
         ],
-        "correct": 0,
+        "correct": 1,
         "explanation": "An outbox solves atomic creation; delivery is still at-least-once and needs a policy on the reading side."
       }
     ],
@@ -391,7 +391,7 @@ window.RECALL = {
         "options": [
           "From its changelog, when configured for logging",
           "From the input topic, by reprocessing everything from offset 0",
-          "It cannot recover"
+          "It cannot recover; the state is lost for good"
         ],
         "correct": 0,
         "explanation": "Changelog topics back the state store. Restore time depends on retained state size and available resources."
@@ -399,11 +399,11 @@ window.RECALL = {
       {
         "question": "Where does Kafka Streams run?",
         "options": [
-          "Inside your application process, as a library",
           "As a separate service on the broker",
-          "Inside Kafka Connect workers"
+          "Inside the Connect workers of the cluster",
+          "Inside your application process, as a library"
         ],
-        "correct": 0,
+        "correct": 2,
         "explanation": "No cluster to install: the topology, its tasks and their local stores live in your JVM."
       },
       {
@@ -421,7 +421,7 @@ window.RECALL = {
       {
         "question": "Does waiting one real minute necessarily advance Kafka Streams stream time?",
         "options": [
-          "Yes, it uses the wall clock",
+          "Yes, stream time follows the wall clock",
           "No, event timestamps advance stream time",
           "Only if the consumer keeps polling"
         ],
@@ -432,8 +432,8 @@ window.RECALL = {
         "question": "Window [0, 10 s) with 5 s grace. Stream time is 12 s and a record with t = 4 s arrives.",
         "options": [
           "It is accepted and updates the window",
-          "It is dropped as late",
-          "It opens a new window"
+          "It is dropped as late, after the window end",
+          "It opens a new window that starts at 4 s"
         ],
         "correct": 0,
         "explanation": "The window closes at 10 + 5 = 15 s of stream time. At 12 s it is still open."
@@ -441,11 +441,11 @@ window.RECALL = {
       {
         "question": "A stream-stream join needs...",
         "options": [
-          "Matching keys within a time window, with co-partitioned inputs",
-          "Only matching keys, at any time",
-          "A table on one of the two sides"
+          "Only matching keys, no matter when the two records arrive",
+          "A table on one of the two sides, always kept up to date",
+          "Matching keys within a time window, with co-partitioned inputs"
         ],
-        "correct": 0,
+        "correct": 2,
         "explanation": "Without a window the state to hold is unbounded. Without co-partitioning the matching records may never meet in the same task."
       }
     ],
@@ -453,21 +453,21 @@ window.RECALL = {
       {
         "question": "A client is authenticated. Does that guarantee it can write any topic?",
         "options": [
-          "Yes",
-          "No; authorization is a separate check",
-          "Only for topics it has already read from"
+          "Yes; a known client may write any topic",
+          "Only for topics it has already read from",
+          "No; authorization is a separate check"
         ],
-        "correct": 1,
+        "correct": 2,
         "explanation": "A valid identity still needs permission for each requested resource and operation."
       },
       {
         "question": "What does SASL/PLAIN on a plaintext listener give you, and what does it not?",
         "options": [
-          "Authentication, but no confidentiality: credentials travel unencrypted",
-          "Both authentication and encryption",
-          "Authorization for every topic"
+          "Both authentication and encryption of the traffic",
+          "Authorization for every topic of the cluster",
+          "Authentication, but credentials travel unencrypted"
         ],
-        "correct": 0,
+        "correct": 2,
         "explanation": "Who you are, what you may do and who can read the wire are three separate questions. Only TLS answers the third."
       },
       {
@@ -486,8 +486,8 @@ window.RECALL = {
         "question": "Lag grows on one partition while other partitions are idle. First suspect?",
         "options": [
           "Skewed keys or a partition-specific bottleneck",
-          "Not enough consumer groups",
-          "The replication factor is too low"
+          "Not enough consumer groups reading that topic in parallel",
+          "The replication factor of the topic is too low"
         ],
         "correct": 0,
         "explanation": "Partition-level evidence matters. More idle consumers cannot split ownership of one ordinary-group partition."
@@ -495,18 +495,18 @@ window.RECALL = {
       {
         "question": "Which question is the better starting point for an alert?",
         "options": [
-          "Did this order arrive within our target?",
           "Is the consumer process running?",
-          "Is the broker log quiet?"
+          "Did this order arrive within our target?",
+          "Is the log of the broker quiet this morning?"
         ],
-        "correct": 0,
+        "correct": 1,
         "explanation": "Start from what the user sees, then use metrics and logs to explain it. A running process delivers nothing by itself."
       },
       {
         "question": "Lag grows on every partition and the consumer waits on a slow database. Adding consumers will...",
         "options": [
           "Not help: the constrained resource is the database",
-          "Drain the backlog proportionally",
+          "Drain the backlog in proportion to the consumers added",
           "Reduce the lag on the busiest partition"
         ],
         "correct": 0,

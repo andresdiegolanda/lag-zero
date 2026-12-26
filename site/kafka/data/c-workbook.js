@@ -28,8 +28,8 @@ window.WORKBOOK = {
   ],
   extraQuiz: [
     {question:'Which environment can verify a coordinator moves ownership between two consumers?',options:['A topology driver with two input topics','A live broker with real group members','A serialization unit test'],correct:1,explanation:'Membership and assignment require a group coordinator. A brokerless driver can exercise the topology logic.'},
-    {question:'Your topology should discard a held seat. Which assertion catches accidental output?',options:['The JVM exits','The topology has a source','The output topic is empty after that input'],correct:2,explanation:'The absence of output is part of the business contract. Assert it before feeding a sale.'},
-    {question:'Which fixture exercises backward compatibility during replay?',options:['Old writer bytes decoded by the proposed reader','Only new writer bytes read by the new reader','A topic with an empty value'],correct:0,explanation:'The replay path pairs retained writer versions with the deployed reader. Also assert field meaning and units.'}
+    {question:'Your topology should discard a held seat. Which assertion catches accidental output?',options:['The JVM exits','The topology has a source topic and an output topic','The output topic is empty after that input'],correct:2,explanation:'The absence of output is part of the business contract. Assert it before feeding a sale.'},
+    {question:'Which fixture exercises backward compatibility during replay?',options:['Old writer bytes decoded by the proposed reader','New writer bytes decoded by the proposed reader','A topic with an empty value'],correct:0,explanation:'The replay path pairs retained writer versions with the deployed reader. Also assert field meaning and units.'}
   ],
   udemy: [
     ['Muhammad Naeem · video course','https://www.udemy.com/course/confluent-certified-developer-for-apache-kafka-2026/learn/','Pair sections 1 to 4 with the foundations, client and Streams cases. In section 5, study client security alongside Deployment. Keep ksqlDB and Confluent RBAC for the optional reading.'],

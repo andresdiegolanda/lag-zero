@@ -58,6 +58,7 @@ function bank(c, box, count) {
     count("questions of section " + s.id, per[s.id] || 0, (c.counts.bySection || {})[s.id]);
     if (c.open && c.parts.includes("simulacro") && (per[s.id] || 0) < s.mock) bad("section " + s.id + ": fewer questions than the mock exam takes");
   }
+  if (!OF) { clues("the bank", Q.filter(q => q.t === "s")); for (const s of SECS) clues("the bank, section " + s.id, Q.filter(q => q.t === "s" && q.s === s.id)); }
   if (c.parts.includes("simulacro")) count("questions of a mock exam", c.sections.reduce((a, s) => a + s.mock, 0), c.exam.questions);
 
   count("flashcards", cards.length, c.counts.flashcards || 0);
@@ -71,6 +72,17 @@ function bank(c, box, count) {
   for (const k of Object.keys(box.CARD_ANIM || {})) if (!cards.some(x => x[0] === k)) bad("CARD_ANIM: there is no flashcard " + k);
 }
 function place(box, what, at) { const [slug, n, more] = String(at || "").split("/"); if (more || !(box.PRU_LESSONS || {})[slug] || !["1", "2", "3"].includes(n)) bad(what + ": it does not name a scene of Prumathe that explains it (" + at + ")"); }
+
+// The right option does not show by its length. Whoever does not know and picks the longest option, or the shortest one, should get about 1 in 4 or 1 in 3.
+// A set of 30 single choice questions or more has a limit of 40%, and one of 10 to 29, where a single question weighs more, of 50%.
+function clues(what, l) {
+  l = l.filter(q => q.o && q.a && q.a.length === 1); if (l.length < 10) return;
+  const limit = l.length < 30 ? 50 : 40;
+  for (const [name, pick] of [["longest", Math.max], ["shortest", Math.min]]) {
+    const hits = l.reduce((sum, q) => { const size = q.o.map(x => x.length), best = pick(...size); return sum + (size[q.a[0]] === best ? 1 / size.filter(x => x === best).length : 0); }, 0);
+    const got = Math.round(100 * hits / l.length); if (got > limit) bad(what + ": picking the " + name + " option gets " + got + "% of the single choice questions, and the limit is " + limit + "%");
+  }
+}
 
 // Each animation is used, has its two languages, and leaves something for the answer.
 function animations(box, made) {
@@ -172,6 +184,7 @@ function planned(c, box, made, count) {
       if (mine.length >= size) for (const n of Object.keys(GOALS).filter(n => covers(p, n))) if (!mine.some(q => q.obj === n)) bad("q-" + part + ".js: it is full, and it has no question of the objective " + n);
     }
     if (f in late ? late[f] !== l.length || l.length === whole || c.open : l.length !== whole) bad("form " + f + ": it has " + l.length + " questions, and course.js says " + (f in late ? late[f] + ", unfinished" + (c.open ? ", with the course open" : "") : whole));
+    if (l.length === whole) clues("form " + f, l.filter(q => q.t === "s"));
     if (l.length === whole) for (const s of c.sections) count("questions of section " + s.id + " in form " + f, l.filter(q => q.s === s.id).length, s.mock);
   }
   count("whole exam forms", Object.values(F).filter(l => l.length === whole).length, c.counts.forms);
@@ -222,6 +235,8 @@ function casebook(c, box, count) {
     const rows = String(raw || "").trim().split("\n");
     count("questions of form " + form, rows.length, c.exam.questions);
     count("Spanish explanations of form " + form, (es || []).length, c.exam.questions);
+    // In a row the right option goes first, and the page shuffles them.
+    clues("form " + form, rows.map(r => r.split("|")).filter(f => f.length === 7 && !/^(MATCH|ORDER) |\bTWO\b/.test(f[1])).map(f => ({ o: f.slice(2, 6), a: [0] })));
     rows.forEach((row, i) => {
       const f = row.split("|");
       if (f.length !== 7 || f.some(x => !x)) bad("form " + form + ", row " + (i + 1) + ": it does not have its seven fields");
@@ -229,6 +244,7 @@ function casebook(c, box, count) {
       if (f[1] && f[1].startsWith("MATCH ") && f[1].slice(f[1].lastIndexOf(":") + 1).split("/").length !== 4) bad("form " + form + ", row " + (i + 1) + ": a matching question without its four labels");
     });
   }
+  clues("the check questions", [...Object.values(R.quiz).flat(), ...W.extraQuiz].map(q => ({ o: q.options, a: [q.correct] })));
   let checks = W.extraQuiz.length;
   for (const k in R.quiz) { checks += R.quiz[k].length; if (!ES.recall[k] || ES.recall[k].length !== R.quiz[k].length) bad("check questions of " + k + ": the Spanish explanations do not match"); }
   if (ES.extraQuiz.length !== W.extraQuiz.length) bad("the extra check questions: the Spanish explanations do not match");

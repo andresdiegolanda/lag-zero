@@ -30,7 +30,7 @@ flowchart LR
 - **It has one situation,** in one to four sentences, with the data that is needed and nothing more. The page shows it as one paragraph, so code goes inside the sentence and is short.
 - **Its wrong options are mistakes that people really make:** what another framework does, what an older version did, what the name of the annotation suggests. An option that nobody would choose is a gift.
 - **It has one right reading.** Say the version, the defaults and who calls whom when the answer depends on them. If an expert can defend a second option, the question is wrong.
-- **The right option does not show from outside.** It is not always the longest one, nor the only one with a "because". The check says how often it is the longest.
+- **The right option does not show from outside.** It is not always the longest one, nor always the shortest one, nor the only one with a "because". A wrong option gets its reason too. The check fails when picking always by length gets more than 40% of a set, or 50% of a small one ([site-contract.md](site-contract.md)).
 - **The options stand alone.** The page shuffles them: no "all of the above" and no "both of them" that points to other options.
 - **It is yours.** It is written from the official documentation. It is never copied or reworded from a bank that is sold, from a paid course, from the real exam or from the questions of Prumathe.
 

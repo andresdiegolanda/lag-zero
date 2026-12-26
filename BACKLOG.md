@@ -117,6 +117,20 @@ Log:
 - 2026-12-04: Created by T01, which assumes these facts.
 - 2026-12-25: The certification page of Confluent says that all its exams are in English (https://www.confluent.io/certification/). The questions of the site stay in English only.
 
+### T28 · Add matching questions and more multiple choice to the Kafka training
+- Type: Check
+- Owner: development
+
+The bank has 137 single choice questions, 6 of multiple choice and none of matching, while the forms have the three kinds. Whoever trains meets matching for the first time in form A. Some questions of the bank are written again as matching, or as multiple choice, so the total does not grow.
+
+List:
+- [ ] How many of each kind, for each section
+- [ ] The questions, with their explanation in both languages, their scene and their animation
+- [ ] The counts of the course and the content checks
+
+Log:
+- 2026-12-26: Created by T27, which left it out.
+
 ## Waiting
 
 ### T26 · Accept or reject the two choices of the Spring course
@@ -248,6 +262,23 @@ Log:
 - 2026-12-25: The routes are used outside the site too, in saved links. `site/engine/home.js` has the list of the ones that go on to the Kafka course, and renaming them has to keep the old names working.
 
 ## Done
+
+### T27 · Make the score say what the reader knows
+- Type: Check
+- Owner: development
+- Detail: [docs/site-contract.md](docs/site-contract.md)
+
+An outside evaluation of the site found that the right option was nearly always the longest one, that a question could be mastered in one sitting or with the tip, and that one good mock was enough for the page to recommend a date.
+
+List:
+- [x] The options of the Kafka bank, of forms A and B and of the check questions, even in length; the ones of Spring measured, and corrected where the right one was the shortest
+- [x] The check questions of the casebook, shuffled
+- [x] Three questions of Kafka corrected or replaced
+- [x] Mastered on two days and with no tip, and the date by the first attempts at the two forms
+- [x] The limit in the content checks, with its tests
+
+Log:
+- 2026-12-26: Size: medium. Done. What the evaluation asked for and stays out: more questions than the 146 of the bank and a scale of mastery with six levels. The kinds of question are T28.
 
 ### T17 · Write the Spring questions of Spring Core
 - Type: Document

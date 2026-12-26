@@ -53,17 +53,24 @@
   }
   const rank = () => { let r = RANKS[0], nx = null; for (const x of RANKS) { if (S.xp >= x[0]) r = x; else { nx = x; break; } } return { name: t(r[1], r[2]), from: r[0], next: nx }; };
   function touch() { const d = day(); if (S.last === d) return; const y = new Date(); y.setDate(y.getDate() - 1); S.streak = S.last === day(y) ? S.streak + 1 : 1; S.last = d; }
-  // tip: the reader asked for a tip, and the question gives half.
+  // The day of the first right answer of a question that is not mastered yet, or "" when it has none. What was saved before that day was kept has the time of its last answer.
+  const since = r => r.d !== undefined ? r.d : r.b >= 2 ? day(new Date(r.t)) : "";
+  // Right once, and another day already: one more right answer masters it.
+  const ripe = q => { const r = S.q[q.id]; return !!r && r.b === 2 && since(r) !== "" && since(r) !== day(); };
+  // A question is mastered with two right answers in a row, on two days and with no tip.
+  // tip: the reader asked for a tip. The question gives half, stays out of the missed ones, and is no nearer to being mastered.
   function grade(q, ok, combo, tip) {
     const r = S.q[q.id] || (S.q[q.id] = { b: 0, n: 0, k: 0 });
-    r.n++; if (ok) { r.k++; r.b = r.b >= 2 ? 3 : 2; } else r.b = 1; r.t = Date.now();
+    const d = since(r); r.n++; if (ok) r.k++;
+    if (!ok) { r.b = 1; r.d = ""; } else if (tip) { r.b = Math.max(r.b, 2); r.d = d; } else if (r.b < 3) { r.b = d && d !== day() ? 3 : 2; r.d = d || day(); }
+    r.t = Date.now();
     let g = 0; if (ok) { g = 10 + Math.min(10, 2 * Math.max(0, combo - 1)); if (tip) g = Math.round(g / 2); S.xp += g; }
     touch(); return g;
   }
   function pickQs(sid, n) {
     const pool = sid ? inSec(sid) : QS, by = b => sh(pool.filter(q => box(q.id) === b));
     const old = by(3).sort((a, b) => ((S.q[a.id] || {}).t || 0) - ((S.q[b.id] || {}).t || 0));
-    return [...by(1), ...by(0), ...by(2), ...old].slice(0, n);
+    const once = by(2); return [...by(1), ...by(0), ...once.filter(ripe), ...once.filter(q => !ripe(q)), ...old].slice(0, n);
   }
   const toast = m => { const n = el("div", { class: "toast", role: "status" }, m); document.body.append(n); setTimeout(() => n.remove(), 3200); };
 
@@ -126,7 +133,7 @@
   // What a button does, over it: with the mouse, with the keyboard, and to a screen reader. A phone has neither
   // mouse nor keyboard: there the same words are written above the list (what).
   const WHAT = {
-    train: () => t("Para aprender: 8 preguntas, primero las que fallaste. Sin límite de errores.", "To learn: 8 questions, first the ones you missed. No limit of mistakes."),
+    train: () => t("Para aprender: 8 preguntas, primero las que fallaste. Sin límite de errores. Con la pista, la pregunta no suma para dominarla.", "To learn: 8 questions, first the ones you missed. No limit of mistakes. With the tip, a question does not count towards mastering it."),
     boss: () => bossTen ? t("Para comprobar que ya sabés: 10 al azar, con 3 vidas. Se gana con 8.", "To prove you know it: 10 at random, with 3 lives. You win with 8.")
       : t("Para comprobar que ya sabés: hasta 10 al azar, con 3 vidas. Se gana con 8 de cada 10.", "To prove you know it: up to 10 at random, with 3 lives. You win with 8 out of every 10."),
   };
@@ -258,8 +265,20 @@
   const train = sid => runRound({ act: "ronda", title: () => t("Ronda: ", "Round: ") + sname(SEC[sid]), qs: pickQs(sid, 8), tips: true, again: () => train(sid) });
   const boss = sid => runRound({ act: "jefe", title: () => t("Jefe: ", "Boss: ") + sname(SEC[sid]), qs: sh(inSec(sid)).slice(0, 10), lives: 3, kind: "jefe", sid, again: () => boss(sid) });
   const sudden = () => runRound({ act: "subita", title: () => t("Muerte súbita", "Sudden death"), qs: sh(QS), sudden: true, kind: "subita", again: sudden });
-  const review = () => runRound({ act: "repaso", tips: true, title: () => t("Repaso", "Review"), qs: sh(QS.filter(q => box(q.id) === 1)).concat(sh(QS.filter(q => box(q.id) === 2))).slice(0, 10), again: review });
+  const review = () => runRound({ act: "repaso", tips: true, title: () => t("Repaso", "Review"), qs: [...sh(QS.filter(q => box(q.id) === 1)), ...sh(QS.filter(ripe)), ...sh(QS.filter(q => box(q.id) === 2 && !ripe(q)))].slice(0, 10), again: review });
   const daily = () => { let s = 0; for (const c of day()) s = (s * 31 + c.charCodeAt(0)) % 9973; const qs = []; for (let k = 0; k < 5; k++) qs.push(QS[(s + k * 37) % QS.length]); runRound({ act: "diario", tips: true, title: () => t("Desafío del día", "Daily challenge"), qs, kind: "diario", again: daily }); };
+
+  // When to book the exam. A form is unseen only once, so what counts is the first attempt at each one, on two days, with a margin over the line.
+  // The margin is of this site, and the page says so.
+  const MARGIN = 85;
+  function booking() {
+    if (!isWhole("A") || !isWhole("B")) return "";
+    const first = ["A", "B"].map(f => S.mocks.find(m => m.f === f));
+    const rule = t("Para reservar fecha, este sitio mira solo el primer intento de las formas A y B, en días distintos y con " + MARGIN + " % o más cada uno: es la única vez que no conocés las preguntas. ", "To book a date, this site looks only at the first attempt at forms A and B, on different days and with " + MARGIN + "% or more in each one: it is the only time that you do not know the questions. ");
+    if (first.every(m => m && m.p >= MARGIN) && first[0].d !== first[1].d) return rule + t("Ya los tenés: podés reservar.", "You have both: you can book.");
+    if (first.every(m => !m || m.p >= MARGIN) && !(first[0] && first[1])) return rule + (first[0] ? t("Te falta la B, otro día.", "Form B is missing, on another day.") : first[1] ? t("Te falta la A, otro día.", "Form A is missing, on another day.") : t("Todavía no rendiste ninguna.", "You have not taken either yet."));
+    return rule + t("Esta vez no se dio, y repetirlas no lo cambia. Seguí con lo flojo y medite después con un examen de práctica que no hayas visto.", "It did not work out this time, and repeating them does not change it. Go on with what is weak, and then measure yourself with a practice exam that you have not seen.");
+  }
 
   // Mock exam: as many questions and minutes as the course says, with the share of each section, and no feedback until it is submitted.
   // A random one that the bank cannot fill yet is only practice: it passes nothing and says so.
@@ -295,8 +314,9 @@
       if (F) touch();
       S.mocks.push({ d: day(), p: pct, s: by, u: used, k: answered, f: form || "" }); if (pass) S.xp += 300; save();
       redraw = () => view.replaceChildren(el("div", { class: "panel" }, el("h2", {}, name() + ": " + pc(pct)),
-        el("p", { class: "big" }, !whole ? t("Este simulacro tuvo " + list.length + " de las " + C.exam.questions + " preguntas del examen: el banco todavía se está escribiendo, y el resultado no dice si estás listo.", "This mock had " + list.length + " of the " + C.exam.questions + " questions of the exam: the bank is still being written, and the result does not say whether you are ready.") : pass ? t("Pasaste la línea de " + C.exam.line + " %. ", "You cleared the " + C.exam.line + "% line. ") + (pct >= 85 ? t("Con este margen ya podés reservar fecha.", "With this margin you can book a date.") : t("Repetilo hasta tener margen.", "Repeat it until you have a margin.")) : t("Todavía no. Las secciones flojas están abajo.", "Not yet. The weak sections are below.")),
+        el("p", { class: "big" }, !whole ? t("Este simulacro tuvo " + list.length + " de las " + C.exam.questions + " preguntas del examen: el banco todavía se está escribiendo, y el resultado no dice si estás listo.", "This mock had " + list.length + " of the " + C.exam.questions + " questions of the exam: the bank is still being written, and the result does not say whether you are ready.") : pass ? t("Pasaste la línea de " + C.exam.line + " %. ", "You cleared the " + C.exam.line + "% line. ") : t("Todavía no. Las secciones flojas están abajo.", "Not yet. The weak sections are below.")),
         el("p", { class: "fine" }, t(...C.exam.lineNote)),
+        booking() ? el("p", { class: "fine" }, booking()) : null,
         answered ? el("p", {}, t("Usaste " + fmt(used) + " de los " + C.exam.minutes + " minutos: " + Math.round(used / answered) + " s por pregunta respondida.", "You used " + fmt(used) + " of the " + C.exam.minutes + " minutes: " + Math.round(used / answered) + " s per answered question.")) : null,
         el("div", { class: "bysec" }, SECS.map(s => { const b = by[s.id] || [0, 0], p = b[1] ? Math.round(100 * b[0] / b[1]) : 0; return el("div", { class: "srow" }, el("span", {}, sname(s)), el("div", { class: "bar" }, el("i", { class: p < C.exam.line ? "lowb" : "", style: "width:" + p + "%" })), el("b", {}, b[0] + sep() + b[1])); })),
         el("h3", {}, wrong.length ? t("Las " + wrong.length + " que fallaste", "The " + wrong.length + " you missed") : t("Ninguna fallada", "None missed")),
@@ -325,7 +345,7 @@
           el("div", { class: "tile" }, el("b", {}, last ? pc(last.p) : t("sin rendir", "not taken")), el("small", {}, t("último simulacro", "last mock exam"))),
           el("div", { class: "tile" }, el("b", {}, S.best), el("small", {}, t("récord en muerte súbita", "sudden death record"))))),
       el("section", { class: "panel" }, el("h2", {}, t("El tópico, partición por partición", "The topic, partition by partition")),
-        el("p", { class: "fine" }, t("Gris: sin ver. Rojo: fallada. Verde claro: acertada una vez. Verde: dominada, dos aciertos seguidos.", "Grey: not seen. Red: missed. Light green: right once. Green: mastered, two right answers in a row.")),
+        el("p", { class: "fine" }, t("Gris: sin ver. Rojo: fallada. Verde claro: acertada una vez. Verde: dominada, dos aciertos seguidos, en dos días distintos y sin pista.", "Grey: not seen. Red: missed. Light green: right once. Green: mastered, two right answers in a row, on two different days and with no tip.")),
         whatList(),
         SECS.map(s => el("div", { class: "prow" },
           el("div", { class: "pname" }, el("b", {}, sname(s)), el("small", {}, shareOf(s) + (S.boss[s.id] ? t(" · jefe vencido", " · boss defeated") : ""))),
@@ -362,7 +382,7 @@
       : (window.FORMS || {})[f] ? el("div", { class: "mode" }, el("h3", {}, t("Forma ", "Form ") + f), el("p", {}, t("En preparación: " + window.FORMS[f].length + " de " + C.exam.questions + " preguntas escritas.", "In preparation: " + window.FORMS[f].length + " of " + C.exam.questions + " questions written."))) : null;
     return el("div", {}, el("section", { class: "panel" }, el("h2", {}, t("Sala de examen", "Exam room")),
       el("p", {}, t("Exámenes de " + C.exam.questions + " preguntas en " + C.exam.minutes + " minutos, sin corrección hasta entregar. Las formas A y B son fijas: guardalas sin ver hasta haber estudiado. El simulacro aleatorio se arma cada vez con el banco de Entrenar.", "Exams of " + C.exam.questions + " questions in " + C.exam.minutes + " minutes, with no feedback until you submit. Forms A and B are fixed: keep them unseen until you have studied. The random mock is built each time from the Train bank.")),
-      el("p", { class: "fine" }, t(...C.exam.note))),
+      el("p", { class: "fine" }, t(...C.exam.note)), booking() ? el("p", { class: "fine" }, booking()) : null),
       el("section", { class: "modes" },
         fixed("A", has("labs") ? t("Fija. Rendila de una sentada y después reproducí en el lab tus decisiones más flojas.", "Fixed. Take it in one sitting, then reproduce your weakest decisions in the lab.") : t("Fija. Rendila de una sentada y sin apuntes, y después leé en Prumathe lo que fallaste.", "Fixed. Take it in one sitting, without notes, then read on Prumathe what you missed.")),
         fixed("B", t("Fija. Rendila otro día y sin apuntes.", "Fixed. Take it on another day, without notes.")),
@@ -506,7 +526,7 @@
     if (e.key >= "1" && e.key <= "9") { cur.w.press(+e.key); e.preventDefault(); }
     else if (e.key === "Enter" && e.target.tagName !== "BUTTON") { cur.act(); e.preventDefault(); }
   });
-  if (window.CASEBOOK) window.CASEBOOK({ V, st: () => S, save, go, toast, sname, SEC, train, pru, pc, day, explained, addXp: n => { S.xp += n; touch(); }, setSec: x => { secNow = x || ""; }, redrawWith: f => { redraw = f; } });
+  if (window.CASEBOOK) window.CASEBOOK({ V, st: () => S, save, go, sh, toast, sname, SEC, train, pru, pc, day, explained, addXp: n => { S.xp += n; touch(); }, setSec: x => { secNow = x || ""; }, redrawWith: f => { redraw = f; } });
   T = readTime() || tz();
   ["pointerdown", "pointermove", "keydown", "wheel", "touchstart", "scroll"].forEach(ev => window.addEventListener(ev, () => { lastInput = Date.now(); }, { passive: true, capture: true }));
   document.addEventListener("visibilitychange", () => { if (document.visibilityState === "hidden") saveTime(); else { lastTick = lastInput = Date.now(); } });

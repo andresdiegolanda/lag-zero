@@ -159,7 +159,7 @@
     ["Entran 100 registros por segundo y salen 80. Cada segundo quedan 20 más.", "100 records per second come in and 80 go out. Each second 20 more are left.", flow([...PROD, "100/s"], [...CONS, "80/s"], "gold", "+20/s")],
     ["Hay cuatro particiones y dos consumidores. Entran dos más, y sale el doble.", "There are four partitions and two consumers. Two more join, and twice as much goes out.", { ...flow([...PROD, "100/s"], ["4 consumidores", "4 consumers", "160/s"], "ok", ""), ...Q(["4 particiones, 4 consumidores", "4 partitions, 4 consumers"], "ok") }],
     ["¿Y un quinto? ¿Y si ya estabas en cuatro? Pensá qué otra cosa puede hacer que salga más por segundo.", "And a fifth? And if you already had four? Think what else can make more go out per second.", Q("?")],
-    ["Un quinto no recibe nada: el tope son las particiones. Desde ahí, hay que procesar más rápido cada registro.", "A fifth gets nothing: the partitions are the ceiling. From there, each record has to be processed faster.", Q(["hasta una por partición; después, más rápido", "up to one per partition; then, faster"], "ok")],
+    ["Un quinto no recibe nada: el tope son las particiones. Desde ahí, se mira en qué se va el tiempo de cada registro, y se acelera eso.", "A fifth gets nothing: the partitions are the ceiling. From there, you look at where the time of each record goes, and speed that up.", Q(["hasta una por partición; después, más rápido", "up to one per partition; then, faster"], "ok")],
   ];
 
   // Observability: clients

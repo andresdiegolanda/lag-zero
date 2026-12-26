@@ -25,7 +25,7 @@ FORMS.A.push(
   p: "context-tests/1", v: "fa42-own-bag", src: ["https://docs.spring.io/spring-framework/docs/5.3.x/reference/html/testing.html#testcontext-ctx-management-javaconfig-component-classes"] },
 { s: "T", obj: "4.1.3", t: "s",
   q: "The class ClubTest has @SpringJUnitConfig(ClubConfig.class) and @ActiveProfiles(\"dev\"). GatewayTest extends ClubTest and has an annotation of its own, @ActiveProfiles(\"fake-gateway\"). Which profiles are active in the context of GatewayTest?",
-  o: ["dev and fake-gateway: the two lists are added up", "Only fake-gateway: the annotation of the subclass replaces the other one", "Only dev: the class that names the configuration chooses", "None of the two: the context does not start with two annotations that disagree"], a: [0],
+  o: ["dev and fake-gateway: the two lists are added up", "Only fake-gateway: the annotation of the subclass replaces the other one", "Only dev, the one of the superclass", "None of the two: the context does not start with two annotations that disagree"], a: [0],
   e: "@ActiveProfiles tiene un atributo, inheritProfiles, que vale true si no decís nada: los profiles de la subclase se agregan a los de la superclase. Para quedarte solo con los tuyos, escribí inheritProfiles = false.",
   x: "@ActiveProfiles has an attribute, inheritProfiles, which is true unless you say otherwise: the profiles of the subclass are appended to those of the superclass. To keep only your own, write inheritProfiles = false.",
   p: "test-profiles/1", v: "fa43-opening-list", src: ["https://docs.spring.io/spring-framework/docs/5.3.x/javadoc-api/org/springframework/test/context/ActiveProfiles.html#inheritProfiles--", "https://docs.spring.io/spring-framework/docs/5.3.x/reference/html/testing.html#testcontext-ctx-management-env-profiles"] },
@@ -67,7 +67,7 @@ FORMS.A.push(
 // Both answers are [PROVEN: run on Spring Boot 2.5.15, 2026-12-26: a 403 for /fees and a 200 for /members].
 { s: "S", obj: "5.1", t: "s",
   q: "An application declares two SecurityFilterChain beans. The first one, with @Order(1), has antMatcher(\"/fees/**\") and asks for the role TREASURER in every request. The second one, with @Order(2), covers any address, asks for an authenticated user, and is the only one with httpBasic(). Carla has the role TREASURER, and sends her right password with HTTP Basic. What happens with GET /fees and with GET /members?",
-  o: ["/fees refuses her, and /members lets her in", "Both let her in: httpBasic() counts for the whole application", "Both let her in: /fees goes through the two chains, in their order", "The application does not start: two chains match /fees"], a: [0],
+  o: ["/fees refuses her, and /members lets her in", "Both let her in: httpBasic() counts for the whole application", "Both let her in: /fees goes through the two chains, in their order", "The startup fails: two chains match"], a: [0],
   e: "De todas las cadenas que coinciden con el request se usa una sola, la primera. La de /fees no tiene ningún filtro que lea la contraseña, así que ahí Carla es anónima y le falta el rol. Lo que una cadena configura no le sirve a la otra.",
   x: "Of all the chains that match the request only one is used, the first. The one of /fees has no filter that reads the password, so there Carla is anonymous and lacks the role. What one chain configures is of no use to the other.",
   p: "security-basics/2", v: "fa49-two-gates", src: ["https://docs.spring.io/spring-security/site/docs/5.5.x/reference/html5/#servlet-securityfilterchain"] },

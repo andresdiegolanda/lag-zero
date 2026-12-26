@@ -41,6 +41,13 @@ fails("the Kafka time under another key", s => s.change("kafka/course.js", 'time
 fails("a part with no content", s => s.change("spring/course.js", /parts: \[/, 'parts: ["labs", '), /site\/spring: course\.js lists the part labs, and it has no content/);
 fails("a count that is not the one of course.js", s => s.change("kafka/course.js", "questions: 146", "questions: 147"), /site\/kafka: questions: 146, and course\.js says 147/);
 fails("an objective that lacks a language", s => s.change("spring/data/guide.js", '"Write tests with JUnit 5"', '""'), /site\/spring: the guide, objective 4\.1\.1: it needs its two languages/);
+// The right option shows from outside when it is nearly always the longest one, or the shortest one.
+const MORE = " and some more words that make this option longer than the other ones";
+fails("a bank whose right options are the longest ones", s => s.append("kafka/data/q-streams-test.js", `;KQ.forEach(q => { if (q.t === "s") q.o[q.a[0]] += "${MORE}"; });\n`), /site\/kafka: the bank: picking the longest option gets 100% of the single choice questions, and the limit is 40%/);
+fails("one section whose right options are the longest ones", s => s.append("kafka/data/q-streams-test.js", `;KQ.forEach(q => { if (q.t === "s" && q.s === "T") q.o[q.a[0]] += "${MORE}"; });\n`), /site\/kafka: the bank, section T: picking the longest option gets 100%/);
+fails("a form whose right options are the shortest ones", s => s.append("spring/data/q-form-b-4.js", `;FORMS.B.forEach(q => { q.o = q.o.map((x, i) => q.a.includes(i) ? x : x + "${MORE}"); });\n`), /site\/spring: form B: picking the shortest option gets \d+%/);
+fails("the same in a form of Kafka", s => s.append("kafka/data/c-exam-a.js", `;EXAM_A = EXAM_A.split("\\n").map(r => { const f = r.split("|"); f[2] += "${MORE}"; return f.join("|"); }).join("\\n");\n`), /site\/kafka: form A: picking the longest option gets 100%/);
+fails("the same in the check questions of the cases", s => s.append("kafka/data/c-recall.js", `;Object.values(RECALL.quiz).flat().forEach(q => { q.options[q.correct] += "${MORE}"; });\n`), /site\/kafka: the check questions: picking the longest option gets \d+%/);
 // The bank of Spring is written in parts, by several writers at once. Each test breaks what one of them can get wrong without seeing the others.
 // The content grows and is corrected, so a test does not look for its words nor count it: it adds a line of code at the end of a file, which breaks
 // what that file has just made. M1, M2, K2 and B2 are there from the first day, and so is a question in the third part of form A.

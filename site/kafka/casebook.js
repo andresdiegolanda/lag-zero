@@ -36,7 +36,7 @@
     ["Probalo y operalo.", "Prove and operate it.", "Casos 15 a 17. Diagnosticá los tres síntomas de la noche de estreno antes de abrir la resolución.", "Cases 15 to 17. Diagnose the three opening-night symptoms before opening the debrief."]];
 
   window.CASEBOOK = api => {
-    const { V, st, save, go, toast, sname, SEC, train, pru, pc, day, explained } = api;
+    const { V, st, save, go, sh, toast, sname, SEC, train, pru, pc, day, explained } = api;
     const S = () => { const s = st(); s.cs = s.cs || {}; s.inv = s.inv || {}; return s; };
     const isClosed = l => !!(S().cs[l.slug] || {}).d;
     const ext = (url, txt) => el("a", { href: url, target: "_blank", rel: "noopener" }, txt);
@@ -46,15 +46,15 @@
     // An animation that is drawn the first time its line is opened, whole.
     const moving = (sum, id) => el("details", { class: "what", ontoggle: e => { const d = e.currentTarget; if (d.open && !d.querySelector(".anim")) d.append(window.animPlayer(id, { full: true }).node); } }, el("summary", {}, sum));
 
-    // Quick check: three options and feedback at once. The question stays in English, the explanation follows the language.
+    // Quick check: three options, shuffled, and feedback at once. The question stays in English, the explanation follows the language.
     const quick = (items, esx, at) => el("div", {}, items.map((q, i) => {
       const fb = el("p", { class: "fine", "aria-live": "polite" }), opts = el("div", { class: "opts" });
-      q.options.forEach((o, k) => opts.append(el("button", { class: "opt", onclick: e => {
-        [...opts.children].forEach((b, j) => { b.disabled = true; if (j === q.correct) b.classList.add("right"); });
+      sh(q.options.map((o, k) => [o, k])).forEach(([o, k], n) => opts.append(el("button", { class: "opt", "data-k": k, onclick: e => {
+        [...opts.children].forEach(b => { b.disabled = true; if (b.dataset.k === String(q.correct)) b.classList.add("right"); });
         if (k !== q.correct) e.currentTarget.classList.add("wrong");
         fb.textContent = (k === q.correct ? t("Correcto. ", "Correct. ") : t("No. ", "No. ")) + t(esx[i], q.explanation);
         fb.after(el("p", { class: "refs" }, explained(at[i])));
-      } }, el("span", { class: "key" }, String.fromCharCode(97 + k)), el("span", { class: "otxt" }, o))));
+      } }, el("span", { class: "key" }, String.fromCharCode(97 + n)), el("span", { class: "otxt" }, o))));
       return el("div", { class: "qk" }, el("p", { class: "qq" }, q.question), opts, fb);
     }));
     const kitBlock = (k, link) => { const kit = window.WORKBOOK.kits[k], e = t(ES.kits[k], [kit[0], kit[2]]);
