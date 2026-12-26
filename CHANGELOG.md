@@ -4,6 +4,11 @@ Each entry says what changed, where, and links to the document that holds the re
 
 ## 2026-12-26
 
+- The Spring course has its training, its exam room and its flashcards, still in preparation, with a pilot of the content: twelve questions of the bank, two flashcards and the first three questions of form A. Every answer links to its scene of the Prumathe course "Spring from scratch", published on this day in version 1.0.0 (`site/spring/`, [docs/how-t25-was-made.md](docs/how-t25-was-made.md), T25).
+- The engine works for a course whose exam publishes no weights: the home, Train and the readiness go by the objectives of each section. The boss of a section with fewer than ten questions takes all of them. The Kafka course is as it was ([docs/site-contract.md](docs/site-contract.md), T25).
+- Two records are proposed: the share of each Spring section in a mock and in the bank, by its objectives ([0008](docs/adr/0008-the-share-of-each-spring-section.md)), and a pass line of 70%, which is of this site and not of the exam ([0009](docs/adr/0009-the-pass-line-of-the-spring-course.md)). The site works with both until the owner decides (T26).
+- The guide to write the Spring content is [docs/how-to-write-spring-content.md](docs/how-to-write-spring-content.md). Each writer has files of their own, eight parts for the bank and four for each form, and the cards T17 to T24 are ready.
+- The content checks cover a bank that is written in parts and its fixed forms, and `--of` checks one part alone. `tools/anim-look.mjs` measures the animations of a file in the browser, by hand ([tools/README.md](tools/README.md), T25).
 - The Kafka course says "Connect worker", and never "worker" alone, in its explanations, its cases and its animations, and keeps it apart from the connector and its tasks. The questions and their options stay as the exam words them ([docs/site-contract.md](docs/site-contract.md)).
 
 ## 2026-12-25

@@ -43,7 +43,16 @@ What only the Kafka course has, in `kafka/`:
 | `data/prumathe.js` | The scene of the Prumathe course that explains each answer, and the titles of its lessons |
 | `downloads/ccdak-labs.zip` | The laboratory kit |
 
-What the Spring course has, in `spring/`: `data/guide.js`, its field guide.
+What the Spring course has, in `spring/`:
+
+| File | What it holds |
+|---|---|
+| `data/guide.js` | Its field guide: the facts of the exam, and the objectives of each section |
+| `data/meta.js` | The lists that the next files fill, the ranks, and what a round says after an answer |
+| `data/prumathe.js` | The titles of the lessons and the scenes of the Prumathe course, taken from its sources by a program |
+| `data/q-<part>.js`, `data/v-<part>.js` | The questions of a part of the bank, and their animations |
+| `data/q-form-a-<1 to 4>.js`, `data/q-form-b-<1 to 4>.js`, and the same with `v-` | The two fixed practice exams, each one in four parts, and their animations |
+| `data/cards.js`, `data/v-cards.js` | The flashcards, and their animations |
 
 ## The configuration of a course
 
@@ -54,34 +63,58 @@ What the Spring course has, in `spring/`: `data/guide.js`, its field guide.
 | `id` | The name of its folder |
 | `open` | `false` while the course is in preparation. The main page and the field guide say so |
 | `name`, `title`, `tagline`, `about`, `foot` | Its names and its short texts |
-| `exam` | The name, the code, the topic that names it, the minutes and the questions of a form. The rest only when it is used: `score`, the published passing score; `line` and `lineNote`, the pass line of this site; `note`, about the kinds of question |
-| `sections` | The sections of the exam: `id`, `n` in Spanish and `en`, the official name. `w`, the weight in percent, only when it is published. `mock`, how many questions a random mock takes |
+| `exam` | The name, the code, the topic that names it, the minutes and the questions of a form. The rest only when it is used: `score`, the published passing score; `line` and `lineNote`, the pass line of this site, and that it is not a fact of the exam; `note`, about the kinds of question; `mockNote`, where the shares of a mock come from when no weight is published |
+| `sections` | The sections of the exam: `id`, `n` in Spanish and `en`, the official name. `w`, the weight in percent, only when it is published, and then for every section. `mock`, how many questions a random mock takes |
 | `parts` | The parts it has, in the order of the navigation. The course opens on the first one |
-| `counts` | How much of each thing it has. They are written here and nowhere else |
+| `counts` | How much of each thing it has. They are written here and nowhere else. `forms` is how many fixed forms are whole, and `unfinished` how many questions there are in each one that is not |
+| `bank` | The plan of a bank that is written in parts: for each part, its section `s`, the first and the last number of its questions, `from` and `to`, and its groups of objectives |
+| `forms` | The plan of the fixed forms that are written in parts: for each part, its `form`, its first and its last place among the 60, `from` and `to`, how many questions of each section it `owes`, and its objectives, in `groups` |
 | `keys` | Its keys of `localStorage`: `state`, `time` and, if there was one, `old` |
-| `prumathe` | The course that teaches the subject. While `open` is `false`, no page links to it |
+| `prumathe` | The course that teaches the subject. While `open` is `false`, no page links to it. `lead` is the line that presents it on the home |
 | `casebook`, `cards`, `book` | The texts of those parts that name the subject |
 
+What the home, Train and the readiness show of a section is its weight. In a course with no weights it is how many objectives it has in `data/guide.js`, and the readiness uses its `mock`.
+
 A course is added with a folder, its `index.html`, its `course.js`, and a line in `site/index.html`.
+
+## The shape of the Spring content
+
+The parts of the bank, with their numbers and their objectives, are in `bank`, in `spring/course.js`: `core-a`, `core-b` and `core-c` for Spring Core, and `data`, `mvc`, `testing`, `security` and `boot`. The parts of the two forms are in `forms`: `form-a-1` to `form-a-4`, and `form-b-1` to `form-b-4`. No two parts share a file, so each one can have its writer. How each thing is written, with an example of each kind, is in [how-to-write-spring-content.md](how-to-write-spring-content.md).
+
+| Thing | Where | Shape |
+|---|---|---|
+| A question of the bank | `KQ.push(...)` in `q-<part>.js` | `id`, the section and the number; `s`, the section; `obj`, the objective of the guide; `t`, `"s"` or `"m"`; `q`, `o` and `a`, the question, the options and the places of the right ones; `e` and `x`, the explanation in Spanish and in English; `p`, the scene; `v`, the animation; `src`, the pages that prove it |
+| A question of a form | `FORMS.A.push(...)` in `q-form-a-1.js` to `q-form-a-4.js`, and `FORMS.B.push(...)` in the ones of form B | The same, with no `id`. Its place in the form is the first one of its part, and then the order of the file. It is in no other file, and training never shows it |
+| An animation | `D["name"]` in the `v-` file beside the questions | The one of `engine/anim.js`. Its name starts with its question in small letters: `m2-` for M2, `fa24-` for the place 24 of form A, `fb24-` for the one of form B, or `c-` for a flashcard |
+| A flashcard | `CARD({...})` in `cards.js` | `key`, `value` and `note`, each one `[spanish, english]`; `s`, `p`, `v` and `src` |
+| A rank | `RANKS` in `meta.js` | `[XP from which it holds, name in Spanish, name in English]` |
+| What a round says after an answer | `SAYS` in `meta.js` | `ok` and `ko`, lists of `[spanish, english]`. A course without them has the ones of the engine |
+
+The reader sees a form as one exam. The exam room shuffles its questions on every attempt, in every course, so the sections come mixed and the order of the files does not show.
+
+The progress of the reader is stored under the `id` of a question and under the Spanish key of a flashcard, so neither changes once the course is open.
+
+While the course is in preparation, `open: false`, the bank and the forms can be short of their plan. The exam room does not offer a form that is not whole, a random mock takes what there is and passes nothing, and a section with fewer than eight questions has no boss. An open course has all of it.
 
 ## What it promises
 
 - **Two languages.** Every text of the interface and every explanation exists in Spanish and in English, and `t(spanish, english)` returns the one of the active language. The questions and their options exist in English only.
 - **The terms of the exam stay in English in the Spanish text.** Both exams are in English only. In the Kafka course the Spanish says consumer group, batch, segment, retention, compaction, rebalance, header, follower, fencing, committed offset, sequence number, grace period, tombstone, state store, schema, converter, connector, source and sink, in the explanations, the cases, the models and the animations. The vocabulary, in `kafka/data/c-es.js`, gives the Spanish of each one at the end of its definition. These everyday words stay in Spanish: topic, partition, producer, consumer, leader, replica, record, key, value, event, cluster, coordinator, transaction, window and idempotence. The vocabulary shows the English name beside them. In the Spring course the Spanish says bean, scope, profile, properties, proxy, advice, pointcut, callback, propagation, rollback, controller, endpoint, slice test, auto-configuration and health indicator.
+- **What a course chooses is not shown as a fact of its exam.** The page says that the pass line is one of this site, and where the shares of a mock come from when the exam publishes no weight (records [0008](adr/0008-the-share-of-each-spring-section.md) and [0009](adr/0009-the-pass-line-of-the-spring-course.md)).
 - **The counts of each course.** They are in its `course.js`, and the content checks count against them.
 - **State in the browser, under keys of `localStorage`.** Nothing about the reader leaves the browser.
 
   | Key | What it holds |
   |---|---|
   | `lagzero.v1`, `lagzero.time.v1` | The progress and the time of the Kafka course. They do not change: the progress of its readers is there |
-  | `lagzero.spring.v1`, `lagzero.spring.time.v1` | The same for the Spring course. Nothing is written there until it has training |
+  | `lagzero.spring.v1`, `lagzero.spring.time.v1` | The same for the Spring course |
   | `lagzero.lang` | The language, shared by every course |
 
 - **The main page only reads the progress.** It draws the board of each course and its lag from the saved state, and writes nothing but the language.
 - **One request to another origin:** the fonts, from Google Fonts. Where it is blocked, the page falls back to the fonts of the system [INFERRED: the style sheet names system fonts after each web font].
-- **Links to Prumathe at one address.** The home of the Kafka course links to the course "Kafka from scratch" and to its big picture. Each case and each section of the map links to its lessons there. Every one of those links starts at `prumathe.url`, in `course.js`: the `workers.dev` address of Prumathe, and not `prumathe.com`, which does not open from the corporate network of the owner [INFERRED: the owner reports it].
+- **Links to Prumathe at one address.** The home of each course links to its Prumathe course, "Kafka from scratch" or "Spring from scratch", and to its big picture. In Kafka, each case and each section of the map links to its lessons there. Every one of those links starts at `prumathe.url`, in `course.js`: the `workers.dev` address of Prumathe, and not `prumathe.com`, which does not open from the corporate network of the owner [INFERRED: the owner reports it].
 - **A Connect worker is never just a worker.** In the explanations, the cases and the animations of the Kafka course, in both languages, the process is the "Connect worker", the connector is what it runs, and the tasks move the data. The questions and their options say "worker" where the exam would.
-- **Every answer links to the scene of Prumathe that explains it.** The link stands under the explanation, and only once the answer is given: in Train, the bosses, Review, sudden death and the daily challenge, in the correction of every exam, on a flashcard that is turned, and in the check questions, the worked decisions and the incidents of the casebook. The models have it below their controls. It opens the lesson on that scene, in the language of the reader. A question names its scene in `p`, as `lesson/scene`; the rest are in `data/prumathe.js`, with the titles of the lessons and the scenes. The content checks fail when an answer has none or names one that does not exist in that file; they do not read the course, so a title that changes there is changed here by hand. Where the course does not teach the exact point, the link goes to the nearest scene.
+- **Every answer links to the scene of Prumathe that explains it.** The link stands under the explanation, and only once the answer is given: in Train, the bosses, Review, sudden death and the daily challenge, in the correction of every exam, on a flashcard that is turned, and in the check questions, the worked decisions and the incidents of the casebook. The models have it below their controls. It opens the lesson on that scene, in the language of the reader. A question names its scene in `p`, as `lesson/scene`; the rest are in `data/prumathe.js`, with the titles of the lessons and the scenes, and a flashcard of Spring names its own. The content checks fail when an answer has none or names one that does not exist in that file; they do not read the course, so a title that changes there has to be changed here. Where the course does not teach the exact point, the link goes to the nearest scene.
 - **An animation never gives the answer away before it is time.** The first steps of each one are its tip: they use other data than the question, name no option as the right one and stop before the consequence. Train, Review and the daily challenge offer the tip, and a question answered with it gives half of its XP; so does a flashcard. The bosses, sudden death and the exams offer none. The whole animation is shown after the answer, and in an exam, in its correction. The reader moves every step.
 - **Routes in the hash of the address of the course:** `#inicio`, `#casos`, `#caso-<case>`, `#guardia`, `#entrenar`, `#simulacro`, `#repaso`, `#modelos`, `#fichas`, `#labs`, `#guia`, `#libro` and `#tiempo`. A route of a part that the course does not have opens its first part. The names of the routes, and the older names inside the code, are in Spanish until T12.
 - **The old addresses go on.** `index.html` with one of those routes opens the same view of the Kafka course. The bare address opens the main page.
@@ -102,9 +135,11 @@ A course is added with a folder, its `index.html`, its `course.js`, and a line i
 - an answer names a scene that the list of the Prumathe course does not have, or a course has questions while its Prumathe course is marked as not published;
 - a question, a flashcard, a question of an exam form, a case or a term of the vocabulary lacks its animation, an animation is used by nothing, lacks a language, has a tip of fewer than two steps or nothing left for the answer, or its tip has the text of the right option;
 - a field guide has a section with no objectives, an objective out of its place, or no source with its date;
+- a course with an exam room has no pass line, or does not say that it is its own; or it has training and no ranks;
+- in a bank written in parts: a question is in the wrong file, repeats a number, has an objective that is not of its section, no source or one of another version, another shape than its kind, or a term of the exam in Spanish; two animations have the same name, or one has a name that does not start with its question; two questions are nearly the same, in the bank or in a form; a form has neither its 60 questions nor its place in `unfinished`, or not the share of each section; a part of a form has more questions of a section than it owes, or is full with an objective left out; `mock` or `bank` do not follow the objectives, or `forms` does not give each place, each section and each objective to its part; or the course is open with a part, a form or an objective not covered;
 - the laboratory kit is missing;
 - the address of a Prumathe course is not its `workers.dev` one, or a file of the site names `prumathe.com`.
 
 Its own tests, in `tests/content/`, break a copy of the site in several of these ways and check that it says so.
 
-It does not open the pages. That is the work of the browser tests (T08).
+With `--of` and the name of a part, it checks only that part. It does not open the pages. That is the work of the browser tests (T08), and until then `tools/anim-look.mjs` measures the animations by hand.

@@ -13,7 +13,7 @@ It treats each exam as a Kafka topic: one partition for each section of the exam
 | Course | Exam | State |
 |---|---|---|
 | Kafka, in `site/kafka/` | Confluent Certified Developer for Apache Kafka | Complete |
-| Spring, in `site/spring/` | Spring Professional Develop, 2V0-72.22, of Broadcom | In preparation: it has its field guide |
+| Spring, in `site/spring/` | Spring Professional Develop, 2V0-72.22, of Broadcom | In preparation: it has its field guide and the first questions of each section |
 
 How much each course has is written in its `course.js`, `site/kafka/course.js` and `site/spring/course.js`, and nowhere else. The one command counts the content against it.
 
@@ -33,7 +33,7 @@ What the course says about the exam is an assumption until it is read in the out
 
 ### The Spring course
 
-Its field guide has the facts of the exam and its six sections with their objectives. The bank, the two practice exams and the flashcards are written unit by unit, as the Prumathe course "Spring from scratch" gets published ([0007](../docs/adr/0007-the-content-the-project-takes-for-spring.md)). Each one is a card of the [backlog](../BACKLOG.md), from T17 to T25.
+Its field guide has the facts of the exam and its six sections with their objectives. It has training, an exam room and flashcards too, with a pilot of their content. The bank, the two practice exams and the flashcards are written now that the Prumathe course "Spring from scratch" is published ([0007](../docs/adr/0007-the-content-the-project-takes-for-spring.md)), with [../docs/how-to-write-spring-content.md](../docs/how-to-write-spring-content.md). Each one is a card of the [backlog](../BACKLOG.md), from T17 to T25.
 
 The exam has 60 questions in 130 minutes, with a scaled passing score of 300 [PROVEN: https://docs.broadcom.com/doc/vmw-spring-professional-develop-exam-guide, 2026-12-25]. The rest of its facts are in `site/spring/data/guide.js`, with their sources.
 
@@ -63,6 +63,6 @@ The exam has 60 questions in 130 minutes, with a scaled passing score of 300 [PR
 
 Three things are measured.
 
-1. **The content is whole.** Measured by the one command, for each course, against the counts of its `course.js`. Enough: no question, case, form, note, exercise or objective lacks one of its two languages, and each exam form gives a full score when every answer is right.
+1. **The content is whole.** Measured by the one command, for each course, against the counts of its `course.js`. Enough: no question, case, form, note, exercise or objective lacks one of its two languages, and each exam form gives a full score when every answer is right. A course in preparation is counted against what it has today.
 2. **The site opens where it is needed.** Measured by opening the address from the corporate network of the owner and from a phone, and signing in with a PIN. Enough: both open, and an address that is not on the policy gets no entry.
 3. **It prepares for the exam.** Measured by the owner, for each course that is complete: its two fixed forms, taken unseen and under the clock. Enough: 85% or more on both before the exam is booked. The pass mark of the Kafka exam is taken as not published [ASSUMED: T05], and the one of Spring is a scaled score with no percentage, so this threshold is the project's own.
