@@ -50,3 +50,10 @@ One row for each finding, and one for a report with nothing found. The owner dec
 
 | Finding | Report | What is wrong | Decision | Date |
 |---|---|---|---|---|
+| R01 | [2026-12-26](2026-12-26.md) | Two questions and one explanation said something false | Corrected before the commit of the content (T20, T22, T23) | 2026-12-26 |
+| R02 | [2026-12-26](2026-12-26.md) | The bank, the flashcards and the two forms gave each other's answers away | Corrected before the commit of the content (T17 to T23) | 2026-12-26 |
+| R03 | [2026-12-26](2026-12-26.md) | The guide for writers allowed what record 0007 avoids | Corrected before the commit of the content (T25) | 2026-12-26 |
+| R04 | [2026-12-26](2026-12-26.md) | Scenes, tips and texts that led to a wrong option or gave the answer away | Corrected before the commit of the content (T17 to T24) | 2026-12-26 |
+| R05 | [2026-12-26](2026-12-26.md) | Nine questions of the forms are at the edge of what the exam would ask | Left as they are. The owner has not decided it | 2026-12-26 |
+| R06 | [2026-12-26](2026-12-26.md) | Some answers link to a scene that is only the nearest one | Left as they are. The owner has not decided it | 2026-12-26 |
+| R07 | [2026-12-26](2026-12-26.md) | Four small points of the content are not corrected | Left as they are. The owner has not decided it | 2026-12-26 |
