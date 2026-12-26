@@ -4,7 +4,7 @@ This page is for whoever writes questions, flashcards or a practice exam of the 
 
 ## Your files
 
-You write two files of `site/spring/data/`, and no other. They exist, with their first lines and perhaps with some questions: you add yours after them.
+You write two files of `site/spring/data/`, and no other. They exist, and since 2026-12-26 they are whole: from now on a question is written to take the place of another one, with the same number or the same place. In a part that is not whole, you add yours after the ones that are there.
 
 | Part | Questions | Animations | What it holds |
 |---|---|---|---|
@@ -38,8 +38,8 @@ The exam has two kinds of question, and both are used. Single choice, `t: "s"`, 
 
 How they are shared:
 
-- **In the bank,** every objective of the part has at least two questions, and the ones with more to understand have more. The numbers go in the order of the objectives.
-- **In a form,** every objective of the part has at least one question. The two halves of Spring Core have different objectives, so they do not ask about the same thing: `form-a-1` has 1.1 to 1.3, 1.6.1 and 1.6.2, and `form-a-2` has 1.4, 1.5, 1.6.3 and 1.6.4. The same goes for form B. Between form A and form B the objectives are the same, so the situations have to differ. A form can ask about a mechanism that the bank also has, but with another situation: the check fails when two questions are nearly the same.
+- **In the bank,** every objective of the part has at least two questions, and the ones with more to understand have more. The numbers go in the order of the objectives, after the first two of each section, which came with the pilot. No two questions of the bank turn on the same fact.
+- **In a form,** every objective of the part has at least one question. The two halves of Spring Core have different objectives, so they do not ask about the same thing: `form-a-1` has 1.1 to 1.3, 1.6.1 and 1.6.2, and `form-a-2` has 1.4, 1.5, 1.6.3 and 1.6.4. The same goes for form B. A form is taken unseen, so each of its questions turns on a fact that the reader has not been asked before: not in the bank, not in the other form and not in a flashcard. Another situation is not enough, because new names do not hide a known answer. The fact has to differ: another consequence of the same mechanism, or another case of the same rule. The check only fails when two questions have nearly the same text, so this is looked after by whoever writes and by whoever reviews (see "When several write at once").
 
 ## The versions, the sources and the grades
 
@@ -51,7 +51,7 @@ The exam references Spring Framework 5.3, Spring Boot 2.5 and Spring Data 2021.0
 | Spring Boot | `https://docs.spring.io/spring-boot/docs/2.5.x/reference/html/` and `https://docs.spring.io/spring-boot/docs/2.5.x/api/` |
 | Spring Data JPA | `https://docs.spring.io/spring-data/jpa/docs/2.5.x/reference/html/` |
 | Spring Security | `https://docs.spring.io/spring-security/site/docs/5.5.x/reference/html5/` and `https://docs.spring.io/spring-security/site/docs/5.5.x/api/` |
-| What they stand on | The official pages of JUnit 5, Mockito, Micrometer, Java and HTTP |
+| What they stand on | The official pages of JUnit 5, Mockito, Micrometer, Java, HTTP, Maven and Tomcat, each one for what is its own |
 
 - **Nothing from memory.** Open the page and find the sentence that proves the right option and the one that proves each wrong option wrong. The `robots.txt` of docs.spring.io asks programs for one second between requests [PROVEN: https://docs.spring.io/robots.txt, 2026-12-26].
 - `src` lists the pages, with the anchor of the section when it has one. The check refuses another version.
@@ -77,11 +77,11 @@ Single choice, as it is in `site/spring/data/q-data.js`:
 
 ```js
 { id: "D1", s: "D", obj: "2.2.3", t: "s",
-  q: "A @Transactional method, with no other attribute, inserts a payment and then throws ReceiptException, which extends Exception. Nobody catches it inside the method. What happens to the payment?",
-  o: ["It stays: the transaction commits, and the caller receives the exception", "It is undone: any exception that leaves the method causes a rollback", "It is undone, and the caller receives an UnexpectedRollbackException", "It stays, and Spring swallows the exception"], a: [0],
-  e: "Por defecto solo hacen rollback las excepciones sin chequear, RuntimeException y sus subclases, y los Error. Una excepción chequeada sale del método igual, pero la transacción hace commit. Para cambiarlo se usa rollbackFor.",
-  x: "By default only unchecked exceptions, RuntimeException and its subclasses, and Error cause a rollback. A checked exception still leaves the method, but the transaction commits. To change that you use rollbackFor.",
-  p: "rollback/2", v: "d1-how-it-ended", src: ["https://docs.spring.io/spring-framework/docs/5.3.x/reference/html/data-access.html#transaction-declarative-rolling-back", "https://docs.spring.io/spring-framework/docs/5.3.x/javadoc-api/org/springframework/transaction/annotation/Transactional.html"] },
+  q: "pay() and record() are methods of two different beans, and each one has a plain @Transactional. pay() inserts a payment and calls record(), which inserts an audit row and then throws AuditException, which extends Exception. pay() catches it and ends normally. What is left in the database?",
+  o: ["The payment and the audit row", "Neither row, and the caller of pay() gets an UnexpectedRollbackException", "Only the payment: the proxy of record() undoes the audit row", "Neither row, and the caller of pay() gets no exception"], a: [0],
+  e: "Los dos métodos comparten una transacción. El proxy de record() solo la marca para rollback si la excepción es de las que deshacen, y una chequeada, por defecto, no lo es. Sin marca, el commit de pay() guarda todo. Con una RuntimeException no quedaría nada, y llegaría UnexpectedRollbackException.",
+  x: "The two methods share one transaction. The proxy of record() only marks it for rollback if the exception is one of those that undo, and a checked one, by default, is not. With no mark, the commit of pay() saves everything. With a RuntimeException nothing would stay, and UnexpectedRollbackException would arrive.",
+  p: "rollback/2", v: "d1-red-stamp", src: ["https://docs.spring.io/spring-framework/docs/5.3.x/reference/html/data-access.html#transaction-declarative-rolling-back", "https://docs.spring.io/spring-framework/docs/5.3.x/reference/html/data-access.html#tx-propagation-required"] },
 ```
 
 Multiple choice, as it is in `site/spring/data/q-mvc.js`:
@@ -139,14 +139,14 @@ Every question has an animation of its own, that explains the mechanism in three
 
 **The tip never gives the answer away.** It uses other data than the question, or an everyday scene that works in the same way. It has two steps or more. It names no option as the right one, and it stops before the consequence, usually with a question. The steps after it say what happens, and the last one ties it to Spring.
 
-As it is in `site/spring/data/v-security.js`, for a question about `@PreAuthorize` with nobody to read it:
+As it is in `site/spring/data/v-security.js`, for a question about who answers when a method with `@PreAuthorize` refuses a call:
 
 ```js
-D["s2-sign"] = [2,
-  ["En la puerta de la caja del club hay un cartel: solo tesorería. Al lado hay alguien de guardia, que lee el cartel y le pregunta a cada persona quién es.", "On the door of the cash room of the club there is a sign: treasurers only. Next to it stands a guard, who reads the sign and asks everybody who they are.", { a: B(30, 80, 110, 50, "Ana"), x: A(145, 105, 215, 105), g: B(220, 80, 130, 50, ["guardia", "guard"], "gold", ["lee el cartel", "reads the sign"]), y: A(355, 105, 425, 105), d: B(430, 60, 180, 90, ["caja", "cash room"], "", ["cartel: solo tesorería", "sign: treasurers only"]) }],
-  ["Hoy nadie contrató guardia. El cartel sigue en la puerta. Carla, que no es de tesorería, mueve el picaporte. ¿Qué pasa?", "Today nobody hired a guard. The sign is still on the door. Carla, who is not a treasurer, turns the handle. What happens?", { a: B(30, 80, 110, 50, "Carla", "hot"), g: B(220, 80, 130, 50, ["guardia", "guard"], "off", ["no hay", "not here"]), y: null, ...Q("?") }],
-  ["Entra. Un cartel no frena a nadie: hace falta alguien que lo lea.", "She goes in. A sign stops nobody: somebody has to read it.", { g: null, x: A(145, 105, 425, 105, "bad"), d: B(430, 60, 180, 90, ["caja", "cash room"], "bad", ["cartel: solo tesorería", "sign: treasurers only"]), q: null }],
-  ["El cartel es la anotación, y la guardia es el proxy. Se contrata con prePostEnabled = true.", "The sign is the annotation, and the guard is the proxy. You hire it with prePostEnabled = true.", { x: A(145, 105, 215, 105), g: B(220, 80, 130, 50, "proxy", "ok", ["lee la regla", "reads the rule"]), d: B(430, 60, 180, 90, ["tu método", "your method"], "", "@PreAuthorize"), ...Q("@EnableGlobalMethodSecurity(prePostEnabled = true)", "ok") }],
+D["s2-reception"] = [2,
+  ["El archivo del club está al fondo. Quien lo atiende no da explicaciones: si no te corresponde, dice que no. A la calle se sale siempre por la recepción.", "The archive of the club is at the back. Whoever runs it gives no explanations: if it is not for you, they say no. The way out to the street is always through the reception.", { g: B(240, 60, 150, 70, ["recepción", "reception"], "gold"), d: B(460, 60, 150, 70, ["archivo", "archive"], "", ["dice: no", "says: no"]), y: A(454, 95, 396, 95) }],
+  ["Salen dos personas con el mismo no. Carla mostró su carnet al entrar. La otra no mostró nada. ¿Qué conviene decirle a cada una, para que sepa qué hacer?", "Two people come out with the same no. Carla showed her card on the way in. The other one showed nothing. What had better be said to each one, so that they know what to do?", { c: B(30, 35, 140, 50, "Carla", "hot", ["mostró el carnet", "showed the card"]), n: B(30, 105, 140, 50, ["alguien", "somebody"], "hot", ["no mostró nada", "showed nothing"]), x1: A(234, 80, 176, 62), x2: A(234, 112, 176, 128), ...Q("?", "hot", 200) }],
+  ["A Carla, que eso no es para ella: volver a mostrar el carnet no cambia nada. A la otra persona, que primero diga quién es.", "To Carla, that this is not for her: showing the card again changes nothing. To the other person, to say first who they are.", { c: B(30, 35, 140, 50, "Carla", "bad", ["no es para vos", "not for you"]), n: B(30, 105, 140, 50, ["alguien", "somebody"], "bad", ["¿quién sos?", "who are you?"]), q: null }],
+  ["El archivo es tu método, y la recepción es ExceptionTranslationFilter: recibe la misma excepción, mira quién llama y elige el status.", "The archive is your method, and the reception is ExceptionTranslationFilter: it receives the same exception, looks at who is calling and chooses the status.", { g: B(225, 60, 190, 70, "ExceptionTranslationFilter", "gold", ["mira quién llama", "looks at who calls"]), d: B(480, 60, 140, 70, ["tu método", "your method"], "", "@PreAuthorize"), y: A(474, 95, 421, 95), x1: A(219, 80, 176, 62), x2: A(219, 112, 176, 128), c: B(30, 35, 140, 50, "403", "ok", ["se sabe quién es", "known user"]), n: B(30, 105, 140, 50, "401", "ok", ["anónimo", "anonymous"]), ...Q("AccessDeniedException", "ok", 200) }],
 ];
 ```
 
@@ -209,6 +209,15 @@ It says which text leaves its box or lies over another piece, and leaves the pic
 Files are UTF-8 with no BOM and with LF. Nothing has a long dash.
 
 Before you hand back, read each question again as somebody who wants to prove it wrong: is there a second right option, does the tip say too much, does the scene explain this answer?
+
+## When several write at once
+
+Two writers who do not see each other choose the same fact: the first idea about an objective is the same for both. It happened when the content was written, and again when it was rewritten ([../reviews/2026-12-26.md](../reviews/2026-12-26.md)). So:
+
+- **Before writing,** each writer has the list of the facts that are taken, by objective: the bank, the two forms, the flashcards and the checks of the Prumathe lessons. Whoever shares out the work gives each question its fact, and not only its objective.
+- **The explanations count too.** The reader sees the explanation and the animation of a question after training it. If they say in passing what a question of a form asks, that question is known.
+- **After writing, one reading of the whole for repeats comes first,** and the review of each part comes after it. The other way round, parts are reviewed that then have to be written again.
+- **After each round of changes, that reading is made again,** over what changed against everything else.
 
 ## What to hand back
 
