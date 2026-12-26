@@ -145,6 +145,22 @@ It goes through every course: each folder of `site/` except `site/engine/`. For 
 
 With the path of another folder after its name, it checks that copy of the site. Its tests, in `tests/content/`, use it that way: each one breaks a copy in the temporary folder of the system and looks at what the checks say.
 
+The bank of Spring is written in parts, by several writers at once. With `--of` and the name of a part, it loads only the files of that part and the shared ones, leaves out the counts of `course.js`, and ends with what the part has by objective:
+
+```sh
+node tools/content-check.mjs --of mvc
+```
+
+## `anim-look.mjs`, the animations in the browser
+
+```sh
+node tools/anim-look.mjs spring/data/v-mvc.js --pictures
+```
+
+It opens the animations of one file in Chrome, in the two languages, and prints one line for each text that leaves its box or the drawing, or that lies over another text or another box. With `--pictures` it leaves a picture of each animation, with all its steps, in `tmp/anim/`: whether a drawing is understood is for a person to see.
+
+It is run by hand, and it is not in the one command until T08. It needs Chrome, and `NODE_PATH` with a folder that has the package `puppeteer-core`, which is not one of the packages of the project.
+
 ## `deploy-check.mjs`, the check of the deployment configuration
 
 It reads `wrangler.jsonc` and `package.json`, and prints one line for each problem. It deploys nothing and it does not go to the network. What it checks is listed in [docs/worker-contract.md](../docs/worker-contract.md), under "What is checked".
