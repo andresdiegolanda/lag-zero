@@ -13,7 +13,7 @@ It treats each exam as a Kafka topic: one partition for each section of the exam
 | Course | Exam | State |
 |---|---|---|
 | Kafka, in `site/kafka/` | Confluent Certified Developer for Apache Kafka | Complete |
-| Spring, in `site/spring/` | Spring Professional Develop, 2V0-72.22, of Broadcom | In preparation: it has its field guide and the first questions of each section |
+| Spring, in `site/spring/` | Spring Professional Develop, 2V0-72.22, of Broadcom | In preparation: its content is written and reviewed, and two choices of the project wait for the owner (T26) |
 
 How much each course has is written in its `course.js`, `site/kafka/course.js` and `site/spring/course.js`, and nowhere else. The one command counts the content against it.
 
@@ -33,7 +33,7 @@ What the course says about the exam is an assumption until it is read in the out
 
 ### The Spring course
 
-Its field guide has the facts of the exam and its six sections with their objectives. It has training, an exam room and flashcards too, with a pilot of their content. The bank, the two practice exams and the flashcards are written now that the Prumathe course "Spring from scratch" is published ([0007](../docs/adr/0007-the-content-the-project-takes-for-spring.md)), with [../docs/how-to-write-spring-content.md](../docs/how-to-write-spring-content.md). Each one is a card of the [backlog](../BACKLOG.md), from T17 to T25.
+Its field guide has the facts of the exam and its six sections with their objectives. It has its training, with a bank of questions, an exam room with two practice exams, and flashcards. They follow record [0007](../docs/adr/0007-the-content-the-project-takes-for-spring.md) and the guide in [../docs/how-to-write-spring-content.md](../docs/how-to-write-spring-content.md), and what their review found is in [../reviews/2026-12-26.md](../reviews/2026-12-26.md). What is left is to open the course (T25).
 
 The exam has 60 questions in 130 minutes, with a scaled passing score of 300 [PROVEN: https://docs.broadcom.com/doc/vmw-spring-professional-develop-exam-guide, 2026-12-25]. The rest of its facts are in `site/spring/data/guide.js`, with their sources.
 

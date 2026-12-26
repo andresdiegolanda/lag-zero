@@ -3,7 +3,7 @@
 Everything pending in Lag Zero lives here, with its owner (the rule "Everything pending has an owner"). This file is what rules.
 
 - Updated: 2026-12-26
-- Note: The Worker `lag-zero` is in Cloudflare, behind Access, connected to this repository: a push to `main` runs the one command and deploys. T09 waits for the owner, who signs in with a code (under "Waiting"). The one command is `python tools/verify.py`, with five steps. The site has a main page and two courses: Kafka, complete, and Spring, in preparation. Spring has its field guide, its training, its exam room and a pilot of the content: twelve questions, two flashcards and three questions of a practice exam. Its content is ready to be written, by several writers at once, with [docs/how-to-write-spring-content.md](docs/how-to-write-spring-content.md): the bank (T17 to T22), the practice exams (T23) and the flashcards (T24). The course opens when they are whole (T25). The owner has two choices to accept or reject (T26). After them, the next card for development is the browser tests in the one command (T08). T05 is ready for the owner.
+- Note: The Worker `lag-zero` is in Cloudflare, behind Access, connected to this repository: a push to `main` runs the one command and deploys. T09 waits for the owner, who signs in with a code (under "Waiting"). The one command is `python tools/verify.py`, with five steps. The site has a main page and two courses: Kafka, complete, and Spring, in preparation. The content of Spring is whole: the bank, the two practice exams and the flashcards are written, reviewed and corrected (T17 to T24, [reviews/2026-12-26.md](reviews/2026-12-26.md)). What the course waits for to open is the owner, who accepts or rejects two choices (T26). Then it is opened (T25). The next card for development is the browser tests in the one command (T08). T05 is ready for the owner.
 - Repository: https://github.com/andresdiegolanda/lag-zero
 
 ## How it works
@@ -81,142 +81,6 @@ Log:
 
 ## Ready
 
-### T17 · Write the Spring questions of Spring Core
-- Type: Document
-- Owner: development
-- Detail: [docs/how-to-write-spring-content.md](docs/how-to-write-spring-content.md)
-
-The bank for section 1 of the exam, against its objectives in `site/spring/data/guide.js`. Each question has its explanation in both languages, its animation and the scene that explains it.
-
-Stages:
-- [ ] Draft
-- [ ] Grades and sources
-- [ ] Diagrams
-- [ ] Reread and checked
-
-Log:
-- 2026-12-25: Created by T16.
-- 2026-12-26: The Prumathe course is published, version 1.0.0. T25 left its files, the guide and two questions. It has three writers: `core-a` (24 questions), `core-b` (24) and `core-c` (10). Ready.
-
-### T18 · Write the Spring questions of Data Management
-- Type: Document
-- Owner: development
-- Detail: [docs/how-to-write-spring-content.md](docs/how-to-write-spring-content.md)
-
-The bank for section 2 of the exam, against its objectives in `site/spring/data/guide.js`. Each question has its explanation in both languages, its animation and the scene that explains it.
-
-Stages:
-- [ ] Draft
-- [ ] Grades and sources
-- [ ] Diagrams
-- [ ] Reread and checked
-
-Log:
-- 2026-12-25: Created by T16.
-- 2026-12-26: The Prumathe course is published, version 1.0.0. T25 left its files, the guide and two questions. It is the part `data`, of 24 questions. Ready.
-
-### T19 · Write the Spring questions of Spring MVC
-- Type: Document
-- Owner: development
-- Detail: [docs/how-to-write-spring-content.md](docs/how-to-write-spring-content.md)
-
-The bank for section 3 of the exam, against its objectives in `site/spring/data/guide.js`. Each question has its explanation in both languages, its animation and the scene that explains it.
-
-Stages:
-- [ ] Draft
-- [ ] Grades and sources
-- [ ] Diagrams
-- [ ] Reread and checked
-
-Log:
-- 2026-12-25: Created by T16.
-- 2026-12-26: The Prumathe course is published, version 1.0.0. T25 left its files, the guide and two questions. It is the part `mvc`, of 16 questions. Ready.
-
-### T20 · Write the Spring questions of Testing
-- Type: Document
-- Owner: development
-- Detail: [docs/how-to-write-spring-content.md](docs/how-to-write-spring-content.md)
-
-The bank for section 4 of the exam, against its objectives in `site/spring/data/guide.js`. Each question has its explanation in both languages, its animation and the scene that explains it.
-
-Stages:
-- [ ] Draft
-- [ ] Grades and sources
-- [ ] Diagrams
-- [ ] Reread and checked
-
-Log:
-- 2026-12-25: Created by T16.
-- 2026-12-26: The Prumathe course is published, version 1.0.0. T25 left its files, the guide and two questions. It is the part `testing`, of 21 questions. Ready.
-
-### T21 · Write the Spring questions of Security
-- Type: Document
-- Owner: development
-- Detail: [docs/how-to-write-spring-content.md](docs/how-to-write-spring-content.md)
-
-The bank for section 5 of the exam, against its objectives in `site/spring/data/guide.js`. Each question has its explanation in both languages, its animation and the scene that explains it.
-
-Stages:
-- [ ] Draft
-- [ ] Grades and sources
-- [ ] Diagrams
-- [ ] Reread and checked
-
-Log:
-- 2026-12-25: Created by T16.
-- 2026-12-26: The Prumathe course is published, version 1.0.0. T25 left its files, the guide and two questions. It is the part `security`, of 8 questions. Ready.
-
-### T22 · Write the Spring questions of Spring Boot
-- Type: Document
-- Owner: development
-- Detail: [docs/how-to-write-spring-content.md](docs/how-to-write-spring-content.md)
-
-The bank for section 6 of the exam, against its objectives in `site/spring/data/guide.js`. Each question has its explanation in both languages, its animation and the scene that explains it.
-
-Stages:
-- [ ] Draft
-- [ ] Grades and sources
-- [ ] Diagrams
-- [ ] Reread and checked
-
-Log:
-- 2026-12-25: Created by T16.
-- 2026-12-26: The Prumathe course is published, version 1.0.0. T25 left its files, the guide and two questions. It is the part `boot`, of 23 questions. Ready.
-
-### T23 · Write the two practice exams of Spring
-- Type: Document
-- Owner: development
-- Detail: [docs/how-to-write-spring-content.md](docs/how-to-write-spring-content.md)
-
-Two fixed forms of 60 questions in 130 minutes, over the six sections. They stay apart from the bank, so that they are unseen at the final rehearsal.
-
-Stages:
-- [ ] Draft
-- [ ] Grades and sources
-- [ ] Diagrams
-- [ ] Reread and checked
-
-Log:
-- 2026-12-25: Created by T16.
-- 2026-12-26: The Prumathe course is published, version 1.0.0. T25 left the exam room, the files of the two forms, the guide and the first three questions of form A. Each form has four parts, each one with its own files: `form-a-1` to `form-a-4`, and `form-b-1` to `form-b-4`. Ready.
-
-### T24 · Write the flashcards of Spring
-- Type: Document
-- Owner: development
-- Detail: [docs/how-to-write-spring-content.md](docs/how-to-write-spring-content.md)
-
-What has to be known by heart: default values, annotations and what each one does, scopes, propagation levels. Each one with its animation and its scene.
-
-Stages:
-- [ ] Draft
-- [ ] Grades and sources
-- [ ] Diagrams
-- [ ] Reread and checked
-
-Log:
-- 2026-12-25: Created by T16.
-- 2026-12-26: The Prumathe course is published, version 1.0.0. T25 left the files, the guide and two flashcards. It is the part `cards`. Ready.
-
 ### T08 · Run the browser tests in the one command
 - Type: Tool
 - Owner: development
@@ -272,6 +136,7 @@ Stages:
 
 Log:
 - 2026-12-26: Created by T25.
+- 2026-12-26: The content is written with the shares of record 0008, and this decision is the only thing that the opening of the course (T25) waits for.
 
 ### T09 · Deploy the Worker and sign in with a PIN
 - Type: Management
@@ -308,7 +173,7 @@ Log:
 - Depends on: T17 to T24, T26
 - Detail: [docs/how-t25-was-made.md](docs/how-t25-was-made.md)
 
-It goes with the first section that has its questions. The engine was made for a course with published weights, and Spring has none.
+It is opened when its content is whole and the two choices of T26 are decided. The engine was made for a course with published weights, and Spring has none.
 
 Stages:
 - [x] Contract: [docs/site-contract.md](docs/site-contract.md)
@@ -324,11 +189,13 @@ List:
 - [x] The ranks of the course
 - [x] A pilot: two questions of each section, two flashcards and three questions of form A
 - [x] The guide for the writers: [docs/how-to-write-spring-content.md](docs/how-to-write-spring-content.md)
-- [ ] `open`, when the bank and the two forms are whole, with `inicio` first in `parts` and `about` and `tagline` as those of a course that is open
+- [x] The bank, the two forms and the flashcards, whole (T17 to T24)
+- [ ] `open`, once T26 is decided, with `inicio` first in `parts` and `about` and `tagline` as those of a course that is open
 
 Log:
 - 2026-12-25: Created by T16.
 - 2026-12-26: Size: large. The engine, the contract, the checks, the guide for the writers and the pilot are made. Commit and push are not part of the task: whoever checks the work does them. What is left is to open the course, so the card waits for the content (T17 to T24) and for the two proposed records (T26).
+- 2026-12-26: The content is whole and reviewed, so only T26 is left. The texts of the course say so in both languages, and `open` is still `false`. The numbers of the questions can change only until the course opens, because the progress is stored under them.
 
 ### T10 · Open the site from the corporate network and from a phone
 - Type: Check
@@ -381,6 +248,150 @@ Log:
 - 2026-12-25: The routes are used outside the site too, in saved links. `site/engine/home.js` has the list of the ones that go on to the Kafka course, and renaming them has to keep the old names working.
 
 ## Done
+
+### T17 · Write the Spring questions of Spring Core
+- Type: Document
+- Owner: development
+- Detail: [docs/how-to-write-spring-content.md](docs/how-to-write-spring-content.md)
+
+The bank for section 1 of the exam, against its objectives in `site/spring/data/guide.js`. Each question has its explanation in both languages, its animation and the scene that explains it.
+
+Stages:
+- [x] Draft
+- [x] Grades and sources: each question names its sources, and what no page says has a comment with its proof
+- [x] Diagrams: each one has its animation
+- [x] Reread and checked: [reviews/2026-12-26.md](reviews/2026-12-26.md)
+
+Log:
+- 2026-12-25: Created by T16.
+- 2026-12-26: The Prumathe course is published, version 1.0.0. T25 left its files, the guide and two questions. It has three writers: `core-a` (24 questions), `core-b` (24) and `core-c` (10). Ready.
+- 2026-12-26: The 58 questions are written. The reviewers answered them without the key, and all matched. K1, K2, K7 and K52 were written again, because they repeated a question of the bank or a check of Prumathe. What was found is in [reviews/2026-12-26.md](reviews/2026-12-26.md). The commit is made after the work is checked. Done.
+
+### T18 · Write the Spring questions of Data Management
+- Type: Document
+- Owner: development
+- Detail: [docs/how-to-write-spring-content.md](docs/how-to-write-spring-content.md)
+
+The bank for section 2 of the exam, against its objectives in `site/spring/data/guide.js`. Each question has its explanation in both languages, its animation and the scene that explains it.
+
+Stages:
+- [x] Draft
+- [x] Grades and sources: each question names its sources, and what no page says has a comment with its proof
+- [x] Diagrams: each one has its animation
+- [x] Reread and checked: [reviews/2026-12-26.md](reviews/2026-12-26.md)
+
+Log:
+- 2026-12-25: Created by T16.
+- 2026-12-26: The Prumathe course is published, version 1.0.0. T25 left its files, the guide and two questions. It is the part `data`, of 24 questions. Ready.
+- 2026-12-26: The 24 questions are written. The reviewer answered them without the key, and all matched. D1, D2 and D7 were written again, because they repeated a question of the bank or a check of Prumathe. What was found is in [reviews/2026-12-26.md](reviews/2026-12-26.md). The commit is made after the work is checked. Done.
+
+### T19 · Write the Spring questions of Spring MVC
+- Type: Document
+- Owner: development
+- Detail: [docs/how-to-write-spring-content.md](docs/how-to-write-spring-content.md)
+
+The bank for section 3 of the exam, against its objectives in `site/spring/data/guide.js`. Each question has its explanation in both languages, its animation and the scene that explains it.
+
+Stages:
+- [x] Draft
+- [x] Grades and sources: each question names its sources, and what no page says has a comment with its proof
+- [x] Diagrams: each one has its animation
+- [x] Reread and checked: [reviews/2026-12-26.md](reviews/2026-12-26.md)
+
+Log:
+- 2026-12-25: Created by T16.
+- 2026-12-26: The Prumathe course is published, version 1.0.0. T25 left its files, the guide and two questions. It is the part `mvc`, of 16 questions. Ready.
+- 2026-12-26: The 16 questions are written. The reviewer answered them without the key, and all matched. M11 was written again, because it repeated a question of the bank. What was found is in [reviews/2026-12-26.md](reviews/2026-12-26.md). The commit is made after the work is checked. Done.
+
+### T20 · Write the Spring questions of Testing
+- Type: Document
+- Owner: development
+- Detail: [docs/how-to-write-spring-content.md](docs/how-to-write-spring-content.md)
+
+The bank for section 4 of the exam, against its objectives in `site/spring/data/guide.js`. Each question has its explanation in both languages, its animation and the scene that explains it.
+
+Stages:
+- [x] Draft
+- [x] Grades and sources: each question names its sources, and what no page says has a comment with its proof
+- [x] Diagrams: each one has its animation
+- [x] Reread and checked: [reviews/2026-12-26.md](reviews/2026-12-26.md)
+
+Log:
+- 2026-12-25: Created by T16.
+- 2026-12-26: The Prumathe course is published, version 1.0.0. T25 left its files, the guide and two questions. It is the part `testing`, of 21 questions. Ready.
+- 2026-12-26: The 21 questions are written. The reviewer answered them without the key, and all matched. The explanation of T6 said something false and was corrected. T1 and T11 were written again, because they repeated a question of the bank or a check of Prumathe. What was found is in [reviews/2026-12-26.md](reviews/2026-12-26.md). The commit is made after the work is checked. Done.
+
+### T21 · Write the Spring questions of Security
+- Type: Document
+- Owner: development
+- Detail: [docs/how-to-write-spring-content.md](docs/how-to-write-spring-content.md)
+
+The bank for section 5 of the exam, against its objectives in `site/spring/data/guide.js`. Each question has its explanation in both languages, its animation and the scene that explains it.
+
+Stages:
+- [x] Draft
+- [x] Grades and sources: each question names its sources, and what no page says has a comment with its proof
+- [x] Diagrams: each one has its animation
+- [x] Reread and checked: [reviews/2026-12-26.md](reviews/2026-12-26.md)
+
+Log:
+- 2026-12-25: Created by T16.
+- 2026-12-26: The Prumathe course is published, version 1.0.0. T25 left its files, the guide and two questions. It is the part `security`, of 8 questions. Ready.
+- 2026-12-26: The 8 questions are written. The reviewer answered them without the key, and all matched. S1 and S2 were written again, because they repeated a check of Prumathe. What was found is in [reviews/2026-12-26.md](reviews/2026-12-26.md). The commit is made after the work is checked. Done.
+
+### T22 · Write the Spring questions of Spring Boot
+- Type: Document
+- Owner: development
+- Detail: [docs/how-to-write-spring-content.md](docs/how-to-write-spring-content.md)
+
+The bank for section 6 of the exam, against its objectives in `site/spring/data/guide.js`. Each question has its explanation in both languages, its animation and the scene that explains it.
+
+Stages:
+- [x] Draft
+- [x] Grades and sources: each question names its sources, and what no page says has a comment with its proof
+- [x] Diagrams: each one has its animation
+- [x] Reread and checked: [reviews/2026-12-26.md](reviews/2026-12-26.md)
+
+Log:
+- 2026-12-25: Created by T16.
+- 2026-12-26: The Prumathe course is published, version 1.0.0. T25 left its files, the guide and two questions. It is the part `boot`, of 23 questions. Ready.
+- 2026-12-26: The 23 questions are written. The reviewer answered them without the key, and all matched. B19 promised a 403 where the client sees a 401, and was corrected. B1, B2 and B5 were written again, because they repeated a question of the bank or a check of Prumathe. What was found is in [reviews/2026-12-26.md](reviews/2026-12-26.md). The commit is made after the work is checked. Done.
+
+### T23 · Write the two practice exams of Spring
+- Type: Document
+- Owner: development
+- Detail: [docs/how-to-write-spring-content.md](docs/how-to-write-spring-content.md)
+
+Two fixed forms of 60 questions in 130 minutes, over the six sections. They stay apart from the bank, so that they are unseen at the final rehearsal.
+
+Stages:
+- [x] Draft
+- [x] Grades and sources: each question names its sources, and what no page says has a comment with its proof
+- [x] Diagrams: each one has its animation
+- [x] Reread and checked: [reviews/2026-12-26.md](reviews/2026-12-26.md)
+
+Log:
+- 2026-12-25: Created by T16.
+- 2026-12-26: The Prumathe course is published, version 1.0.0. T25 left the exam room, the files of the two forms, the guide and the first three questions of form A. Each form has four parts, each one with its own files: `form-a-1` to `form-a-4`, and `form-b-1` to `form-b-4`. Ready.
+- 2026-12-26: The 120 questions are written. The reviewers answered them without the key, and all matched. Place 58 of form A promised a 403 where the client sees a 401. 86 were written again, most of them because the bank, the other form or a flashcard gave them away, and 17 changed in a third round. The last reading for repeats left two borderline pairs, FB23 and FB58: they were written again after it, and read once more. What was found is in [reviews/2026-12-26.md](reviews/2026-12-26.md). The commit is made after the work is checked. Done.
+
+### T24 · Write the flashcards of Spring
+- Type: Document
+- Owner: development
+- Detail: [docs/how-to-write-spring-content.md](docs/how-to-write-spring-content.md)
+
+What has to be known by heart: default values, annotations and what each one does, scopes, propagation levels. Each one with its animation and its scene.
+
+Stages:
+- [x] Draft
+- [x] Grades and sources: each flashcard names its sources
+- [x] Diagrams: each one has its animation
+- [x] Reread and checked: [reviews/2026-12-26.md](reviews/2026-12-26.md)
+
+Log:
+- 2026-12-25: Created by T16.
+- 2026-12-26: The Prumathe course is published, version 1.0.0. T25 left the files, the guide and two flashcards. It is the part `cards`. Ready.
+- 2026-12-26: The 50 flashcards are written. The reviewer answered them without turning them, and all matched. Two objectives had no flashcard and have one now, in the place of two that said what others say. What was found is in [reviews/2026-12-26.md](reviews/2026-12-26.md). The commit is made after the work is checked. Done.
 
 ### T16 · Make the main page and give each exam its course
 - Type: Component

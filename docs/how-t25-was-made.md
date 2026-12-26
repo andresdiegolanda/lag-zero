@@ -1,6 +1,6 @@
 # How T25 was made: the training of the Spring course
 
-T25 makes the engine, the contract and the checks ready for the content of Spring, and proves the whole path with a pilot. The contract is [site-contract.md](site-contract.md), and the guide for the writers is [how-to-write-spring-content.md](how-to-write-spring-content.md). The course stays in preparation until its bank and its two forms are whole.
+T25 makes the engine, the contract and the checks ready for the content of Spring, and proves the whole path with a pilot. The contract is [site-contract.md](site-contract.md), and the guide for the writers is [how-to-write-spring-content.md](how-to-write-spring-content.md). The content came after it, with the cards T17 to T24, and its review is in [../reviews/2026-12-26.md](../reviews/2026-12-26.md). The course stays in preparation until the owner decides on the two records of T26.
 
 ## How it works
 
@@ -36,11 +36,14 @@ While the course is in preparation:
 - Each form was one file of questions and one of animations. Sixty questions are too many for one writer, so each form has four parts, and the three questions of the pilot moved to theirs.
 - The first plan left the numbers of the questions to the order of the files, as in Kafka. With three files for Spring Core written at once, that would have moved the progress of the readers.
 - The tests of the checks had the counts of the pilot written in them, and would have failed with the first section delivered. They break the site in a way that does not depend on how much there is.
+- Those tests still looked for the words of the pilot, and would have failed as soon as one was corrected or replaced. Now each one adds a line of code at the end of a copy of the file, which breaks what the file has just made.
+- The first guide let a form ask about a mechanism of the bank with another situation. The writers did so, and the forms could be answered from the training. The guide asks now for another fact.
+- The checks refused the pages of Tomcat, and one question about the context path of an installed Tomcat needed one as its source. They accept them now.
 - The tip of the flashcard about propagation had two right candidates, `REQUIRED` and `NESTED`. Its first step says now that both parts stand or fall together.
 
 ## What was checked
 
-By hand with Chrome on the machine of the owner, the site of before against the site after the change [PROVEN: a script run on 2026-12-26; it is not in the one command, which is T08]:
+This was with the pilot, before the rest of the content. By hand with Chrome on the machine of the owner, the site of before against the site after the change [PROVEN: a script run on 2026-12-26; it is not in the one command, which is T08]:
 
 - The 12 views of Kafka and its 17 cases have the same HTML as before, with the same saved state, in both languages: 58 comparisons. The end of a boss that is lost says the same.
 - A round of Kafka played before the change is read after it, at the same address and in the same browser. Form A of Kafka gives 100%.
