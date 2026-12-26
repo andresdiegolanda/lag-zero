@@ -5,8 +5,8 @@ window.GUIDE = {
   read: "2026-12-25",
   intro: ["Qué entra en el examen Spring Professional Develop, sección por sección, según lo que publica Broadcom.",
     "What goes into the Spring Professional Develop exam, section by section, from what Broadcom publishes."],
-  coming: ["El banco de preguntas, los dos exámenes de práctica y las fichas se están escribiendo, y lo que ya hay se puede entrenar. Cada respuesta lleva a la escena que la explica en Spring desde cero, el curso de conceptos de Prumathe.",
-    "The question bank, the two practice exams and the flashcards are being written, and what is there can be trained already. Every answer leads to the scene that explains it in Spring from scratch, the concept course of Prumathe."],
+  coming: ["El banco de preguntas, los dos exámenes de práctica y las fichas ya están escritos y revisados, y se pueden usar. Falta confirmar dos elecciones de este sitio: cuántas preguntas de cada sección lleva un examen y con qué porcentaje se da por aprobado. Cada respuesta lleva a la escena que la explica en Spring desde cero, el curso de conceptos de Prumathe.",
+    "The question bank, the two practice exams and the flashcards are written and reviewed, and they can be used. Two choices of this site are still to be confirmed: how many questions of each section an exam has, and what percentage counts as a pass. Every answer leads to the scene that explains it in Spring from scratch, the concept course of Prumathe."],
   facts: [
     [["Certificación", "Certification"], ["Spring Certified Professional 2024", "Spring Certified Professional 2024"]],
     [["Idioma", "Language"], ["Inglés", "English"]],

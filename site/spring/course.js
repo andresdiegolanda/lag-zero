@@ -2,13 +2,13 @@
 // The main page reads this file too. The shape is in docs/site-contract.md. The exam facts come from the two sources in data/guide.js.
 window.COURSE = {
   id: "spring",
-  // In preparation: the main page, the field guide and the home of the course say so. It becomes true when the bank and the two forms are whole.
+  // In preparation: the main page, the field guide and the home of the course say so. The bank and the two forms are whole: it becomes true once the owner decides on records 0008 and 0009 (T26), with T25.
   open: false,
   name: "Spring",
   title: "Lag Zero Spring",
   tagline: ["en preparación para el examen 2V0-72.22", "in preparation for exam 2V0-72.22"],
-  about: ["Las seis secciones del examen, objetivo por objetivo. Las preguntas llegan sección por sección.",
-    "The six sections of the exam, objective by objective. The questions arrive section by section."],
+  about: ["Las seis secciones del examen, objetivo por objetivo: un banco para entrenar, dos exámenes de práctica y fichas.",
+    "The six sections of the exam, objective by objective: a bank to train with, two practice exams and flashcards."],
   exam: {
     name: "Spring Professional Develop", code: "2V0-72.22", topic: "spring", minutes: 130, questions: 60, score: 300,
     // The pass line and the share of each section are choices of this site: records 0009 and 0008.
@@ -32,7 +32,7 @@ window.COURSE = {
   // The field guide goes first while the course is in preparation. When it opens, inicio goes first.
   parts: ["guia", "inicio", "entrenar", "simulacro", "repaso", "fichas", "tiempo"],
   // What there is today. forms: the fixed forms that are whole. unfinished: how much is written of the ones that are not.
-  counts: { questions: 12, bySection: { K: 2, D: 2, M: 2, T: 2, S: 2, B: 2 }, flashcards: 2, forms: 0, unfinished: { A: 3, B: 0 }, objectives: 57 },
+  counts: { questions: 150, bySection: { K: 58, D: 24, M: 16, T: 21, S: 8, B: 23 }, flashcards: 50, forms: 2, objectives: 57 },
   // The plan of the bank: for each part of it, its section, the first and the last number of its questions, and the groups of objectives it covers.
   // The questions of the part "core-a" are in data/q-core-a.js, and their animations in data/v-core-a.js.
   bank: {
