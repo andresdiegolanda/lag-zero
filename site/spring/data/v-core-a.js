@@ -1,0 +1,19 @@
+// The animations of the questions of q-core-a.js. The format is in site/engine/anim.js. The name of each one starts with its question.
+// A tip uses other data than the question, names no option as the right one, and stops before the consequence.
+(() => {
+  const { B, L, R, A, X, Q } = window.AK, D = window.ANIM;
+  const DESK = ["secretaría", "front desk"], KEY = ["llave", "key"];
+
+  D["k1-key-board"] = [2,
+    ["En la secretaría del club hay un tablero de llaves. Ana pide la del depósito. No está, así que la mandan a hacer, se la muestran y la cuelgan.", "At the front desk of the club there is a board of keys. Ana asks for the one of the storeroom. It is not there, so they have it made, show it to her and hang it up.", { ana: B(15, 40, 130, 46, "Ana"), x1: A(150, 63, 225, 63), desk: B(230, 40, 150, 46, DESK, "gold"), brd: L(430, 30, 180, 130), t: X(520, 182, ["tablero", "board"]), k: R(475, 50, KEY, "hot", 90) }],
+    ["Bruno pide la misma llave. En la secretaría, antes de mandar a hacer nada, miran el tablero. ¿Cuántas llaves va a haber?", "Bruno asks for the same key. At the desk, before having anything made, they look at the board. How many keys will there be?", { bru: B(15, 120, 130, 46, "Bruno"), x2: A(150, 143, 240, 92), x3: A(385, 63, 425, 63) }],
+    ["Una: la de Bruno es la que ya estaba colgada. El tablero es el contenedor, y la llave es el bean.", "One: Bruno's is the one that was already hanging. The board is the container, and the key is the bean.", { k: R(475, 50, KEY, "ok", 90), t: X(520, 182, ["contenedor", "container"]), ...Q(["un pedido más, la misma llave", "one more request, the same key"], "ok", 208) }],
+    ["La secretaría es la subclase que Spring genera de tu clase @Configuration: antes de correr el método, mira si el bean ya existe.", "The desk is the subclass that Spring generates from your @Configuration class: before running the method, it looks whether the bean already exists.", { desk: B(230, 40, 150, 46, ["subclase CGLIB", "CGLIB subclass"], "ok"), ana: B(15, 40, 130, 46, "feeService()"), bru: B(15, 120, 130, 46, "bookingService()"), k: R(455, 50, "feeRepository", "ok", 130), q: null }],
+  ];
+  D["k2-glass"] = [2,
+    ["En el bar del club, cada vez que alguien pide jugo le preparan un vaso nuevo: lo lavan, lo llenan y se lo dan.", "At the bar of the club, each time somebody asks for juice they prepare a new glass: they wash it, fill it and hand it over.", { bar: B(30, 80, 130, 56, "bar", "gold"), x1: A(165, 95, 295, 60), x2: A(165, 120, 295, 155), g1: B(300, 30, 150, 50, ["vaso 1", "glass 1"], "", "Ana"), g2: B(300, 135, 150, 50, ["vaso 2", "glass 2"], "", "Carla") }],
+    ["Ana y Carla se van a la cancha con su vaso, y nadie anotó quién se llevó cuál. El bar cierra. ¿Quién lava esos vasos?", "Ana and Carla go to the court with their glasses, and nobody wrote down who took which. The bar closes. Who washes those glasses?", { x1: null, x2: null, bar: B(30, 80, 130, 56, "bar", "off", ["cierra", "closing"]), g1: B(470, 30, 150, 50, ["vaso 1", "glass 1"], "hot", "Ana"), g2: B(470, 135, 150, 50, ["vaso 2", "glass 2"], "hot", "Carla") }],
+    ["Ana y Carla. El bar los preparó, y ahí terminó su parte: no sabe dónde están.", "Ana and Carla do. The bar prepared them, and its part ended there: it does not know where they are.", { g1: B(470, 30, 150, 50, ["vaso 1", "glass 1"], "ok", ["lo lava Ana", "Ana washes it"]), g2: B(470, 135, 150, 50, ["vaso 2", "glass 2"], "ok", ["lo lava Carla", "Carla washes it"]) }],
+    ["Así es un prototype: el contenedor corre @PostConstruct en cada uno, pero nunca @PreDestroy. Quien lo pidió lo limpia.", "A prototype is like that: the container runs @PostConstruct on each one, but never @PreDestroy. Whoever asked for it cleans up.", { bar: B(30, 80, 130, 56, ["contenedor", "container"]), g1: B(420, 30, 200, 50, "prototype 1", "ok", "@PostConstruct"), g2: B(420, 135, 200, 50, "prototype 2", "ok", "@PostConstruct") }],
+  ];
+})();
