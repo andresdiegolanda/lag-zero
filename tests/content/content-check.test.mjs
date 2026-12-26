@@ -42,36 +42,39 @@ fails("a part with no content", s => s.change("spring/course.js", /parts: \[/, '
 fails("a count that is not the one of course.js", s => s.change("kafka/course.js", "questions: 146", "questions: 147"), /site\/kafka: questions: 146, and course\.js says 147/);
 fails("an objective that lacks a language", s => s.change("spring/data/guide.js", '"Write tests with JUnit 5"', '""'), /site\/spring: the guide, objective 4\.1\.1: it needs its two languages/);
 // The bank of Spring is written in parts, by several writers at once. Each test breaks what one of them can get wrong without seeing the others.
+// The content grows and is corrected, so a test does not look for its words nor count it: it adds a line of code at the end of a file, which breaks
+// what that file has just made. M1, M2, K2 and B2 are there from the first day, and so is a question in the third part of form A.
 const MVC = "spring/data/q-mvc.js", FORM = "spring/data/q-form-a-3.js";
-fails("a question with no scene of Prumathe", s => s.change(MVC, 'p: "get-controller/2", ', ""), /q-mvc\.js, M1 .*: no p\n/);
-fails("a scene that the list of Prumathe does not have", s => s.change(MVC, '"get-controller/2"', '"get-controller/4"'), /q-mvc\.js, M1 .*it does not name a scene of Prumathe that explains it \(get-controller\/4\)/);
+const at = (id, code) => `;(q => { ${code} })(KQ.find(q => q.id === "${id}"));\n`, last = code => `;(q => { ${code} })(FORMS.A.at(-1));\n`;
+fails("a question with no scene of Prumathe", s => s.append(MVC, at("M1", "delete q.p;")), /q-mvc\.js, M1 .*: no p\n/);
+fails("a scene that the list of Prumathe does not have", s => s.append(MVC, at("M1", `q.p = "get-controller/4";`)), /q-mvc\.js, M1 .*it does not name a scene of Prumathe that explains it \(get-controller\/4\)/);
 fails("a section whose count is not the one of course.js", s => s.change("spring/course.js", /M: \d+,/, "M: 99,"), /site\/spring: questions of section M: \d+, and course\.js says 99/);
-fails("a question of a form that is also in the bank", s => s.change(FORM, "FORMS.A.push(\n", 'FORMS.A.push(\n{ ...KQ.find(q => q.id === "M1"), id: undefined },\n'), /q-form-a-3\.js, question 24 .*: it is nearly the same question as q-mvc\.js, M1/);
+fails("a question of a form that is also in the bank", s => s.append(FORM, `FORMS.A.push({ ...KQ.find(q => q.id === "M1"), id: undefined });\n`), /q-form-a-3\.js, question \d+ .*: it is nearly the same question as q-mvc\.js, M1/);
 fails("a form without its 60 questions", s => s.append(FORM, "FORMS.A.pop();\n"), /form A: it has \d+ questions, and course\.js says \d+/);
 fails("an open course whose bank and forms are not whole", s => { s.change("spring/course.js", /open: (true|false),\n  name/, "open: true,\n  name"); s.append(MVC, "KQ.pop();\n"); s.append(FORM, "FORMS.A.pop();\n"); }, /q-mvc\.js: it has \d+ questions of the 16 planned, and the course is open[^]*form A: it has \d+ questions/);
-fails("the number of a question of another file", s => s.change(MVC, 'id: "M2"', 'id: "M17"'), /q-mvc\.js, M17 .*: this file has the questions M1 to M16/);
-fails("the same number twice", s => s.change(MVC, 'id: "M2"', 'id: "M1"'), /the id M1 is repeated/);
-fails("an objective of another section", s => s.change(MVC, 'obj: "3.1.3"', 'obj: "2.1.1"'), /q-mvc\.js, M1 .*: section M has no objective 2\.1\.1 in the guide/);
-fails("a source of another version", s => s.change(MVC, "spring-framework/docs/5.3.x/reference", "spring-framework/docs/6.1.x/reference"), /q-mvc\.js, M1 .*: its source is not the official documentation of the versions of the exam/);
-fails("a question with no source", s => s.change(MVC, /, src: \[[^\]]*\]/.exec(fs.readFileSync(path.join(ROOT, "site", MVC), "utf8"))[0], ""), /q-mvc\.js, M1 .*: no src/);
-fails("a term of the exam in Spanish", s => s.change(MVC, "el socio nuevo no viaja", "el controlador no lo manda"), /q-mvc\.js, M2 .*its Spanish says "controlador"/);
-fails("a multiple choice question that does not say how many", s => s.change(MVC, "Which TWO things", "Which things"), /q-mvc\.js, M2 .*: the question does not say how many to choose, TWO/);
-fails("a tip that says the answer", s => s.change("spring/data/v-boot.js", "nearly all of them are ready to use", "it shows Only health"), /q-boot\.js, B2 .*: the tip of its animation says the answer/);
-fails("two animations with one name", s => s.change("spring/data/v-mvc.js", 'D["m1-missing-piece"]', 'D["k2-glass"]'), /v-mvc\.js: the animation k2-glass is also in v-core-a\.js/);
+fails("the number of a question of another file", s => s.append(MVC, at("M2", `q.id = "M17";`)), /q-mvc\.js, M17 .*: this file has the questions M1 to M16/);
+fails("the same number twice", s => s.append(MVC, at("M2", `q.id = "M1";`)), /the id M1 is repeated/);
+fails("an objective of another section", s => s.append(MVC, at("M1", `q.obj = "2.1.1";`)), /q-mvc\.js, M1 .*: section M has no objective 2\.1\.1 in the guide/);
+fails("a source of another version", s => s.append(MVC, at("M1", `q.src = ["https://docs.spring.io/spring-framework/docs/6.1.x/reference/html/web.html"];`)), /q-mvc\.js, M1 .*: its source is not the official documentation of the versions of the exam/);
+fails("a question with no source", s => s.append(MVC, at("M1", "delete q.src;")), /q-mvc\.js, M1 .*: no src/);
+fails("a term of the exam in Spanish", s => s.append(MVC, at("M2", `q.e += " El controlador no lo manda.";`)), /q-mvc\.js, M2 .*its Spanish says "controlador"/);
+fails("a multiple choice question that does not say how many", s => s.append(MVC, at("M2", `q.t = "m"; q.a = [0, 1]; q.q = "Which things does the response carry?";`)), /q-mvc\.js, M2 .*: the question does not say how many to choose, TWO/);
+fails("a tip that says the answer", s => s.append("spring/data/v-boot.js", at("B2", "ANIM[q.v][1][1] += q.o[q.a[0]] = `The right option`;")), /q-boot\.js, B2 .*: the tip of its animation says the answer/);
+fails("two animations with one name", s => s.append("spring/data/v-mvc.js", at("K2", "ANIM[q.v] = [...ANIM[q.v]];")), /v-mvc\.js: the animation k2-\S+ is also in v-core-a\.js/);
 fails("a share that does not follow the objectives", s => s.change("spring/course.js", "mock: 23", "mock: 22"), /section K has mock 22, and its objectives give 23/);
-fails("a flashcard with no scene", s => s.change("spring/data/cards.js", 'p: "scopes/1", ', ""), /flashcard scope de un bean, por defecto: it does not name a scene/);
+fails("a flashcard with no scene", s => s.append("spring/data/cards.js", "delete PRU_AT.cards[CARDS[0][0]];\n"), /flashcard .*: it does not name a scene/);
 fails("a mock with no word on where its shares come from", s => s.change("spring/course.js", "mockNote:", "otherNote:"), /course\.js, exam\.mockNote: it needs its two languages/);
 test("one part is checked alone, whatever the others have", () => {
-  const { code, text } = check(s => { s.change("spring/data/q-boot.js", "KQ.push(", "KQ.push(("); s.change(MVC, "\n);\n", '\n{ ...KQ[0], id: "M3", q: "What is the port?", o: ["One", "Two", "Three", "Four"], v: "m1-missing-piece" },\n);\n'); }, "--of", "testing");
+  const { code, text } = check(s => { s.append("spring/data/q-boot.js", "((\n"); s.append(MVC, at("M1", `q.obj = "9.9";`)); }, "--of", "testing");
   assert.equal(code, 0, text); assert.match(text, /q-testing\.js: \d+ questions of 21/);
 });
-fails("one part alone, with something wrong in it", s => s.change(MVC, 'obj: "3.1.3"', 'obj: "3.9"'), /q-mvc\.js, M1 .*no objective 3\.9[^]*problems?\.\s*$/, "--of", "mvc");
-// A form is written in four parts too.
-const twin = (n, obj) => `FORMS.A.push(...Array.from({ length: ${n} }, () => ({ ...FORMS.A.at(-1), obj: "${obj}" })));\n`;
-fails("a question of a form in the part of another", s => s.change(FORM, 'obj: "2.2.2"', 'obj: "4.1.1"'), /q-form-a-3\.js, question 24 .*: the objective 4\.1\.1 is not one of this file/, "--of", "form-a-3");
-fails("the animation of a place of another part", s => { s.change(FORM, '"fa24-', '"fa13-'); s.change("spring/data/v-form-a-3.js", '"fa24-', '"fa13-'); }, /q-form-a-3\.js, question 24 .*: its animation is fa13-.*, and its name has to start with fa24-/, "--of", "form-a-3");
-fails("a part of a form with too many questions of a section", s => s.append(FORM, twin(16, "2.1.1")), /q-form-a-3\.js: it has \d+ questions of section D, and it owes 10/, "--of", "form-a-3");
-fails("a full part of a form with an objective left out", s => s.append(FORM, twin(16, "2.1.1")), /q-form-a-3\.js: it is full, and it has no question of the objective 3\.2\.2/, "--of", "form-a-3");
+fails("one part alone, with something wrong in it", s => s.append(MVC, at("M1", `q.obj = "3.9";`)), /q-mvc\.js, M1 .*no objective 3\.9[^]*problems?\.\s*$/, "--of", "mvc");
+// A form is written in four parts too. full: the part with its 16 questions, all of them of one objective.
+const full = last(`FORMS.A.length = 0; for (let i = 0; i < 16; i++) FORMS.A.push({ ...q, s: "D", obj: "2.1.1" });`);
+fails("a question of a form in the part of another", s => s.append(FORM, last(`q.obj = "4.1.1";`)), /q-form-a-3\.js, question \d+ .*: the objective 4\.1\.1 is not one of this file/, "--of", "form-a-3");
+fails("the animation of a place of another part", s => s.append("spring/data/v-form-a-3.js", last(`ANIM["fa13-moved"] = ANIM[q.v]; q.v = "fa13-moved";`)), /q-form-a-3\.js, question (\d+) .*: its animation is fa13-moved, and its name has to start with fa\1-/, "--of", "form-a-3");
+fails("a part of a form with too many questions of a section", s => s.append(FORM, full), /q-form-a-3\.js: it has 16 questions of section D, and it owes 10/, "--of", "form-a-3");
+fails("a full part of a form with an objective left out", s => s.append(FORM, full), /q-form-a-3\.js: it is full, and it has no question of the objective 3\.2\.2/, "--of", "form-a-3");
 fails("a plan of a form that does not add up to a mock", s => s.change("spring/course.js", "owes: { K: 12 }", "owes: { K: 13 }"), /the parts of form A do not owe the 23 questions of section K/);
 fails("an objective that two parts of a form would ask about", s => s.change("spring/course.js", '"1.6.1", "1.6.2"]', '"1.6"]'), /the objective 1\.6\.3 is not of one part of form A, and only one/);
 test("each part of a form is checked alone", () => {
